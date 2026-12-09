@@ -1,0 +1,190 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN_FOODBANK
+  DONATUR
+  MITRA_PENERIMA
+}
+
+enum HasilKelayakan {
+  LULUS
+  GAGAL
+}
+
+enum PrioritasKlaim {
+  REGULER
+  DARURAT
+}
+
+enum StatusKlaim {
+  DIAJUKAN
+  DIVERIFIKASI
+  DISETUJUI_DISIAPKAN
+  DIAMBIL_MITRA
+  DITOLAK
+  DIBATALKAN
+}
+
+enum StatusVerifikasiItem {
+  MENUNGGU
+  LAYAK
+  TIDAK_LAYAK
+}
+
+model Donatur {
+  id          Int           @id @default(autoincrement())
+  kodeDonatur String        @unique
+  nama        String
+  jenisUsaha  String
+  alamat      String
+  kontak      String
+  users       User[]
+  batches     BatchPangan[]
+}
+
+model MitraPenerima {
+  id                    Int           @id @default(autoincrement())
+  kodeMitra             String        @unique
+  nama                  String
+  kota                  String
+  jumlahPenerimaManfaat Int
+  kuotaHarianPorsi      Int
+  users                 User[]
+  klaims                KlaimPangan[]
+}
+
+model User {
+  id              Int                      @id @default(autoincrement())
+  nama            String
+  email           String                   @unique
+  passwordHash    String
+  role            Role
+  donaturId       Int?
+  mitraPenerimaId Int?
+  donatur         Donatur?                 @relation(fields: [donaturId], references: [id], onDelete: Restrict)
+  mitraPenerima   MitraPenerima?           @relation(fields: [mitraPenerimaId], references: [id], onDelete: Restrict)
+  pemeriksaanQc   HasilCekKelayakanBatch[]
+  klaimsDibuat    KlaimPangan[]
+  logAktivitas    LogDistribusiPangan[]
+
+  @@index([role])
+  @@index([donaturId])
+  @@index([mitraPenerimaId])
+}
+
+model KategoriPangan {
+  id        Int           @id @default(autoincrement())
+  kode      String        @unique
+  nama      String
+  deskripsi String
+  batches   BatchPangan[]
+}
+
+model BatchPangan {
+  id            Int                      @id @default(autoincrement())
+  kodeBatch     String                   @unique
+  namaPangan    String
+  donaturId     Int
+  kategoriId    Int
+  stokAwal      Int
+  stokTersedia  Int
+  stokMinimum   Int
+  satuan        String
+  waktuDiterima DateTime                 @default(now())
+  batasKonsumsi DateTime
+  donatur       Donatur                  @relation(fields: [donaturId], references: [id], onDelete: Restrict)
+  kategori      KategoriPangan           @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
+  hasilQc       HasilCekKelayakanBatch[]
+  detailKlaims  DetailKlaimPangan[]
+
+  @@index([donaturId])
+  @@index([kategoriId])
+  @@index([batasKonsumsi])
+  @@index([stokTersedia])
+}
+
+model KriteriaKelayakan {
+  id        Int                      @id @default(autoincrement())
+  kode      String                   @unique
+  nama      String
+  deskripsi String
+  hasilQc   HasilCekKelayakanBatch[]
+}
+
+model HasilCekKelayakanBatch {
+  id              Int               @id @default(autoincrement())
+  batchId         Int
+  kriteriaId      Int
+  hasil           HasilKelayakan
+  diperiksaOlehId Int
+  diperiksaPada   DateTime          @default(now())
+  batch           BatchPangan       @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  kriteria        KriteriaKelayakan @relation(fields: [kriteriaId], references: [id], onDelete: Restrict)
+  diperiksaOleh   User              @relation(fields: [diperiksaOlehId], references: [id], onDelete: Restrict)
+
+  @@unique([batchId, kriteriaId])
+  @@index([batchId])
+  @@index([kriteriaId])
+}
+
+model KlaimPangan {
+  id               Int                   @id @default(autoincrement())
+  nomorKlaim       String                @unique
+  mitraPenerimaId  Int
+  pemohonId        Int
+  prioritas        PrioritasKlaim        @default(REGULER)
+  status           StatusKlaim           @default(DIAJUKAN)
+  catatanKebutuhan String?
+  alasanPenolakan  String?
+  disetujuiPada    DateTime?
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  mitraPenerima    MitraPenerima         @relation(fields: [mitraPenerimaId], references: [id], onDelete: Restrict)
+  pemohon          User                  @relation(fields: [pemohonId], references: [id], onDelete: Restrict)
+  details          DetailKlaimPangan[]
+  logs             LogDistribusiPangan[]
+
+  @@index([status])
+  @@index([prioritas])
+  @@index([mitraPenerimaId])
+  @@index([createdAt])
+  @@index([disetujuiPada])
+}
+
+model DetailKlaimPangan {
+  id                   Int                  @id @default(autoincrement())
+  klaimId              Int
+  batchId              Int
+  jumlahPorsi          Int
+  statusVerifikasiItem StatusVerifikasiItem @default(MENUNGGU)
+  klaim                KlaimPangan          @relation(fields: [klaimId], references: [id], onDelete: Cascade)
+  batch                BatchPangan          @relation(fields: [batchId], references: [id], onDelete: Restrict)
+
+  @@unique([klaimId, batchId])
+  @@index([klaimId])
+  @@index([batchId])
+}
+
+model LogDistribusiPangan {
+  id                 Int          @id @default(autoincrement())
+  klaimId            Int
+  aktorId            Int
+  aksi               String
+  statusSebelum      StatusKlaim?
+  statusSesudah      StatusKlaim
+  ringkasanPerubahan String
+  createdAt          DateTime     @default(now())
+  klaim              KlaimPangan  @relation(fields: [klaimId], references: [id], onDelete: Cascade)
+  aktor              User         @relation(fields: [aktorId], references: [id], onDelete: Restrict)
+
+  @@index([klaimId])
+  @@index([aktorId])
+  @@index([createdAt])
+}
