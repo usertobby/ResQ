@@ -1,0 +1,60 @@
+export type HasilKelayakan = "LULUS" | "GAGAL";
+
+export interface Donatur {
+  id: number;
+  kodeDonatur: string;
+  nama: string;
+  jenisUsaha: string;
+  alamat: string;
+  kontak: string;
+}
+
+export interface MitraPenerima {
+  id: number;
+  kodeMitra: string;
+  nama: string;
+  kota: string;
+  jumlahPenerimaManfaat: number;
+  kuotaHarianPorsi: number;
+}
+
+export interface KategoriPangan {
+  id: number;
+  kode: string;
+  nama: string;
+  deskripsi: string;
+}
+
+export interface KriteriaKelayakan {
+  id: number;
+  kode: string;
+  nama: string;
+  deskripsi: string;
+}
+
+export interface HasilCekKelayakanBatch {
+  id: number;
+  batchId: number;
+  kriteriaId: number;
+  hasil: HasilKelayakan;
+  diperiksaOlehId: number;
+  diperiksaPada: string;
+  kriteria?: KriteriaKelayakan;
+}
+
+export interface BatchPangan {
+  id: number;
+  kodeBatch: string;
+  namaPangan: string;
+  donaturId: number;
+  kategoriId: number;
+  stokAwal: number;
+  stokTersedia: number;
+  stokMinimum: number;
+  satuan: string;
+  waktuDiterima: string;
+  batasKonsumsi: string;
+  donatur?: Donatur;
+  kategori?: KategoriPangan;
+  hasilQc?: HasilCekKelayakanBatch[];
+}
