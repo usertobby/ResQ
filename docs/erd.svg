@@ -1,0 +1,395 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1683.6299999999999 960.6666666666666" width="1683.6299999999999" height="960.6666666666666" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+</defs>
+<polyline class="er-relationship" data-entity1="Donatur" data-entity2="User" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="memiliki akun donatur" points="239.6,600 449.04200000000003,600 449.04200000000003,640.6666666666666 529.042,640.6666666666666" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="MitraPenerima" data-entity2="User" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="memiliki akun mitra" points="239.6,780.6666666666666 249.6,780.6666666666666 249.6,703.3333333333333 529.042,703.3333333333334" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="Donatur" data-entity2="BatchPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="mendonasikan" points="239.6,544.6666666666666 249.6,544.6666666666666 249.6,416 532.3420000000001,416" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="KategoriPangan" data-entity2="BatchPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="mengelompokkan" points="239.6,324 532.3420000000001,324" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="BatchPangan" data-entity2="HasilCekKelayakanBatch" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="diperiksa QC" points="712.142,324 725.442,324 725.442,239.7 976.966,239.7" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="KriteriaKelayakan" data-entity2="HasilCekKelayakanBatch" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="menjadi kriteria" points="715.442,101 896.966,101 896.966,198.2 976.966,198.2" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="User" data-entity2="HasilCekKelayakanBatch" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="memeriksa QC" points="715.442,625 725.442,625 725.442,532.6999999999999 896.966,532.6999999999999 896.966,281.2 976.966,281.2" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="MitraPenerima" data-entity2="KlaimPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="mengajukan klaim" points="239.6,835.9999999999999 976.966,836" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="User" data-entity2="KlaimPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="membuat klaim" points="715.442,719 896.966,719 896.966,751.3333333333333 976.966,751.3333333333333" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="User" data-entity2="LogDistribusiPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="melakukan aksi" points="715.442,672 735.442,672 735.442,567 1350.83,567 1350.83,766 1430.83,766" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="KlaimPangan" data-entity2="DetailKlaimPangan" data-cardinality1="one" data-cardinality2="many" data-identifying="true" data-label="induk-detail" points="1163.366,751.3333333333333 1173.366,751.3333333333333 1173.366,578 1430.83,578" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="BatchPangan" data-entity2="DetailKlaimPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="diklaim pada" points="712.142,416 1350.83,416 1350.83,530 1430.83,530" fill="none" stroke="var(--_line)" stroke-width="1" />
+<polyline class="er-relationship" data-entity1="KlaimPangan" data-entity2="LogDistribusiPangan" data-cardinality1="one" data-cardinality2="zero-many" data-identifying="true" data-label="mencatat riwayat" points="1163.366,836 1430.83,836" fill="none" stroke="var(--_line)" stroke-width="1" />
+<g class="entity" data-id="Donatur" data-label="Donatur">
+  <rect x="59.80000000000001" y="489.3333333333333" width="179.79999999999998" height="166" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="59.80000000000001" y="489.3333333333333" width="179.79999999999998" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="149.7" y="506.3333333333333" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Donatur</text>
+  <line x1="59.80000000000001" y1="523.3333333333333" x2="239.6" y2="523.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="65.80000000000001" y="527.3333333333333" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="76.95500000000001" y="534.3333333333333" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="96.11000000000001" y="534.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="231.6" y="534.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="65.80000000000001" y="549.3333333333333" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="76.95500000000001" y="556.3333333333333" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="96.11000000000001" y="556.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="556.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kodeDonatur</tspan></text>
+  <text x="67.80000000000001" y="578.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="578.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nama</tspan></text>
+  <text x="67.80000000000001" y="600.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="600.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">jenisUsaha</tspan></text>
+  <text x="67.80000000000001" y="622.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="622.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">alamat</tspan></text>
+  <text x="67.80000000000001" y="644.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="644.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kontak</tspan></text>
+</g>
+<g class="entity" data-id="User" data-label="User">
+  <rect x="529.042" y="578" width="186.4" height="188" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="529.042" y="578" width="186.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="622.2420000000001" y="595" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">User</text>
+  <line x1="529.042" y1="612" x2="715.442" y2="612" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="535.042" y="616" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="546.197" y="623" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="565.352" y="623" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="707.442" y="623" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <text x="537.042" y="645" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="645" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nama</tspan></text>
+  <rect x="535.042" y="660" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="546.197" y="667" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="565.352" y="667" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="667" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">email</tspan></text>
+  <text x="537.042" y="689" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="689" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">passwordHash</tspan></text>
+  <text x="537.042" y="711" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="711" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">role</tspan></text>
+  <rect x="535.042" y="726" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="546.197" y="733" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="565.352" y="733" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="707.442" y="733" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">donaturId</tspan></text>
+  <rect x="535.042" y="748" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="546.197" y="755" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="565.352" y="755" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="707.442" y="755" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">mitraPenerimaId</tspan></text>
+</g>
+<g class="entity" data-id="MitraPenerima" data-label="MitraPenerima">
+  <rect x="40" y="725.3333333333333" width="199.6" height="166" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="725.3333333333333" width="199.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="139.8" y="742.3333333333333" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">MitraPenerima</text>
+  <line x1="40" y1="759.3333333333333" x2="239.6" y2="759.3333333333333" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="46" y="763.3333333333333" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="770.3333333333333" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="76.31" y="770.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="231.6" y="770.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="46" y="785.3333333333333" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="57.155" y="792.3333333333333" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="76.31" y="792.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="792.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kodeMitra</tspan></text>
+  <text x="48" y="814.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="814.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nama</tspan></text>
+  <text x="48" y="836.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="836.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kota</tspan></text>
+  <text x="48" y="858.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="231.6" y="858.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">jumlahPenerimaManfaat</tspan></text>
+  <text x="48" y="880.3333333333333" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="231.6" y="880.3333333333333" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kuotaHarianPorsi</tspan></text>
+</g>
+<g class="entity" data-id="BatchPangan" data-label="BatchPangan">
+  <rect x="532.3420000000001" y="232" width="179.79999999999998" height="276" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="532.3420000000001" y="232" width="179.79999999999998" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="622.2420000000001" y="249" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">BatchPangan</text>
+  <line x1="532.3420000000001" y1="266" x2="712.142" y2="266" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="538.3420000000001" y="270" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="549.4970000000001" y="277" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="568.652" y="277" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="277" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="538.3420000000001" y="292" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="549.4970000000001" y="299" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="568.652" y="299" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="704.142" y="299" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kodeBatch</tspan></text>
+  <text x="540.3420000000001" y="321" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="704.142" y="321" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">namaPangan</tspan></text>
+  <rect x="538.3420000000001" y="336" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="549.4970000000001" y="343" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="568.652" y="343" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="343" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">donaturId</tspan></text>
+  <rect x="538.3420000000001" y="358" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="549.4970000000001" y="365" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="568.652" y="365" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="365" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kategoriId</tspan></text>
+  <text x="540.3420000000001" y="387" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="387" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">stokAwal</tspan></text>
+  <text x="540.3420000000001" y="409" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="409" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">stokTersedia</tspan></text>
+  <text x="540.3420000000001" y="431" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="704.142" y="431" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">stokMinimum</tspan></text>
+  <text x="540.3420000000001" y="453" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="704.142" y="453" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">satuan</tspan></text>
+  <text x="540.3420000000001" y="475" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="704.142" y="475" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">waktuDiterima</tspan></text>
+  <text x="540.3420000000001" y="497" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="704.142" y="497" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">batasKonsumsi</tspan></text>
+</g>
+<g class="entity" data-id="KategoriPangan" data-label="KategoriPangan">
+  <rect x="99.4" y="263" width="140.2" height="122" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="99.4" y="263" width="140.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="169.5" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">KategoriPangan</text>
+  <line x1="99.4" y1="297" x2="239.6" y2="297" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="105.4" y="301" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="116.555" y="308" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="135.71" y="308" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="231.6" y="308" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="105.4" y="323" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="116.555" y="330" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="135.71" y="330" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="330" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kode</tspan></text>
+  <text x="107.4" y="352" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="352" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nama</tspan></text>
+  <text x="107.4" y="374" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="231.6" y="374" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">deskripsi</tspan></text>
+</g>
+<g class="entity" data-id="HasilCekKelayakanBatch" data-label="HasilCekKelayakanBatch">
+  <rect x="976.966" y="156.7" width="186.4" height="166" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="976.966" y="156.7" width="186.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1070.166" y="173.7" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">HasilCekKelayakanBatch</text>
+  <line x1="976.966" y1="190.7" x2="1163.366" y2="190.7" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="982.966" y="194.7" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="201.7" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1013.276" y="201.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="201.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="982.966" y="216.7" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="223.7" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1013.276" y="223.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="223.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">batchId</tspan></text>
+  <rect x="982.966" y="238.7" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="245.7" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1013.276" y="245.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="245.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kriteriaId</tspan></text>
+  <text x="984.966" y="267.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="267.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">hasil</tspan></text>
+  <rect x="982.966" y="282.7" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="289.7" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1013.276" y="289.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="289.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">diperiksaOlehId</tspan></text>
+  <text x="984.966" y="311.7" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="1155.366" y="311.7" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">diperiksaPada</tspan></text>
+</g>
+<g class="entity" data-id="KriteriaKelayakan" data-label="KriteriaKelayakan">
+  <rect x="575.2420000000001" y="40" width="140.2" height="122" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="575.2420000000001" y="40" width="140.2" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="645.3420000000001" y="57" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">KriteriaKelayakan</text>
+  <line x1="575.2420000000001" y1="74" x2="715.442" y2="74" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="581.2420000000001" y="78" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="592.397" y="85" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="611.552" y="85" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="707.442" y="85" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="581.2420000000001" y="100" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="592.397" y="107" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="611.552" y="107" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="107" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">kode</tspan></text>
+  <text x="583.2420000000001" y="129" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="129" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nama</tspan></text>
+  <text x="583.2420000000001" y="151" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="707.442" y="151" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">deskripsi</tspan></text>
+</g>
+<g class="entity" data-id="KlaimPangan" data-label="KlaimPangan">
+  <rect x="976.966" y="666.6666666666666" width="186.4" height="254" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="976.966" y="666.6666666666666" width="186.4" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1070.166" y="683.6666666666666" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">KlaimPangan</text>
+  <line x1="976.966" y1="700.6666666666666" x2="1163.366" y2="700.6666666666666" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="982.966" y="704.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="711.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1013.276" y="711.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="711.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="982.966" y="726.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="733.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">UK</text>
+  <text x="1013.276" y="733.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="733.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">nomorKlaim</tspan></text>
+  <rect x="982.966" y="748.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="755.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1013.276" y="755.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="755.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">mitraPenerimaId</tspan></text>
+  <rect x="982.966" y="770.6666666666666" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="994.121" y="777.6666666666666" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1013.276" y="777.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1155.366" y="777.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">pemohonId</tspan></text>
+  <text x="984.966" y="799.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="799.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">prioritas</tspan></text>
+  <text x="984.966" y="821.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="821.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">status</tspan></text>
+  <text x="984.966" y="843.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="843.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">catatanKebutuhan</tspan></text>
+  <text x="984.966" y="865.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1155.366" y="865.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">alasanPenolakan</tspan></text>
+  <text x="984.966" y="887.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="1155.366" y="887.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">disetujuiPada</tspan></text>
+  <text x="984.966" y="909.6666666666666" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="1155.366" y="909.6666666666666" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">createdAt</tspan></text>
+</g>
+<g class="entity" data-id="LogDistribusiPangan" data-label="LogDistribusiPangan">
+  <rect x="1430.83" y="696" width="199.6" height="210" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1430.83" y="696" width="199.6" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1530.6299999999999" y="713" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">LogDistribusiPangan</text>
+  <line x1="1430.83" y1="730" x2="1630.4299999999998" y2="730" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1436.83" y="734" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="741" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1467.1399999999999" y="741" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1622.4299999999998" y="741" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="1436.83" y="756" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="763" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1467.1399999999999" y="763" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1622.4299999999998" y="763" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">klaimId</tspan></text>
+  <rect x="1436.83" y="778" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="785" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1467.1399999999999" y="785" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1622.4299999999998" y="785" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">aktorId</tspan></text>
+  <text x="1438.83" y="807" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1622.4299999999998" y="807" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">aksi</tspan></text>
+  <text x="1438.83" y="829" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1622.4299999999998" y="829" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">statusSebelum</tspan></text>
+  <text x="1438.83" y="851" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1622.4299999999998" y="851" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">statusSesudah</tspan></text>
+  <text x="1438.83" y="873" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1622.4299999999998" y="873" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">ringkasanPerubahan</tspan></text>
+  <text x="1438.83" y="895" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">datetime</tspan></text>
+  <text x="1622.4299999999998" y="895" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">createdAt</tspan></text>
+</g>
+<g class="entity" data-id="DetailKlaimPangan" data-label="DetailKlaimPangan">
+  <rect x="1430.83" y="482" width="212.79999999999998" height="144" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="1430.83" y="482" width="212.79999999999998" height="34" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="1537.23" y="499" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">DetailKlaimPangan</text>
+  <line x1="1430.83" y1="516" x2="1643.6299999999999" y2="516" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <rect x="1436.83" y="520" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="527" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">PK</text>
+  <text x="1467.1399999999999" y="527" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1635.6299999999999" y="527" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">id</tspan></text>
+  <rect x="1436.83" y="542" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="549" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1467.1399999999999" y="549" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1635.6299999999999" y="549" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">klaimId</tspan></text>
+  <rect x="1436.83" y="564" width="22.31" height="14" rx="2" ry="2" fill="var(--_key-badge)" />
+  <text x="1447.985" y="571" text-anchor="middle" dy="0.35em" font-size="9" font-weight="600" fill="var(--_text-sec)">FK</text>
+  <text x="1467.1399999999999" y="571" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1635.6299999999999" y="571" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">batchId</tspan></text>
+  <text x="1438.83" y="593" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="1635.6299999999999" y="593" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">jumlahPorsi</tspan></text>
+  <text x="1438.83" y="615" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="1635.6299999999999" y="615" class="mono" text-anchor="end" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-sec)">statusVerifikasiItem</tspan></text>
+</g>
+<line x1="243.6" y1="594" x2="243.6" y2="606" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="594" x2="247.6" y2="606" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="647.6666666666666" x2="513.042" y2="640.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="640.6666666666666" x2="513.042" y2="640.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="633.6666666666666" x2="513.042" y2="640.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="509.04200000000003" cy="640.6666666666666" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="243.6" y1="774.6666666666666" x2="243.6" y2="786.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="774.6666666666666" x2="247.6" y2="786.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="710.3333333333334" x2="513.042" y2="703.3333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="703.3333333333334" x2="513.042" y2="703.3333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="525.042" y1="696.3333333333334" x2="513.042" y2="703.3333333333334" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="509.04200000000003" cy="703.3333333333334" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="243.6" y1="538.6666666666666" x2="243.6" y2="550.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="538.6666666666666" x2="247.6" y2="550.6666666666666" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="423" x2="516.3420000000001" y2="416" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="416" x2="516.3420000000001" y2="416" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="409" x2="516.3420000000001" y2="416" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="512.3420000000001" cy="416" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="243.6" y1="318" x2="243.6" y2="330" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="318" x2="247.6" y2="330" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="331" x2="516.3420000000001" y2="324" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="324" x2="516.3420000000001" y2="324" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="528.3420000000001" y1="317" x2="516.3420000000001" y2="324" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="512.3420000000001" cy="324" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="716.142" y1="318" x2="716.142" y2="330" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="720.142" y1="318" x2="720.142" y2="330" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="246.7" x2="960.966" y2="239.7" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="239.7" x2="960.966" y2="239.7" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="232.7" x2="960.966" y2="239.7" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="956.966" cy="239.7" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="719.442" y1="95" x2="719.442" y2="107" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="723.442" y1="95" x2="723.442" y2="107" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="205.2" x2="960.966" y2="198.2" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="198.2" x2="960.966" y2="198.2" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="191.2" x2="960.966" y2="198.2" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="956.966" cy="198.2" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="719.442" y1="619" x2="719.442" y2="631" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="723.442" y1="619" x2="723.442" y2="631" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="288.2" x2="960.966" y2="281.2" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="281.2" x2="960.966" y2="281.2" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="274.2" x2="960.966" y2="281.2" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="956.966" cy="281.2" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="243.6" y1="829.9999999999999" x2="243.6" y2="841.9999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="247.6" y1="829.9999999999999" x2="247.6" y2="841.9999999999999" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="843" x2="960.966" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="836" x2="960.966" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="829" x2="960.966" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="956.966" cy="836" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="719.442" y1="713" x2="719.442" y2="725" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="723.442" y1="713" x2="723.442" y2="725" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="758.3333333333333" x2="960.966" y2="751.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="751.3333333333333" x2="960.966" y2="751.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="972.966" y1="744.3333333333333" x2="960.966" y2="751.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="956.966" cy="751.3333333333333" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="719.442" y1="666" x2="719.442" y2="678" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="723.442" y1="666" x2="723.442" y2="678" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="773" x2="1414.83" y2="766" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="766" x2="1414.83" y2="766" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="759" x2="1414.83" y2="766" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1410.83" cy="766" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1167.366" y1="745.3333333333333" x2="1167.366" y2="757.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1171.366" y1="745.3333333333333" x2="1171.366" y2="757.3333333333333" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="585" x2="1414.83" y2="578" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="578" x2="1414.83" y2="578" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="571" x2="1414.83" y2="578" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="716.142" y1="410" x2="716.142" y2="422" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="720.142" y1="410" x2="720.142" y2="422" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="537" x2="1414.83" y2="530" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="530" x2="1414.83" y2="530" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="523" x2="1414.83" y2="530" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1410.83" cy="530" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1167.366" y1="830" x2="1167.366" y2="842" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1171.366" y1="830" x2="1171.366" y2="842" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="843" x2="1414.83" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="836" x2="1414.83" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<line x1="1426.83" y1="829" x2="1414.83" y2="836" stroke="var(--_line)" stroke-width="1.25" />
+<circle cx="1410.83" cy="836" r="4" fill="var(--bg)" stroke="var(--_line)" stroke-width="1.25" />
+<rect x="349.9333333333333" y="589.85" width="109.44200000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="404.6543333333333" y="600" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">memiliki akun donatur</text>
+<rect x="298.06133333333327" y="693.1833333333333" width="95.18600000000004" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="345.6543333333333" y="703.3333333333333" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">memiliki akun mitra</text>
+<rect x="282.36066666666676" y="405.85" width="78.554" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="321.63766666666675" y="416" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">mendonasikan</text>
+<rect x="340.15999999999997" y="313.85" width="91.62200000000001" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="385.971" y="324" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">mengelompokkan</text>
+<rect x="766.988" y="229.54999999999998" width="70.832" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="802.404" y="239.7" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">diperiksa QC</text>
+<rect x="854.0419999999999" y="90.85" width="81.52400000000003" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="894.804" y="101" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">menjadi kriteria</text>
+<rect x="858.58" y="493.712" width="76.77200000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="896.966" y="503.86199999999997" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">memeriksa QC</text>
+<rect x="562.175" y="825.85" width="92.21600000000004" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="608.283" y="836" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">mengajukan klaim</text>
+<rect x="824.5786666666667" y="708.85" width="75.58400000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="862.3706666666667" y="719" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">membuat klaim</text>
+<rect x="1078.78" y="556.85" width="82.71200000000002" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1120.136" y="567" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">melakukan aksi</text>
+<rect x="1178.5793333333334" y="567.85" width="63.704000000000015" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1210.4313333333334" y="578" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">induk-detail</text>
+<rect x="1094.8519999999999" y="405.85" width="67.268" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1128.4859999999999" y="416" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">diklaim pada</text>
+<rect x="1253.366" y="825.85" width="87.46400000000003" height="20.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="0.5" />
+<text x="1297.098" y="836" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">mencatat riwayat</text>
+</svg>

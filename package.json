@@ -1,0 +1,19 @@
+{
+  "name": "resq-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ResQ Monorepo — Sistem Penyelamatan, Uji Kelayakan & Penyaluran Surplus Pangan",
+  "scripts": {
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "install:all": "bun --cwd backend install && bun --cwd frontend install",
+    "dev:be": "bun --cwd backend run dev",
+    "dev:fe": "bun --cwd frontend run dev",
+    "db:generate": "bun --cwd backend run db:generate",
+    "db:migrate": "bun --cwd backend run db:migrate",
+    "db:seed": "bun --cwd backend run db:seed",
+    "typecheck": "bun --cwd backend run typecheck && bun --cwd frontend run typecheck",
+    "test": "bun --cwd backend test && bun --cwd frontend test",
+    "build": "bun --cwd backend run build && bun --cwd frontend run build"
+  }
+}
