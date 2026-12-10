@@ -11,6 +11,13 @@ import {
   mitraInput,
 } from "../application/master/MasterUseCases";
 import {
+  CreateBatchPanganUseCase,
+  DeleteBatchPanganUseCase,
+  GetBatchPanganUseCase,
+  ListBatchPanganUseCase,
+  UpdateBatchPanganUseCase,
+} from "../application/pangan/BatchUseCases";
+import {
   GetKlaimOptionsUseCase,
   ListKriteriaKelayakanUseCase,
 } from "../application/pangan/OptionsUseCases";
@@ -18,6 +25,7 @@ import type { IMasterRepository } from "../domain/master/ports/IMasterRepository
 import { BcryptPasswordHasher } from "../infrastructure/auth/BcryptPasswordHasher";
 import { AUTH_COOKIE_NAME, JwtTokenService } from "../infrastructure/auth/JwtTokenService";
 import { env } from "../infrastructure/config/env";
+import { PrismaBatchPanganRepository } from "../infrastructure/database/PrismaBatchPanganRepository";
 import { PrismaHealthRepository } from "../infrastructure/database/PrismaHealthRepository";
 import {
   PrismaDonaturRepository,
@@ -26,6 +34,7 @@ import {
   PrismaMitraPenerimaRepository,
 } from "../infrastructure/database/PrismaMasterRepositories";
 import { prismaClient } from "../infrastructure/database/prismaClient";
+import { BatchPanganController } from "../presentation/http/controllers/BatchPanganController";
 import { HealthController } from "../presentation/http/controllers/HealthController";
 import { MasterController } from "../presentation/http/controllers/MasterController";
 import { OptionsController } from "../presentation/http/controllers/OptionsController";
@@ -46,6 +55,7 @@ function createMasterController<T extends { id: number }>(
 
 export function createContainer() {
   const healthRepository = new PrismaHealthRepository(prismaClient);
+  const batchRepository = new PrismaBatchPanganRepository(prismaClient);
   const kriteriaRepository = new PrismaKriteriaKelayakanRepository(prismaClient);
   const tokenService = new JwtTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN);
   const passwordHasher = new BcryptPasswordHasher(10);
@@ -76,6 +86,13 @@ export function createContainer() {
       ),
       mitraController: createMasterController(
         new PrismaMitraPenerimaRepository(prismaClient), mitraInput,
+      ),
+      batchPanganController: new BatchPanganController(
+        new ListBatchPanganUseCase(batchRepository),
+        new GetBatchPanganUseCase(batchRepository),
+        new CreateBatchPanganUseCase(batchRepository),
+        new UpdateBatchPanganUseCase(batchRepository),
+        new DeleteBatchPanganUseCase(batchRepository),
       ),
     },
     middlewares: {
