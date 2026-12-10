@@ -7,6 +7,7 @@ import {
   type BatchFilters,
   type BatchInput,
   type BatchPangan,
+  type QcInput,
 } from "../../domain/pangan/BatchPangan";
 import type { IBatchPanganRepository } from "../../domain/pangan/ports/IBatchPanganRepository";
 
@@ -24,7 +25,7 @@ type BatchRow = Omit<BatchPangan, "donatur" | "kategori" | "hasilQc">;
 async function lockBatch(tx: Prisma.TransactionClient, id: number) {
   const [batch] = await tx.$queryRaw<BatchRow[]>`
     SELECT "id", "kodeBatch", "namaPangan", "donaturId", "kategoriId", "stokAwal",
-      "stokTersedia", "stokMinimum", "satuan", "waktuDiterima", "batasKonsumsi"
+      "stokTersedia", "stokMinimum", "satuan", "waktuDiterima", "batasKonsumsi", "qcRevision"
     FROM "BatchPangan" WHERE "id" = ${id} FOR UPDATE
   `;
   if (!batch) throw AppError.notFound("Batch pangan tidak ditemukan.");
@@ -97,6 +98,7 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
           ...data,
           waktuDiterima,
           stokTersedia,
+          ...(resetQc ? { qcRevision: { increment: 1 } } : {}),
         },
         include: batchInclude,
       });
@@ -107,6 +109,38 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
     await this.prisma.$transaction(async (tx) => {
       await assertEditable(tx, id, actor);
       await tx.batchPangan.delete({ where: { id } });
+    });
+  }
+
+  upsertQc(id: number, hasilQc: QcInput[], diperiksaOlehId: number, qcRevision: number) {
+    return this.prisma.$transaction(async (tx) => {
+      const batch = await lockBatch(tx, id);
+      if (batch.qcRevision !== qcRevision) {
+        throw AppError.conflict(
+          "Data batch telah berubah. Muat ulang detail dan periksa kembali.",
+          "QC_REVISION_MISMATCH",
+        );
+      }
+      const kriteria = await tx.kriteriaKelayakan.findMany({
+        where: { id: { in: hasilQc.map((item) => item.kriteriaId) } },
+        select: { id: true },
+      });
+      if (kriteria.length !== hasilQc.length) {
+        throw AppError.notFound("Kriteria kelayakan tidak ditemukan.", "QC_CRITERIA_NOT_FOUND");
+      }
+
+      const diperiksaPada = new Date();
+      const ordered = [...hasilQc].sort((a, b) => a.kriteriaId - b.kriteriaId);
+      for (const item of ordered) {
+        const data = { hasil: item.hasil, diperiksaOlehId, diperiksaPada };
+        await tx.hasilCekKelayakanBatch.upsert({
+          where: { batchId_kriteriaId: { batchId: id, kriteriaId: item.kriteriaId } },
+          create: { batchId: id, kriteriaId: item.kriteriaId, ...data },
+          update: data,
+        });
+      }
+
+      return tx.batchPangan.findUniqueOrThrow({ where: { id }, include: batchInclude });
     });
   }
 }

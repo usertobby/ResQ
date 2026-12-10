@@ -1,5 +1,5 @@
 import type { AuthUser } from "../../auth/AuthUser";
-import type { BatchFilters, BatchInput, BatchPangan } from "../BatchPangan";
+import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "../BatchPangan";
 
 export interface IBatchPanganRepository {
   list(filters: Pick<BatchFilters, "search" | "kategoriId" | "donaturId">): Promise<BatchPangan[]>;
@@ -7,4 +7,5 @@ export interface IBatchPanganRepository {
   create(data: BatchInput): Promise<BatchPangan>;
   update(id: number, data: BatchInput, actor: AuthUser): Promise<BatchPangan>;
   delete(id: number, actor: AuthUser): Promise<void>;
+  upsertQc(id: number, hasilQc: QcInput[], diperiksaOlehId: number, qcRevision: number): Promise<BatchPangan>;
 }

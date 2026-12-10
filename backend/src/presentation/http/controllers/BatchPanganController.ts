@@ -5,6 +5,7 @@ import type {
   GetBatchPanganUseCase,
   ListBatchPanganUseCase,
   UpdateBatchPanganUseCase,
+  UpsertBatchQcUseCase,
 } from "../../../application/pangan/BatchUseCases";
 import { AppError } from "../../../domain/errors/AppError";
 
@@ -20,6 +21,7 @@ export class BatchPanganController {
     private readonly createUseCase: CreateBatchPanganUseCase,
     private readonly updateUseCase: UpdateBatchPanganUseCase,
     private readonly deleteUseCase: DeleteBatchPanganUseCase,
+    private readonly upsertQcUseCase: UpsertBatchQcUseCase,
   ) {}
 
   list = async (req: Request, res: Response): Promise<void> => {
@@ -47,5 +49,15 @@ export class BatchPanganController {
   remove = async (req: Request, res: Response): Promise<void> => {
     await this.deleteUseCase.execute({ id: req.params.id, actor: authenticatedActor(req) });
     res.status(204).end();
+  };
+
+  upsertQc = async (req: Request, res: Response): Promise<void> => {
+    const batch = await this.upsertQcUseCase.execute({
+      id: req.params.id,
+      body: req.body,
+      actor: authenticatedActor(req),
+      qcRevision: req.get("X-QC-Revision"),
+    });
+    res.json(batch);
   };
 }

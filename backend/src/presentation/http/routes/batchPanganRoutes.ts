@@ -12,6 +12,7 @@ export function createBatchPanganRouter(controller: BatchPanganController, auth:
   router.post("/", writeBatch, controller.create);
   router.put("/:id", writeBatch, controller.update);
   router.delete("/:id", writeBatch, controller.remove);
+  router.put("/:id/qc", auth.authorize("ADMIN_FOODBANK"), controller.upsertQc);
 
   return router;
 }

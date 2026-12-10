@@ -4,6 +4,8 @@ import { AppError } from "../../domain/errors/AppError";
 import {
   assertBatchDates,
   batchKelayakan,
+  HASIL_QC,
+  JUMLAH_KRITERIA_QC,
   QC_STATUS,
   SATUAN_PANGAN,
   type BatchPangan,
@@ -34,9 +36,24 @@ const batchFields = z.object({
 
 const adminBatchInput = batchFields.extend({ donaturId: positiveInt });
 
+const qcBody = z.array(z.object({
+  kriteriaId: positiveInt,
+  hasil: z.enum(HASIL_QC),
+})).length(JUMLAH_KRITERIA_QC).refine(
+  (items) => new Set(items.map((item) => item.kriteriaId)).size === items.length,
+  "Kriteria QC tidak boleh duplikat.",
+);
+
+const qcRevisionHeader = z.object({
+  "X-QC-Revision": z.string().regex(/^\d+$/).transform(Number).pipe(
+    z.number().int().min(0).max(2147483647),
+  ),
+});
+
 type BatchOutput = BatchPangan & ReturnType<typeof batchKelayakan>;
 type BatchAction = { id: unknown; actor: AuthUser };
 type BatchMutation = BatchAction & { body: unknown };
+type QcMutation = BatchMutation & { qcRevision: unknown };
 
 function parseBatch(body: unknown, actor: AuthUser) {
   if (actor.isAdmin()) return adminBatchInput.parse(body);
@@ -119,5 +136,19 @@ export class DeleteBatchPanganUseCase implements IUseCase<BatchAction, void> {
   async execute({ id, actor }: BatchAction): Promise<void> {
     if (!actor.isAdmin() && !actor.isDonatur()) throw AppError.forbidden();
     await this.repository.delete(idParameter.parse(id), actor);
+  }
+}
+
+export class UpsertBatchQcUseCase implements IUseCase<QcMutation, BatchOutput> {
+  constructor(private readonly repository: IBatchPanganRepository) {}
+
+  async execute({ id, body, actor, qcRevision }: QcMutation): Promise<BatchOutput> {
+    if (!actor.isAdmin()) throw AppError.forbidden();
+    if (qcRevision === undefined) {
+      throw new AppError(428, "QC_REVISION_REQUIRED", "Header X-QC-Revision wajib diisi.");
+    }
+    const { "X-QC-Revision": revision } = qcRevisionHeader.parse({ "X-QC-Revision": qcRevision });
+    const hasilQc = qcBody.parse(body);
+    return withFlags(await this.repository.upsertQc(idParameter.parse(id), hasilQc, actor.id, revision));
   }
 }

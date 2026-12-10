@@ -16,6 +16,7 @@ import {
   GetBatchPanganUseCase,
   ListBatchPanganUseCase,
   UpdateBatchPanganUseCase,
+  UpsertBatchQcUseCase,
 } from "../application/pangan/BatchUseCases";
 import {
   GetKlaimOptionsUseCase,
@@ -93,6 +94,7 @@ export function createContainer() {
         new CreateBatchPanganUseCase(batchRepository),
         new UpdateBatchPanganUseCase(batchRepository),
         new DeleteBatchPanganUseCase(batchRepository),
+        new UpsertBatchQcUseCase(batchRepository),
       ),
     },
     middlewares: {

@@ -38,6 +38,7 @@ export interface BatchPangan extends BatchInput {
   id: number;
   waktuDiterima: Date;
   stokTersedia: number;
+  qcRevision: number;
   donatur: Donatur;
   kategori: KategoriPangan;
   hasilQc: HasilCekKelayakanBatch[];
