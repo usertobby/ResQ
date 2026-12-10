@@ -10,6 +10,8 @@ export interface ApiControllers {
   healthController: HealthController;
   optionsController: OptionsController;
   kategoriController: MasterController;
+  donaturController: MasterController;
+  mitraController: MasterController;
 }
 
 export function createApiRouter(controllers: ApiControllers, auth: AuthMiddleware): Router {
@@ -19,6 +21,8 @@ export function createApiRouter(controllers: ApiControllers, auth: AuthMiddlewar
   router.get("/options/klaim", auth.authenticate, controllers.optionsController.klaim);
   router.get("/kriteria-kelayakan", auth.authenticate, controllers.optionsController.kriteria);
   router.use("/kategori-pangan", createMasterRouter(controllers.kategoriController, auth));
+  router.use("/donatur", createMasterRouter(controllers.donaturController, auth));
+  router.use("/mitra-penerima", createMasterRouter(controllers.mitraController, auth));
 
   return router;
 }

@@ -1,4 +1,4 @@
-import type { KategoriPangan } from "../MasterData";
+import type { Donatur, KategoriPangan, MitraPenerima } from "../MasterData";
 
 export interface IMasterRepository<T extends { id: number }> {
   list(): Promise<T[]>;
@@ -9,3 +9,5 @@ export interface IMasterRepository<T extends { id: number }> {
 }
 
 export type IKategoriPanganRepository = IMasterRepository<KategoriPangan>;
+export type IDonaturRepository = IMasterRepository<Donatur>;
+export type IMitraPenerimaRepository = IMasterRepository<MitraPenerima>;

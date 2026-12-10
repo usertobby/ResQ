@@ -6,7 +6,9 @@ import {
   GetMasterUseCase,
   ListMasterUseCase,
   UpdateMasterUseCase,
+  donaturInput,
   kategoriInput,
+  mitraInput,
 } from "../application/master/MasterUseCases";
 import {
   GetKlaimOptionsUseCase,
@@ -18,8 +20,10 @@ import { AUTH_COOKIE_NAME, JwtTokenService } from "../infrastructure/auth/JwtTok
 import { env } from "../infrastructure/config/env";
 import { PrismaHealthRepository } from "../infrastructure/database/PrismaHealthRepository";
 import {
+  PrismaDonaturRepository,
   PrismaKategoriPanganRepository,
   PrismaKriteriaKelayakanRepository,
+  PrismaMitraPenerimaRepository,
 } from "../infrastructure/database/PrismaMasterRepositories";
 import { prismaClient } from "../infrastructure/database/prismaClient";
 import { HealthController } from "../presentation/http/controllers/HealthController";
@@ -66,6 +70,12 @@ export function createContainer() {
       ),
       kategoriController: createMasterController(
         new PrismaKategoriPanganRepository(prismaClient), kategoriInput,
+      ),
+      donaturController: createMasterController(
+        new PrismaDonaturRepository(prismaClient), donaturInput,
+      ),
+      mitraController: createMasterController(
+        new PrismaMitraPenerimaRepository(prismaClient), mitraInput,
       ),
     },
     middlewares: {

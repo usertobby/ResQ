@@ -1,13 +1,29 @@
 import { z } from "zod";
 import { AppError } from "../../domain/errors/AppError";
 import type { IMasterRepository } from "../../domain/master/ports/IMasterRepository";
-import { idParameter, requiredText } from "../common/InputValidation";
+import { idParameter, positiveInt, requiredText } from "../common/InputValidation";
 import type { IUseCase } from "../common/IUseCase";
 
 export const kategoriInput = z.object({
   kode: requiredText,
   nama: requiredText,
   deskripsi: requiredText,
+});
+
+export const donaturInput = z.object({
+  kodeDonatur: requiredText,
+  nama: requiredText,
+  jenisUsaha: requiredText,
+  alamat: requiredText,
+  kontak: requiredText,
+});
+
+export const mitraInput = z.object({
+  kodeMitra: requiredText,
+  nama: requiredText,
+  kota: requiredText,
+  jumlahPenerimaManfaat: positiveInt,
+  kuotaHarianPorsi: positiveInt,
 });
 
 export class ListMasterUseCase<T extends { id: number }> implements IUseCase<void, T[]> {
