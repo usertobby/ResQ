@@ -18,6 +18,15 @@ export function errorMiddleware(
   res: Response,
   _next: NextFunction,
 ): void {
+  if (
+    typeof err === "object" && err !== null &&
+    "type" in err && err.type === "entity.parse.failed" &&
+    "status" in err && err.status === 400
+  ) {
+    res.status(400).json({ code: "INVALID_JSON", message: "Format JSON tidak valid." });
+    return;
+  }
+
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       message: err.message,
