@@ -10,3 +10,7 @@ next-env.d.ts
 *.log
 .DS_Store
 coverage/
+.codex/
+.agents/
+.claude/
+.opencode/
