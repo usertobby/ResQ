@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { clientContainer } from "@/composition/clientContainer";
+import { DomainError } from "@/domain/errors/DomainError";
+import type { BatchPangan, KriteriaKelayakan, QcInput } from "@/domain/pangan/PanganTypes";
+import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
+import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+
+interface BatchQcModalProps {
+  batch: BatchPangan;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}
+
+export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
+  const [criteria, setCriteria] = useState<KriteriaKelayakan[]>([]);
+  const [results, setResults] = useState<{ value: string; label: string }[]>([]);
+  const [checks, setChecks] = useState<Record<number, "LULUS" | "GAGAL" | "">>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<DomainError | Error | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      clientContainer.batch.kriteria.execute(),
+      clientContainer.batch.options.execute(),
+    ]).then(([kriteria, options]) => {
+      if (cancelled) return;
+      setCriteria(kriteria);
+      setResults(options.hasilQc);
+      setChecks(Object.fromEntries(kriteria.map((item) => [
+        item.id,
+        batch.hasilQc?.find((check) => check.kriteriaId === item.id)?.hasil ?? "",
+      ])));
+    }).catch((reason: unknown) => {
+      if (!cancelled) setError(reason instanceof Error ? reason : new Error("Opsi pemeriksaan gagal dimuat."));
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [batch]);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const payload: QcInput[] = criteria.map((item) => ({
+      kriteriaId: item.id,
+      hasil: checks[item.id] as "LULUS" | "GAGAL",
+    }));
+    setSaving(true);
+    setError(null);
+    try {
+      await clientContainer.batch.upsertQc.execute({
+        id: batch.id,
+        checks: payload,
+        qcRevision: batch.qcRevision ?? 0,
+      });
+      await onSaved();
+      onClose();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason : new Error("Hasil QC gagal disimpan."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[#102619]/45 p-4 sm:items-center" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
+      <section role="dialog" aria-modal="true" aria-labelledby="qc-modal-title" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#dce8dc] bg-white p-6 shadow-2xl">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#138a45]">Pemeriksaan independen</p>
+        <h2 id="qc-modal-title" className="mt-1 text-xl font-bold text-[#173b2a]">Uji kelayakan pangan</h2>
+        <p className="mt-2 text-sm text-[#53675a]">{batch.kodeBatch} · {batch.namaPangan}</p>
+        {error && <div className="mt-4"><AlertBanner message={error.message} code={error instanceof DomainError ? error.code : undefined} details={error instanceof DomainError ? error.details : undefined} /></div>}
+        {loading ? <div className="mt-5"><LoadingState label="Memuat kriteria pemeriksaan..." /></div> : (
+          <form onSubmit={submit} className="mt-5 space-y-3">
+            {criteria.map((item) => (
+              <label key={item.id} className="block rounded-xl border border-[#dce8dc] bg-[#fbfdf9] p-4">
+                <span className="font-semibold text-[#173b2a]">{item.nama}</span>
+                <span className="mt-1 block text-sm text-[#617164]">{item.deskripsi}</span>
+                <select required value={checks[item.id] ?? ""} onChange={(event) => setChecks((current) => ({ ...current, [item.id]: event.target.value as "LULUS" | "GAGAL" | "" }))} className="mt-3 w-full rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 text-sm text-[#173b2a] outline-none focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15">
+                  <option value="">Pilih hasil pemeriksaan</option>
+                  {results.map((result) => <option key={result.value} value={result.value}>{result.label}</option>)}
+                </select>
+              </label>
+            ))}
+            <div className="flex justify-end gap-2 pt-3">
+              <button type="button" onClick={onClose} disabled={saving} className="rounded-lg border border-[#bdcfc0] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342]">Batal</button>
+              <button disabled={saving || criteria.length !== 4} className="rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139] disabled:cursor-not-allowed disabled:opacity-60">{saving ? "Menyimpan hasil..." : "Simpan hasil QC"}</button>
+            </div>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}

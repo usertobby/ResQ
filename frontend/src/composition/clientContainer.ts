@@ -7,7 +7,7 @@ import { HttpAuthRepository } from "@/infrastructure/repositories/HttpAuthReposi
 import { ListMasterUseCase, CreateMasterUseCase, UpdateMasterUseCase, DeleteMasterUseCase } from "@/application/master/MasterUseCases";
 import type { Donatur, KategoriPangan, MitraPenerima } from "@/domain/pangan/PanganTypes";
 import { HttpMasterRepository } from "@/infrastructure/repositories/HttpMasterRepository";
-import { CreateBatchUseCase, DeleteBatchUseCase, GetBatchOptionsUseCase, ListBatchUseCase, UpdateBatchUseCase } from "@/application/pangan/BatchUseCases";
+import { CreateBatchUseCase, DeleteBatchUseCase, GetBatchKriteriaUseCase, GetBatchOptionsUseCase, ListBatchUseCase, UpdateBatchUseCase, UpsertBatchQcUseCase } from "@/application/pangan/BatchUseCases";
 import { HttpBatchRepository } from "@/infrastructure/repositories/HttpBatchRepository";
 
 // Client Composition Root (aman diimpor dari Client Components)
@@ -42,5 +42,7 @@ export const clientContainer = {
     update: new UpdateBatchUseCase(batchRepository),
     delete: new DeleteBatchUseCase(batchRepository),
     options: new GetBatchOptionsUseCase(batchRepository),
+    kriteria: new GetBatchKriteriaUseCase(batchRepository),
+    upsertQc: new UpsertBatchQcUseCase(batchRepository),
   },
 };
