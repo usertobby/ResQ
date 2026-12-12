@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -8,6 +8,7 @@ import type { Donatur, KategoriPangan, MitraPenerima } from "@/domain/pangan/Pan
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { EmptyState } from "@/presentation/components/feedback/EmptyState";
 import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+import { ConfirmDialog } from "@/presentation/components/feedback/ConfirmDialog";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 type MasterRecord = KategoriPangan | Donatur | MitraPenerima;
@@ -44,6 +45,8 @@ export function MasterDataPage<T extends MasterRecord>({
   const [form, setForm] = useState<Record<string, string>>(() => emptyForm(fields));
   const [error, setError] = useState<DomainError | Error | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<T | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -109,17 +112,20 @@ export function MasterDataPage<T extends MasterRecord>({
     }
   };
 
-  const remove = async (row: T) => {
-    const label = String((row as unknown as Record<string, unknown>).nama ?? noun);
-    if (!window.confirm(`Hapus ${noun.toLowerCase()} â€œ${label}â€? Data yang masih dipakai transaksi akan ditolak oleh sistem.`)) return;
+  const remove = async () => {
+    if (!deleteTarget) return;
     setError(null);
     setNotice(null);
+    setDeleting(true);
     try {
-      await useCases.delete.execute(row.id);
-      setNotice(`${noun} berhasil dihapus.`);
+      await useCases.delete.execute(deleteTarget.id);
+      setDeleteTarget(null);
+      setNotice(noun + " berhasil dihapus.");
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason : new Error("Data gagal dihapus."));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -172,10 +178,11 @@ export function MasterDataPage<T extends MasterRecord>({
         ) : (
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-[#f3f8f1] text-xs uppercase tracking-wide text-[#53675a]"><tr>{fields.map((field) => <th key={field.key} className="px-5 py-3 font-bold">{field.label}</th>)}<th className="px-5 py-3 text-right">Aksi</th></tr></thead>
-            <tbody className="divide-y divide-[#edf2ed]">{rows.map((row) => <tr key={row.id} className="hover:bg-[#fbfdf9]">{fields.map((field) => <td key={field.key} className="px-5 py-4 text-[#365342]">{String((row as unknown as Record<string, unknown>)[field.key] ?? "â€”")}</td>)}<td className="px-5 py-4"><div className="flex justify-end gap-2"><button onClick={() => openEdit(row)} aria-label={`Ubah ${noun}`} className="rounded-md border border-[#dce8dc] p-2 text-[#245b36] hover:bg-[#e9f8df]"><Pencil className="h-4 w-4" /></button><button onClick={() => void remove(row)} aria-label={`Hapus ${noun}`} className="rounded-md border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody>
+            <tbody className="divide-y divide-[#edf2ed]">{rows.map((row) => <tr key={row.id} className="hover:bg-[#fbfdf9]">{fields.map((field) => <td key={field.key} className="px-5 py-4 text-[#365342]">{String((row as unknown as Record<string, unknown>)[field.key] ?? "â€”")}</td>)}<td className="px-5 py-4"><div className="flex justify-end gap-2"><button onClick={() => openEdit(row)} aria-label={`Ubah ${noun}`} className="rounded-md border border-[#dce8dc] p-2 text-[#245b36] hover:bg-[#e9f8df]"><Pencil className="h-4 w-4" /></button><button onClick={() => setDeleteTarget(row)} aria-label={`Hapus ${noun}`} className="rounded-md border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody>
           </table></div>
         )}
       </div>
+      {deleteTarget && <ConfirmDialog title={"Hapus " + noun.toLowerCase() + "?"} description={"Data " + String((deleteTarget as unknown as Record<string, unknown>).nama ?? noun) + " akan dihapus. Jika masih digunakan transaksi, sistem akan menolak penghapusan."} isLoading={deleting} onCancel={() => setDeleteTarget(null)} onConfirm={() => void remove()} />}
     </section>
   );
 }

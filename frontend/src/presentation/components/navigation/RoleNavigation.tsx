@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { useAuth } from "@/presentation/providers/AuthProvider";
@@ -41,6 +41,24 @@ export function RoleNavigation() {
   const pathname = usePathname();
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const masterMenuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (event.target instanceof Node && !masterMenuRef.current?.contains(event.target)) {
+        masterMenuRef.current?.removeAttribute("open");
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") masterMenuRef.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, []);
 
   const handleLogout = async () => {
     setLogoutError(null);
@@ -85,7 +103,7 @@ export function RoleNavigation() {
                 </Link>
               ))}
               {user.role === "ADMIN_FOODBANK" ? (
-                <details className="group relative">
+                <details ref={masterMenuRef} className="group relative">
                   <summary
                     className={`${linkClass(pathname.startsWith("/master"))} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
                   >
@@ -104,6 +122,7 @@ export function RoleNavigation() {
                             : "text-[#365342] hover:bg-[#f3f8f1]"
                         }`}
                         aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
+                        onClick={() => masterMenuRef.current?.removeAttribute("open")}
                       >
                         {item.label}
                       </Link>
