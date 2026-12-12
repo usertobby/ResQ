@@ -1,3 +1,5 @@
+import type { SelectOption } from "../common/CommonTypes";
+
 export type HasilKelayakan = "LULUS" | "GAGAL";
 
 export interface Donatur {
@@ -57,4 +59,33 @@ export interface BatchPangan {
   donatur?: Donatur;
   kategori?: KategoriPangan;
   hasilQc?: HasilCekKelayakanBatch[];
+  qcStatus?: "LULUS" | "GAGAL" | "BELUM";
+  isExpired?: boolean;
+  isRawanBasi?: boolean;
+  isQcLolos?: boolean;
+  isLayakKlaim?: boolean;
+}
+
+export interface BatchInput {
+  kodeBatch: string;
+  namaPangan: string;
+  donaturId?: number;
+  kategoriId: number;
+  stokAwal: number;
+  stokMinimum: number;
+  satuan: string;
+  waktuDiterima?: string;
+  batasKonsumsi: string;
+}
+
+export interface BatchFilters {
+  search?: string;
+  kategoriId?: number;
+  donaturId?: number;
+  qcStatus?: "LULUS" | "GAGAL" | "BELUM";
+}
+
+export interface BatchOptions {
+  qcFilterOptions: SelectOption[];
+  satuan: SelectOption[];
 }

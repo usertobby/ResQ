@@ -7,10 +7,13 @@ import { HttpAuthRepository } from "@/infrastructure/repositories/HttpAuthReposi
 import { ListMasterUseCase, CreateMasterUseCase, UpdateMasterUseCase, DeleteMasterUseCase } from "@/application/master/MasterUseCases";
 import type { Donatur, KategoriPangan, MitraPenerima } from "@/domain/pangan/PanganTypes";
 import { HttpMasterRepository } from "@/infrastructure/repositories/HttpMasterRepository";
+import { CreateBatchUseCase, DeleteBatchUseCase, GetBatchOptionsUseCase, ListBatchUseCase, UpdateBatchUseCase } from "@/application/pangan/BatchUseCases";
+import { HttpBatchRepository } from "@/infrastructure/repositories/HttpBatchRepository";
 
 // Client Composition Root (aman diimpor dari Client Components)
 const httpClient = new FetchHttpClient(PUBLIC_API_URL);
 const authRepository = new HttpAuthRepository(httpClient);
+const batchRepository = new HttpBatchRepository(httpClient);
 
 function masterUseCases<T extends { id: number }>(endpoint: string) {
   const repository = new HttpMasterRepository<T>(httpClient, endpoint);
@@ -32,5 +35,12 @@ export const clientContainer = {
     kategori: masterUseCases<KategoriPangan>("/kategori-pangan"),
     donatur: masterUseCases<Donatur>("/donatur"),
     mitra: masterUseCases<MitraPenerima>("/mitra-penerima"),
+  },
+  batch: {
+    list: new ListBatchUseCase(batchRepository),
+    create: new CreateBatchUseCase(batchRepository),
+    update: new UpdateBatchUseCase(batchRepository),
+    delete: new DeleteBatchUseCase(batchRepository),
+    options: new GetBatchOptionsUseCase(batchRepository),
   },
 };

@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@layer components {
+  .batch-input {
+    @apply mt-1.5 w-full rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 font-normal text-[#173b2a] outline-none focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15;
+  }
+}
+
 :root {
   color-scheme: light;
   --resq-green: #138a45;
