@@ -1,4 +1,4 @@
-import type { BatchFilters, BatchInput, BatchOptions, BatchPangan } from "../PanganTypes";
+import type { BatchFilters, BatchInput, BatchOptions, BatchPangan, KriteriaKelayakan, QcInput } from "../PanganTypes";
 
 export interface IBatchRepository {
   list(filters: BatchFilters): Promise<BatchPangan[]>;
@@ -6,4 +6,6 @@ export interface IBatchRepository {
   update(id: number, input: BatchInput): Promise<BatchPangan>;
   delete(id: number): Promise<void>;
   getOptions(): Promise<BatchOptions>;
+  getKriteria(): Promise<KriteriaKelayakan[]>;
+  upsertQc(id: number, checks: QcInput[], qcRevision: number): Promise<BatchPangan>;
 }

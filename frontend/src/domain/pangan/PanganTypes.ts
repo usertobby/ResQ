@@ -64,6 +64,12 @@ export interface BatchPangan {
   isRawanBasi?: boolean;
   isQcLolos?: boolean;
   isLayakKlaim?: boolean;
+  qcRevision?: number;
+}
+
+export interface QcInput {
+  kriteriaId: number;
+  hasil: HasilKelayakan;
 }
 
 export interface BatchInput {
@@ -88,4 +94,5 @@ export interface BatchFilters {
 export interface BatchOptions {
   qcFilterOptions: SelectOption[];
   satuan: SelectOption[];
+  hasilQc: SelectOption[];
 }
