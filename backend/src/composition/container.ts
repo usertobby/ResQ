@@ -1,4 +1,6 @@
 import type { ZodType } from "zod";
+import { GetMeUseCase } from "../application/auth/GetMeUseCase";
+import { LoginUseCase } from "../application/auth/LoginUseCase";
 import { GetHealthUseCase } from "../application/health/GetHealthUseCase";
 import {
   CreateMasterUseCase,
@@ -24,7 +26,11 @@ import {
 } from "../application/pangan/OptionsUseCases";
 import type { IMasterRepository } from "../domain/master/ports/IMasterRepository";
 import { BcryptPasswordHasher } from "../infrastructure/auth/BcryptPasswordHasher";
-import { AUTH_COOKIE_NAME, JwtTokenService } from "../infrastructure/auth/JwtTokenService";
+import {
+  AUTH_COOKIE_NAME,
+  JwtTokenService,
+  createAuthCookieOptions,
+} from "../infrastructure/auth/JwtTokenService";
 import { env } from "../infrastructure/config/env";
 import { PrismaBatchPanganRepository } from "../infrastructure/database/PrismaBatchPanganRepository";
 import { PrismaHealthRepository } from "../infrastructure/database/PrismaHealthRepository";
@@ -34,7 +40,9 @@ import {
   PrismaKriteriaKelayakanRepository,
   PrismaMitraPenerimaRepository,
 } from "../infrastructure/database/PrismaMasterRepositories";
+import { PrismaUserRepository } from "../infrastructure/database/PrismaUserRepository";
 import { prismaClient } from "../infrastructure/database/prismaClient";
+import { AuthController } from "../presentation/http/controllers/AuthController";
 import { BatchPanganController } from "../presentation/http/controllers/BatchPanganController";
 import { HealthController } from "../presentation/http/controllers/HealthController";
 import { MasterController } from "../presentation/http/controllers/MasterController";
@@ -56,12 +64,15 @@ function createMasterController<T extends { id: number }>(
 
 export function createContainer() {
   const healthRepository = new PrismaHealthRepository(prismaClient);
+  const userRepository = new PrismaUserRepository(prismaClient);
   const batchRepository = new PrismaBatchPanganRepository(prismaClient);
   const kriteriaRepository = new PrismaKriteriaKelayakanRepository(prismaClient);
   const tokenService = new JwtTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN);
   const passwordHasher = new BcryptPasswordHasher(10);
 
   const getHealthUseCase = new GetHealthUseCase(healthRepository);
+  const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
+  const getMeUseCase = new GetMeUseCase(userRepository);
 
   return {
     env,
@@ -75,6 +86,12 @@ export function createContainer() {
     },
     controllers: {
       healthController: new HealthController(getHealthUseCase),
+      authController: new AuthController(
+        loginUseCase,
+        getMeUseCase,
+        AUTH_COOKIE_NAME,
+        createAuthCookieOptions(env.NODE_ENV),
+      ),
       optionsController: new OptionsController(
         new GetKlaimOptionsUseCase(),
         new ListKriteriaKelayakanUseCase(kriteriaRepository),
