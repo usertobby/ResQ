@@ -22,8 +22,8 @@ export function AlertBanner({ message, code, details, variant = "error" }: Alert
         <div className="space-y-1">
           <p className="font-medium">
             {message}
-            {code ? <span className="ml-2 font-mono text-xs opacity-75">[{code}]</span> : null}
           </p>
+          {code ? <p className="font-mono text-xs opacity-75">Kode: {code}</p> : null}
           {details && details.length > 0 ? (
             <ul className="list-disc pl-5 text-xs">
               {details.map((item, idx) => (
