@@ -1,0 +1,226 @@
+import { describe, expect, it, mock } from "bun:test";
+import { ZodError } from "zod";
+import { AuthUser } from "../../domain/auth/AuthUser";
+import { AppError } from "../../domain/errors/AppError";
+import type {
+  CreateKlaimData,
+  KlaimDetailRecord,
+  KlaimListQuery,
+} from "../../domain/klaim/KlaimPangan";
+import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
+import type { BatchPangan } from "../../domain/pangan/BatchPangan";
+import { CreateKlaimUseCase } from "./CreateKlaimUseCase";
+import { GetKlaimDetailUseCase } from "./GetKlaimDetailUseCase";
+import { ListKlaimUseCase } from "./ListKlaimUseCase";
+
+const admin = new AuthUser({
+  id: 1, nama: "Admin", email: "admin@resq.id", role: "ADMIN_FOODBANK",
+  donaturId: null, mitraPenerimaId: null,
+});
+const donatur = new AuthUser({ ...admin.toProps(), id: 2, role: "DONATUR", donaturId: 7 });
+const mitra = new AuthUser({ ...admin.toProps(), id: 3, role: "MITRA_PENERIMA", mitraPenerimaId: 3 });
+
+const sampleBatch: BatchPangan = {
+  id: 10,
+  kodeBatch: "BATCH-01",
+  namaPangan: "Roti",
+  donaturId: 7,
+  kategoriId: 1,
+  stokAwal: 20,
+  stokTersedia: 12,
+  stokMinimum: 5,
+  qcRevision: 0,
+  satuan: "Kotak",
+  waktuDiterima: new Date("2026-01-01T00:00:00Z"),
+  batasKonsumsi: new Date("2099-01-01T00:00:00Z"),
+  donatur: { id: 7, kodeDonatur: "DNR-1", nama: "Bakery", jenisUsaha: "Bakery", alamat: "-", kontak: "-" },
+  kategori: { id: 1, kode: "BAKERY", nama: "Bakery", deskripsi: "Roti" },
+  hasilQc: [1, 2, 3, 4].map((kriteriaId) => ({
+    id: kriteriaId,
+    batchId: 10,
+    kriteriaId,
+    hasil: "LULUS" as const,
+    diperiksaOlehId: 1,
+    diperiksaPada: new Date(),
+    kriteria: { id: kriteriaId, kode: `K-${kriteriaId}`, nama: "Kriteria", deskripsi: "Desc" },
+  })),
+};
+
+const sampleKlaim: KlaimDetailRecord = {
+  id: 1,
+  nomorKlaim: "KLM-2026-0001",
+  mitraPenerimaId: 3,
+  pemohonId: 3,
+  prioritas: "REGULER",
+  status: "DIAJUKAN",
+  catatanKebutuhan: "Distribusi rutin",
+  alasanPenolakan: null,
+  disetujuiPada: null,
+  createdAt: new Date("2026-12-10T00:00:00Z"),
+  updatedAt: new Date("2026-12-10T00:00:00Z"),
+  mitraPenerima: {
+    id: 3,
+    kodeMitra: "MTR-003",
+    nama: "Rumah Singgah Harapan",
+    kota: "Surabaya",
+    jumlahPenerimaManfaat: 18,
+    kuotaHarianPorsi: 20,
+  },
+  pemohon: { id: 3, nama: "Nadia", email: "mitra@resq.id", role: "MITRA_PENERIMA" },
+  details: [
+    { id: 1, klaimId: 1, batchId: 10, jumlahPorsi: 8, statusVerifikasiItem: "MENUNGGU", batch: sampleBatch },
+  ],
+  logs: [
+    {
+      id: 1,
+      klaimId: 1,
+      aktorId: 3,
+      aksi: "BUAT_KLAIM",
+      statusSebelum: null,
+      statusSesudah: "DIAJUKAN",
+      ringkasanPerubahan: "Klaim dibuat",
+      createdAt: new Date("2026-12-10T00:00:00Z"),
+      aktor: { id: 3, nama: "Nadia", role: "MITRA_PENERIMA" },
+    },
+  ],
+};
+
+function fakeRepository(overrides?: { klaim?: KlaimDetailRecord | null; usedQuota?: number; total?: number }) {
+  return {
+    list: mock(async (_query: KlaimListQuery, _actor: AuthUser) => ({
+      items: [sampleKlaim],
+      total: overrides?.total ?? 24,
+    })),
+    findById: mock(async () => (overrides && "klaim" in overrides ? overrides.klaim! : sampleKlaim)),
+    getUsedQuotaToday: mock(async () => overrides?.usedQuota ?? 15),
+    create: mock(async (data: CreateKlaimData) => ({
+      ...sampleKlaim,
+      mitraPenerimaId: data.mitraPenerimaId,
+      pemohonId: data.pemohonId,
+      prioritas: data.prioritas,
+      catatanKebutuhan: data.catatanKebutuhan,
+    })),
+  } satisfies IKlaimRepository;
+}
+
+describe("CreateKlaimUseCase", () => {
+  it("mengunci mitraPenerimaId dari aktor untuk MITRA_PENERIMA dan menyetujui ADMIN_FOODBANK", async () => {
+    const repo = fakeRepository();
+    const useCase = new CreateKlaimUseCase(repo);
+
+    await useCase.execute({
+      actor: mitra,
+      body: {
+        mitraPenerimaId: 999,
+        prioritas: "DARURAT",
+        catatanKebutuhan: "  Butuh cepat  ",
+        items: [{ batchId: 10, jumlahPorsi: 4 }, { batchId: 11, jumlahPorsi: 2 }],
+      },
+    });
+    expect(repo.create.mock.calls[0][0]).toEqual({
+      mitraPenerimaId: 3,
+      pemohonId: 3,
+      prioritas: "DARURAT",
+      catatanKebutuhan: "Butuh cepat",
+      items: [{ batchId: 10, jumlahPorsi: 4 }, { batchId: 11, jumlahPorsi: 2 }],
+    });
+
+    await useCase.execute({
+      actor: admin,
+      body: { mitraPenerimaId: 2, items: [{ batchId: 10, jumlahPorsi: 5 }] },
+    });
+    expect(repo.create.mock.calls[1][0].mitraPenerimaId).toBe(2);
+    expect(repo.create.mock.calls[1][0].prioritas).toBe("REGULER");
+  });
+
+  it("menolak DONATUR dengan 403 dan menolak duplikat batchId atau item kosong dengan ZodError", async () => {
+    const repo = fakeRepository();
+    const useCase = new CreateKlaimUseCase(repo);
+
+    await expect(
+      useCase.execute({ actor: donatur, body: { mitraPenerimaId: 1, items: [{ batchId: 10, jumlahPorsi: 1 }] } }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "ROLE_NOT_ALLOWED" });
+
+    await expect(
+      useCase.execute({ actor: mitra, body: { items: [] } }),
+    ).rejects.toBeInstanceOf(ZodError);
+
+    await expect(
+      useCase.execute({
+        actor: mitra,
+        body: { items: [{ batchId: 10, jumlahPorsi: 2 }, { batchId: 10, jumlahPorsi: 3 }] },
+      }),
+    ).rejects.toBeInstanceOf(ZodError);
+    expect(repo.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("ListKlaimUseCase", () => {
+  it("menerapkan default pagination/sorting, menghitung totalPorsi dan meta totalPages", async () => {
+    const repo = fakeRepository({ total: 24 });
+    const result = await new ListKlaimUseCase(repo).execute({ actor: admin, query: { status: "" } });
+
+    expect(repo.list).toHaveBeenCalledWith(
+      {
+        search: undefined,
+        status: undefined,
+        prioritas: undefined,
+        mitraPenerimaId: undefined,
+        kategoriId: undefined,
+        donaturId: undefined,
+        sortBy: "createdAt",
+        sortOrder: "desc",
+        page: 1,
+        limit: 10,
+      },
+      admin,
+    );
+    expect(result.meta).toEqual({ total: 24, page: 1, limit: 10, totalPages: 3 });
+    expect(result.data[0].totalPorsi).toBe(8);
+  });
+
+  it("menolak limit > 50 dengan ZodError", async () => {
+    await expect(
+      new ListKlaimUseCase(fakeRepository()).execute({ actor: admin, query: { limit: "51" } }),
+    ).rejects.toBeInstanceOf(ZodError);
+  });
+});
+
+describe("GetKlaimDetailUseCase", () => {
+  it("mengembalikan detail klaim dengan kuota harian, kelayakan batch, log, dan allowedActions", async () => {
+    const result = await new GetKlaimDetailUseCase(fakeRepository({ usedQuota: 15 })).execute({
+      id: "1",
+      actor: mitra,
+    });
+
+    expect(result.totalPorsi).toBe(8);
+    expect(result.kuotaHarian).toEqual({
+      kuotaHarianPorsi: 20,
+      terpakaiHariIni: 15,
+      sisaKuotaHariIni: 5,
+      totalPorsiKlaimIni: 8,
+      melebihiKuota: true,
+    });
+    expect(result.details[0].isStokCukup).toBe(true);
+    expect(result.details[0].batch.isLayakKlaim).toBe(true);
+    expect(result.allowedActions).toEqual(["BATALKAN"]);
+  });
+
+  it("menolak MITRA_PENERIMA mengakses klaim mitra lain dan DONATUR mengakses klaim tanpa batch miliknya (403)", async () => {
+    const otherMitra = new AuthUser({ ...mitra.toProps(), mitraPenerimaId: 99 });
+    await expect(
+      new GetKlaimDetailUseCase(fakeRepository()).execute({ id: "1", actor: otherMitra }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "MITRA_SCOPE_VIOLATION" });
+
+    const otherDonatur = new AuthUser({ ...donatur.toProps(), donaturId: 99 });
+    await expect(
+      new GetKlaimDetailUseCase(fakeRepository()).execute({ id: "1", actor: otherDonatur }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "DONATUR_SCOPE_VIOLATION" });
+  });
+
+  it("mengembalikan 404 saat klaim tidak ditemukan", async () => {
+    await expect(
+      new GetKlaimDetailUseCase(fakeRepository({ klaim: null })).execute({ id: "999", actor: admin }),
+    ).rejects.toEqual(AppError.notFound("Klaim pangan tidak ditemukan."));
+  });
+});
