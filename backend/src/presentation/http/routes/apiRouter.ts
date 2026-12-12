@@ -1,15 +1,18 @@
 import { Router } from "express";
+import type { AuthController } from "../controllers/AuthController";
 import type { BatchPanganController } from "../controllers/BatchPanganController";
 import type { HealthController } from "../controllers/HealthController";
 import type { MasterController } from "../controllers/MasterController";
 import type { OptionsController } from "../controllers/OptionsController";
 import type { AuthMiddleware } from "../middlewares/AuthMiddleware";
+import { createAuthRouter } from "./authRoutes";
 import { createBatchPanganRouter } from "./batchPanganRoutes";
 import { createHealthRouter } from "./healthRoutes";
 import { createMasterRouter } from "./masterRoutes";
 
 export interface ApiControllers {
   healthController: HealthController;
+  authController: AuthController;
   optionsController: OptionsController;
   kategoriController: MasterController;
   donaturController: MasterController;
@@ -21,6 +24,7 @@ export function createApiRouter(controllers: ApiControllers, auth: AuthMiddlewar
   const router = Router();
 
   router.use("/health", createHealthRouter(controllers.healthController));
+  router.use("/auth", createAuthRouter(controllers.authController, auth));
   router.get("/options/klaim", auth.authenticate, controllers.optionsController.klaim);
   router.get("/kriteria-kelayakan", auth.authenticate, controllers.optionsController.kriteria);
   router.use("/kategori-pangan", createMasterRouter(controllers.kategoriController, auth));
