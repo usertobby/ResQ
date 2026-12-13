@@ -16,7 +16,10 @@ import { CancelKlaimUseCase } from "./CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "./CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "./GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "./ListKlaimUseCase";
+import { PickupKlaimUseCase } from "./PickupKlaimUseCase";
+import { RejectKlaimUseCase } from "./RejectKlaimUseCase";
 import { TransitionKlaimUseCase } from "./TransitionKlaimUseCase";
+import { VerifyKlaimUseCase } from "./VerifyKlaimUseCase";
 
 const admin = new AuthUser({
   id: 1, nama: "Admin", email: "admin@resq.id", role: "ADMIN_FOODBANK",
@@ -388,5 +391,85 @@ describe("ApproveKlaimUseCase and CancelKlaimUseCase", () => {
         actor: admin,
       }),
     ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+  });
+});
+
+describe("VerifyKlaimUseCase, RejectKlaimUseCase, and PickupKlaimUseCase", () => {
+  it("VerifyKlaimUseCase memindahkan DIAJUKAN ke DIVERIFIKASI untuk admin dan menolak non-admin atau status salah", async () => {
+    const repo = transitionRepository("DIAJUKAN");
+    const verified = await new VerifyKlaimUseCase(repo).execute({ id: "1", actor: admin });
+
+    expect(repo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: admin.id,
+      aksi: "MULAI_VERIFIKASI",
+      fromStatus: "DIAJUKAN",
+    });
+    expect(verified.status).toBe("DIVERIFIKASI");
+
+    await expect(
+      new VerifyKlaimUseCase(repo).execute({ id: "1", actor: admin }),
+    ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+
+    await expect(
+      new VerifyKlaimUseCase(transitionRepository("DIAJUKAN")).execute({ id: "1", actor: mitra }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "ROLE_NOT_ALLOWED" });
+  });
+
+  it("RejectKlaimUseCase menerima alasanPenolakan, menolak alasan kosong/pendek (400), dan bekerja dari DIAJUKAN maupun DIVERIFIKASI", async () => {
+    const repo = transitionRepository("DIVERIFIKASI");
+    const rejected = await new RejectKlaimUseCase(repo).execute({
+      id: "1",
+      body: { alasanPenolakan: "Batch tidak layak kirim" },
+      actor: admin,
+    });
+
+    expect(repo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: admin.id,
+      aksi: "TOLAK",
+      fromStatus: "DIVERIFIKASI",
+      alasan: "Batch tidak layak kirim",
+    });
+    expect(rejected.status).toBe("DITOLAK");
+    expect(rejected.alasanPenolakan).toBe("Batch tidak layak kirim");
+
+    const missingReasonRepo = transitionRepository("DIAJUKAN");
+    await expect(
+      new RejectKlaimUseCase(missingReasonRepo).execute({ id: "1", body: {}, actor: admin }),
+    ).rejects.toMatchObject({ statusCode: 400, code: "REASON_REQUIRED" });
+    await expect(
+      new RejectKlaimUseCase(missingReasonRepo).execute({
+        id: "1",
+        body: { alasanPenolakan: "abcd" },
+        actor: admin,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: "REASON_REQUIRED" });
+    expect(missingReasonRepo.transition).not.toHaveBeenCalled();
+
+    const fromSubmitted = await new RejectKlaimUseCase(missingReasonRepo).execute({
+      id: "1",
+      body: { alasan: "Permintaan dibatalkan admin" },
+      actor: admin,
+    });
+    expect(fromSubmitted.status).toBe("DITOLAK");
+  });
+
+  it("PickupKlaimUseCase mengonfirmasi pengambilan untuk admin & mitra pemilik serta menolak lompat status (409) atau donatur (403)", async () => {
+    const adminRepo = transitionRepository("DISETUJUI_DISIAPKAN");
+    const pickedByAdmin = await new PickupKlaimUseCase(adminRepo).execute({ id: "1", actor: admin });
+    expect(pickedByAdmin.status).toBe("DIAMBIL_MITRA");
+
+    const mitraRepo = transitionRepository("DISETUJUI_DISIAPKAN");
+    const pickedByMitra = await new PickupKlaimUseCase(mitraRepo).execute({ id: "1", actor: mitra });
+    expect(pickedByMitra.status).toBe("DIAMBIL_MITRA");
+
+    await expect(
+      new PickupKlaimUseCase(transitionRepository("DIAJUKAN")).execute({ id: "1", actor: mitra }),
+    ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+
+    await expect(
+      new PickupKlaimUseCase(transitionRepository("DISETUJUI_DISIAPKAN")).execute({ id: "1", actor: donatur }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "ROLE_NOT_ALLOWED" });
   });
 });

@@ -8,7 +8,9 @@ import { CancelKlaimUseCase } from "../application/klaim/CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../application/klaim/ListKlaimUseCase";
-import { TransitionKlaimUseCase } from "../application/klaim/TransitionKlaimUseCase";
+import { PickupKlaimUseCase } from "../application/klaim/PickupKlaimUseCase";
+import { RejectKlaimUseCase } from "../application/klaim/RejectKlaimUseCase";
+import { VerifyKlaimUseCase } from "../application/klaim/VerifyKlaimUseCase";
 import {
   CreateMasterUseCase,
   DeleteMasterUseCase,
@@ -130,9 +132,11 @@ export function createContainer() {
         new ListKlaimUseCase(klaimRepository),
         new GetKlaimDetailUseCase(klaimRepository),
         new CreateKlaimUseCase(klaimRepository),
+        new VerifyKlaimUseCase(klaimRepository),
         new ApproveKlaimUseCase(klaimRepository),
+        new RejectKlaimUseCase(klaimRepository),
+        new PickupKlaimUseCase(klaimRepository),
         new CancelKlaimUseCase(klaimRepository),
-        new TransitionKlaimUseCase(klaimRepository),
       ),
       dashboardController: new DashboardController(
         new GetDashboardSummaryUseCase(dashboardRepository),
