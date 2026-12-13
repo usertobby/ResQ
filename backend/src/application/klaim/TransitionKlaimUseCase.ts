@@ -12,7 +12,9 @@ import {
 } from "./GetKlaimDetailUseCase";
 
 const transitionBody = z.object({
+  alasanPenolakan: z.string().trim().max(1000).optional(),
   alasan: z.string().trim().max(1000).optional(),
+  alasanPembatalan: z.string().trim().max(1000).optional(),
 });
 
 export interface TransitionKlaimInput {
@@ -36,7 +38,13 @@ export class TransitionKlaimUseCase
     const klaim = await this.repository.findById(klaimId);
     if (!klaim) throw AppError.notFound("Klaim pangan tidak ditemukan.");
 
-    const { alasan } = transitionBody.parse(body ?? {});
+    const parsed = transitionBody.parse(body ?? {});
+    const alasan =
+      aksi === "TOLAK"
+        ? (parsed.alasanPenolakan ?? parsed.alasan)
+        : aksi === "BATALKAN"
+          ? (parsed.alasan ?? parsed.alasanPembatalan)
+          : parsed.alasan;
     const entity = new KlaimEntity({
       id: klaim.id,
       nomorKlaim: klaim.nomorKlaim,

@@ -2,10 +2,14 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import cookieParser from "cookie-parser";
 import express from "express";
 import type { Server } from "node:http";
+import { ApproveKlaimUseCase } from "../../../application/klaim/ApproveKlaimUseCase";
+import { CancelKlaimUseCase } from "../../../application/klaim/CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "../../../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../../../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../../../application/klaim/ListKlaimUseCase";
-import { TransitionKlaimUseCase } from "../../../application/klaim/TransitionKlaimUseCase";
+import { PickupKlaimUseCase } from "../../../application/klaim/PickupKlaimUseCase";
+import { RejectKlaimUseCase } from "../../../application/klaim/RejectKlaimUseCase";
+import { VerifyKlaimUseCase } from "../../../application/klaim/VerifyKlaimUseCase";
 import { AuthUser, type AuthUserProps } from "../../../domain/auth/AuthUser";
 import type { ITokenService } from "../../../domain/auth/ports/ITokenService";
 import { AppError } from "../../../domain/errors/AppError";
@@ -67,13 +71,28 @@ const fakeRecord: KlaimDetailRecord = {
   logs: [],
 };
 
+const verifiedRecord: KlaimDetailRecord = {
+  ...fakeRecord,
+  id: 2,
+  nomorKlaim: "KLM-2026-0002",
+  status: "DIVERIFIKASI",
+};
+
+const approvedRecord: KlaimDetailRecord = {
+  ...fakeRecord,
+  id: 3,
+  nomorKlaim: "KLM-2026-0003",
+  status: "DISETUJUI_DISIAPKAN",
+};
+
 const repository: IKlaimRepository = {
   list: async () => ({ items: [fakeRecord], total: 1 }),
-  findById: async (id) => (id === 1 ? fakeRecord : null),
+  findById: async (id) =>
+    id === 1 ? fakeRecord : id === 2 ? verifiedRecord : id === 3 ? approvedRecord : null,
   getUsedQuotaToday: async () => 10,
   create: async (data) => ({ ...fakeRecord, ...data }),
   transition: async (command) => ({
-    ...fakeRecord,
+    ...(command.id === 2 ? verifiedRecord : command.id === 3 ? approvedRecord : fakeRecord),
     status: KLAIM_TRANSITION_RULES[command.aksi].to,
   }),
 };
@@ -101,7 +120,11 @@ describe("Klaim HTTP routes", () => {
       new ListKlaimUseCase(repository),
       new GetKlaimDetailUseCase(repository),
       new CreateKlaimUseCase(repository),
-      new TransitionKlaimUseCase(repository),
+      new VerifyKlaimUseCase(repository),
+      new ApproveKlaimUseCase(repository),
+      new RejectKlaimUseCase(repository),
+      new PickupKlaimUseCase(repository),
+      new CancelKlaimUseCase(repository),
     );
     app.use("/api/klaim", createKlaimRouter(controller, new AuthMiddleware(tokenService, "resq_token")));
     app.use(errorMiddleware);
@@ -177,5 +200,93 @@ describe("Klaim HTTP routes", () => {
       headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
     });
     expect(verified.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/setujui hanya untuk ADMIN_FOODBANK dan status DIVERIFIKASI", async () => {
+    const forbidden = await fetch(`${baseUrl}/2/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+    });
+    expect(forbidden.status).toBe(403);
+
+    const conflict = await fetch(`${baseUrl}/1/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(conflict.status).toBe(409);
+
+    const approved = await fetch(`${baseUrl}/2/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(approved.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/batalkan memvalidasi alasan >= 5 karakter dan isolasi mitra", async () => {
+    const shortReason = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+      body: JSON.stringify({ alasan: "ok" }),
+    });
+    expect(shortReason.status).toBe(400);
+
+    const otherMitra = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(otherMitraProps)}` },
+      body: JSON.stringify({ alasan: "Batal sepihak mitra lain" }),
+    });
+    expect(otherMitra.status).toBe(403);
+
+    const canceled = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+      body: JSON.stringify({ alasan: "Jadwal distribusi diundur" }),
+    });
+    expect(canceled.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/tolak memvalidasi alasanPenolakan, peran, dan status", async () => {
+    const adminToken = tokenService.sign(adminProps);
+
+    const forbidden = await fetch(`${baseUrl}/1/tolak`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+      body: JSON.stringify({ alasanPenolakan: "Alasan ditolak" }),
+    });
+    expect(forbidden.status).toBe(403);
+
+    const shortReason = await fetch(`${baseUrl}/1/tolak`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ alasanPenolakan: "pend" }),
+    });
+    expect(shortReason.status).toBe(400);
+
+    const rejected = await fetch(`${baseUrl}/1/tolak`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${adminToken}` },
+      body: JSON.stringify({ alasanPenolakan: "Batch tidak layak dikonsumsi" }),
+    });
+    expect(rejected.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/ambil mengizinkan admin dan mitra pemilik serta menolak lompat status (409)", async () => {
+    const picked = await fetch(`${baseUrl}/3/ambil`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+    });
+    expect(picked.status).toBe(200);
+
+    const otherMitra = await fetch(`${baseUrl}/3/ambil`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(otherMitraProps)}` },
+    });
+    expect(otherMitra.status).toBe(403);
+
+    const jump = await fetch(`${baseUrl}/1/ambil`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(jump.status).toBe(409);
   });
 });
