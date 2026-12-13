@@ -11,6 +11,8 @@ import type {
 import { KLAIM_TRANSITION_RULES } from "../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
 import type { BatchPangan } from "../../domain/pangan/BatchPangan";
+import { ApproveKlaimUseCase } from "./ApproveKlaimUseCase";
+import { CancelKlaimUseCase } from "./CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "./CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "./GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "./ListKlaimUseCase";
@@ -306,6 +308,86 @@ describe("TransitionKlaimUseCase", () => {
         id: "1",
         aksi: "BATALKAN",
         body: { alasan: "Pembatalan terlambat" },
+        actor: admin,
+      }),
+    ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+  });
+});
+
+describe("ApproveKlaimUseCase and CancelKlaimUseCase", () => {
+  it("ApproveKlaimUseCase menyetujui DIVERIFIKASI untuk admin dan menolak non-admin (403) atau status non-DIVERIFIKASI (409)", async () => {
+    const repo = transitionRepository("DIVERIFIKASI");
+    const approved = await new ApproveKlaimUseCase(repo).execute({ id: "1", actor: admin });
+
+    expect(repo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: admin.id,
+      aksi: "SETUJUI_SIAPKAN",
+      fromStatus: "DIVERIFIKASI",
+    });
+    expect(approved.status).toBe("DISETUJUI_DISIAPKAN");
+
+    await expect(
+      new ApproveKlaimUseCase(repo).execute({ id: "1", actor: admin }),
+    ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+
+    await expect(
+      new ApproveKlaimUseCase(transitionRepository("DIVERIFIKASI")).execute({ id: "1", actor: mitra }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "ROLE_NOT_ALLOWED" });
+  });
+
+  it("CancelKlaimUseCase membatalkan dari DIAJUKAN atau DISETUJUI_DISIAPKAN dengan alasan >= 5 karakter dan menjaga isolasi mitra", async () => {
+    const submittedRepo = transitionRepository("DIAJUKAN");
+    const canceledFromSubmitted = await new CancelKlaimUseCase(submittedRepo).execute({
+      id: "1",
+      body: { alasan: "Jadwal berubah mendadak" },
+      actor: mitra,
+    });
+    expect(submittedRepo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: mitra.id,
+      aksi: "BATALKAN",
+      fromStatus: "DIAJUKAN",
+      alasan: "Jadwal berubah mendadak",
+    });
+    expect(canceledFromSubmitted.status).toBe("DIBATALKAN");
+
+    const approvedRepo = transitionRepository("DISETUJUI_DISIAPKAN");
+    const canceledFromApproved = await new CancelKlaimUseCase(approvedRepo).execute({
+      id: "1",
+      body: { alasanPembatalan: "Kendaraan penjemputan rusak" },
+      actor: admin,
+    });
+    expect(approvedRepo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: admin.id,
+      aksi: "BATALKAN",
+      fromStatus: "DISETUJUI_DISIAPKAN",
+      alasan: "Kendaraan penjemputan rusak",
+    });
+    expect(canceledFromApproved.status).toBe("DIBATALKAN");
+
+    const otherMitra = new AuthUser({ ...mitra.toProps(), mitraPenerimaId: 99 });
+    await expect(
+      new CancelKlaimUseCase(transitionRepository("DISETUJUI_DISIAPKAN")).execute({
+        id: "1",
+        body: { alasan: "Batal sepihak" },
+        actor: otherMitra,
+      }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "MITRA_SCOPE_VIOLATION" });
+
+    await expect(
+      new CancelKlaimUseCase(transitionRepository("DIAJUKAN")).execute({
+        id: "1",
+        body: { alasan: "abc" },
+        actor: mitra,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: "REASON_REQUIRED" });
+
+    await expect(
+      new CancelKlaimUseCase(transitionRepository("DIVERIFIKASI")).execute({
+        id: "1",
+        body: { alasan: "Tidak boleh dari diverifikasi" },
         actor: admin,
       }),
     ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
