@@ -190,7 +190,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
     });
     if (guard.count === 0) throw invalidTransition();
 
-    if (aksi === "TOLAK") {
+    if (aksi === "TOLAK" && fromStatus === "DIVERIFIKASI") {
       await tx.detailKlaimPangan.updateMany({
         where: { klaimId: id },
         data: { statusVerifikasiItem: "TIDAK_LAYAK" },
