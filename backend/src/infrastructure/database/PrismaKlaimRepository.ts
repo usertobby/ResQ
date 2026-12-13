@@ -381,7 +381,10 @@ export class PrismaKlaimRepository implements IKlaimRepository {
     const now = new Date();
     const guard = await tx.klaimPangan.updateMany({
       where: { id: command.id, status: command.fromStatus },
-      data: { status: "DIBATALKAN" },
+      data: {
+        status: "DIBATALKAN",
+        ...(command.alasan ? { alasanPenolakan: command.alasan } : {}),
+      },
     });
     if (guard.count === 0) throw invalidTransition();
 
@@ -402,7 +405,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
 
     let restockedPorsi = 0;
     const skippedBatches: string[] = [];
-    if (command.fromStatus === "DISETUJUI_DISIAPKAN") {
+    if (command.fromStatus === "DISETUJUI_DISIAPKAN" && klaim.details.length > 0) {
       const batchIds = klaim.details.map((detail) => detail.batchId);
       await tx.$queryRaw`
         SELECT "id" FROM "BatchPangan"
@@ -425,8 +428,11 @@ export class PrismaKlaimRepository implements IKlaimRepository {
     }
 
     const skipNote = skippedBatches.length > 0
-      ? ` Batch kedaluwarsa tidak di-restock: ${skippedBatches.join(", ")}.`
+      ? ` [BATCH LEWAT BATAS KONSUMSI — TIDAK DI-RESTOCK] (${skippedBatches.join(", ")}).`
       : "";
+    const restockSummary = command.fromStatus === "DISETUJUI_DISIAPKAN"
+      ? `${restockedPorsi} porsi dikembalikan ke stok.${skipNote}`
+      : "Pembatalan sebelum persetujuan (tanpa restock).";
     await tx.logDistribusiPangan.create({
       data: {
         klaimId: command.id,
@@ -435,8 +441,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
         statusSebelum: command.fromStatus,
         statusSesudah: "DIBATALKAN",
         ringkasanPerubahan:
-          `Klaim ${klaim.nomorKlaim} dibatalkan. Alasan: ${command.alasan}. ` +
-          `${restockedPorsi} porsi dikembalikan ke stok.${skipNote}`,
+          `Klaim ${klaim.nomorKlaim} dibatalkan. Alasan: ${command.alasan}. ${restockSummary}`,
       },
     });
 
