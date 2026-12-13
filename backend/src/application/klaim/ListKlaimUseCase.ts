@@ -7,14 +7,10 @@ import {
   type KlaimRecord,
   type PaginationMeta,
 } from "../../domain/klaim/KlaimPangan";
-import { PRIORITAS_KLAIM, STATUS_KLAIM } from "../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
 import { idParameter } from "../common/InputValidation";
 import type { IUseCase } from "../common/IUseCase";
-
-function emptyToUndefined<T extends z.ZodTypeAny>(schema: T) {
-  return z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
-}
+import { emptyToUndefined, klaimFilterSchema } from "./KlaimFilterQuery";
 
 const limitParameter = z
   .string()
@@ -22,13 +18,7 @@ const limitParameter = z
   .transform(Number)
   .pipe(z.number().int().min(1).max(50));
 
-const klaimListQuery = z.object({
-  search: z.string().trim().transform((value) => value || undefined).optional(),
-  status: emptyToUndefined(z.enum(STATUS_KLAIM)),
-  prioritas: emptyToUndefined(z.enum(PRIORITAS_KLAIM)),
-  mitraPenerimaId: emptyToUndefined(idParameter),
-  kategoriId: emptyToUndefined(idParameter),
-  donaturId: emptyToUndefined(idParameter),
+const klaimListQuery = klaimFilterSchema.extend({
   sortBy: emptyToUndefined(z.enum(KLAIM_SORT_FIELDS)).transform((value) => value ?? "createdAt"),
   sortOrder: emptyToUndefined(z.enum(SORT_ORDERS)).transform((value) => value ?? "desc"),
   page: emptyToUndefined(idParameter).transform((value) => value ?? 1),

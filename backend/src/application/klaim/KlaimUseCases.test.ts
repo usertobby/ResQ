@@ -6,12 +6,15 @@ import type {
   CreateKlaimData,
   KlaimDetailRecord,
   KlaimListQuery,
+  KlaimTransitionCommand,
 } from "../../domain/klaim/KlaimPangan";
+import { KLAIM_TRANSITION_RULES } from "../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
 import type { BatchPangan } from "../../domain/pangan/BatchPangan";
 import { CreateKlaimUseCase } from "./CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "./GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "./ListKlaimUseCase";
+import { TransitionKlaimUseCase } from "./TransitionKlaimUseCase";
 
 const admin = new AuthUser({
   id: 1, nama: "Admin", email: "admin@resq.id", role: "ADMIN_FOODBANK",
@@ -99,6 +102,11 @@ function fakeRepository(overrides?: { klaim?: KlaimDetailRecord | null; usedQuot
       pemohonId: data.pemohonId,
       prioritas: data.prioritas,
       catatanKebutuhan: data.catatanKebutuhan,
+    })),
+    transition: mock(async (command: KlaimTransitionCommand) => ({
+      ...sampleKlaim,
+      status: KLAIM_TRANSITION_RULES[command.aksi].to,
+      ...(command.alasan ? { alasanPenolakan: command.alasan } : {}),
     })),
   } satisfies IKlaimRepository;
 }
@@ -222,5 +230,81 @@ describe("GetKlaimDetailUseCase", () => {
     await expect(
       new GetKlaimDetailUseCase(fakeRepository({ klaim: null })).execute({ id: "999", actor: admin }),
     ).rejects.toEqual(AppError.notFound("Klaim pangan tidak ditemukan."));
+  });
+});
+
+describe("TransitionKlaimUseCase", () => {
+  function transitionRepository(initialStatus: KlaimDetailRecord["status"]) {
+    let current: KlaimDetailRecord = { ...sampleKlaim, status: initialStatus };
+    const transition = mock(async (command: KlaimTransitionCommand) => {
+      current = {
+        ...current,
+        status: KLAIM_TRANSITION_RULES[command.aksi].to,
+        alasanPenolakan: command.alasan ?? current.alasanPenolakan,
+      };
+      return current;
+    });
+
+    return {
+      ...fakeRepository(),
+      findById: mock(async () => current),
+      transition,
+    } satisfies IKlaimRepository;
+  }
+
+  it("menjalankan aksi SETUJUI_SIAPKAN dari DIVERIFIKASI dan mengembalikan detail terbaru", async () => {
+    const repo = transitionRepository("DIVERIFIKASI");
+    const result = await new TransitionKlaimUseCase(repo).execute({
+      id: "1",
+      aksi: "SETUJUI_SIAPKAN",
+      body: {},
+      actor: admin,
+    });
+
+    expect(repo.transition).toHaveBeenCalledWith({
+      id: 1,
+      actorId: admin.id,
+      aksi: "SETUJUI_SIAPKAN",
+      fromStatus: "DIVERIFIKASI",
+    });
+    expect(result.status).toBe("DISETUJUI_DISIAPKAN");
+  });
+
+  it("menolak alasan TOLAK kurang dari 5 karakter dan tidak memanggil repository", async () => {
+    const repo = transitionRepository("DIAJUKAN");
+
+    await expect(
+      new TransitionKlaimUseCase(repo).execute({
+        id: "1",
+        aksi: "TOLAK",
+        body: { alasan: "ok" },
+        actor: admin,
+      }),
+    ).rejects.toMatchObject({ statusCode: 400, code: "REASON_REQUIRED" });
+    expect(repo.transition).not.toHaveBeenCalled();
+  });
+
+  it("menolak mitra lain mengonfirmasi pengambilan (403) dan transisi terminal (409)", async () => {
+    const repo = transitionRepository("DISETUJUI_DISIAPKAN");
+    const otherMitra = new AuthUser({ ...mitra.toProps(), mitraPenerimaId: 99 });
+
+    await expect(
+      new TransitionKlaimUseCase(repo).execute({
+        id: "1",
+        aksi: "KONFIRMASI_DIAMBIL",
+        body: {},
+        actor: otherMitra,
+      }),
+    ).rejects.toMatchObject({ statusCode: 403, code: "MITRA_SCOPE_VIOLATION" });
+
+    const terminalRepo = transitionRepository("DIAMBIL_MITRA");
+    await expect(
+      new TransitionKlaimUseCase(terminalRepo).execute({
+        id: "1",
+        aksi: "BATALKAN",
+        body: { alasan: "Pembatalan terlambat" },
+        actor: admin,
+      }),
+    ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
   });
 });

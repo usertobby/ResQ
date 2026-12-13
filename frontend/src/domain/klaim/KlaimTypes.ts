@@ -76,3 +76,12 @@ export interface DashboardSummary {
   recentLogs: LogDistribusiPangan[];
   generatedAt: string;
 }
+
+export interface DashboardFilters {
+  search?: string;
+  status?: StatusKlaim;
+  prioritas?: PrioritasKlaim;
+  mitraPenerimaId?: number;
+  kategoriId?: number;
+  donaturId?: number;
+}

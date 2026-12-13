@@ -5,10 +5,12 @@ import type { Server } from "node:http";
 import { CreateKlaimUseCase } from "../../../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../../../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../../../application/klaim/ListKlaimUseCase";
+import { TransitionKlaimUseCase } from "../../../application/klaim/TransitionKlaimUseCase";
 import { AuthUser, type AuthUserProps } from "../../../domain/auth/AuthUser";
 import type { ITokenService } from "../../../domain/auth/ports/ITokenService";
 import { AppError } from "../../../domain/errors/AppError";
 import type { KlaimDetailRecord } from "../../../domain/klaim/KlaimPangan";
+import { KLAIM_TRANSITION_RULES } from "../../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../../domain/klaim/ports/IKlaimRepository";
 import { KlaimController } from "../controllers/KlaimController";
 import { AuthMiddleware } from "../middlewares/AuthMiddleware";
@@ -23,6 +25,10 @@ const otherMitraProps: AuthUserProps = { ...mitraProps, id: 4, mitraPenerimaId: 
 const donaturProps: AuthUserProps = {
   id: 2, nama: "Sinta", email: "donatur@resq.id", role: "DONATUR",
   donaturId: 1, mitraPenerimaId: null,
+};
+const adminProps: AuthUserProps = {
+  id: 1, nama: "Raka", email: "admin@resq.id", role: "ADMIN_FOODBANK",
+  donaturId: null, mitraPenerimaId: null,
 };
 
 const fakeRecord: KlaimDetailRecord = {
@@ -66,6 +72,10 @@ const repository: IKlaimRepository = {
   findById: async (id) => (id === 1 ? fakeRecord : null),
   getUsedQuotaToday: async () => 10,
   create: async (data) => ({ ...fakeRecord, ...data }),
+  transition: async (command) => ({
+    ...fakeRecord,
+    status: KLAIM_TRANSITION_RULES[command.aksi].to,
+  }),
 };
 
 const tokenService: ITokenService = {
@@ -91,6 +101,7 @@ describe("Klaim HTTP routes", () => {
       new ListKlaimUseCase(repository),
       new GetKlaimDetailUseCase(repository),
       new CreateKlaimUseCase(repository),
+      new TransitionKlaimUseCase(repository),
     );
     app.use("/api/klaim", createKlaimRouter(controller, new AuthMiddleware(tokenService, "resq_token")));
     app.use(errorMiddleware);
@@ -152,5 +163,19 @@ describe("Klaim HTTP routes", () => {
       headers: { Authorization: `Bearer ${tokenService.sign(otherMitraProps)}` },
     });
     expect(forbiddenDetail.status).toBe(403);
+  });
+
+  it("PATCH /api/klaim/:id/verifikasi hanya untuk ADMIN_FOODBANK", async () => {
+    const forbidden = await fetch(`${baseUrl}/1/verifikasi`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+    });
+    expect(forbidden.status).toBe(403);
+
+    const verified = await fetch(`${baseUrl}/1/verifikasi`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(verified.status).toBe(200);
   });
 });
