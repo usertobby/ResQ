@@ -3,6 +3,8 @@ import { GetMeUseCase } from "../application/auth/GetMeUseCase";
 import { LoginUseCase } from "../application/auth/LoginUseCase";
 import { GetDashboardSummaryUseCase } from "../application/dashboard/GetDashboardSummaryUseCase";
 import { GetHealthUseCase } from "../application/health/GetHealthUseCase";
+import { ApproveKlaimUseCase } from "../application/klaim/ApproveKlaimUseCase";
+import { CancelKlaimUseCase } from "../application/klaim/CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../application/klaim/ListKlaimUseCase";
@@ -128,6 +130,8 @@ export function createContainer() {
         new ListKlaimUseCase(klaimRepository),
         new GetKlaimDetailUseCase(klaimRepository),
         new CreateKlaimUseCase(klaimRepository),
+        new ApproveKlaimUseCase(klaimRepository),
+        new CancelKlaimUseCase(klaimRepository),
         new TransitionKlaimUseCase(klaimRepository),
       ),
       dashboardController: new DashboardController(

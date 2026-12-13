@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import cookieParser from "cookie-parser";
 import express from "express";
 import type { Server } from "node:http";
+import { ApproveKlaimUseCase } from "../../../application/klaim/ApproveKlaimUseCase";
+import { CancelKlaimUseCase } from "../../../application/klaim/CancelKlaimUseCase";
 import { CreateKlaimUseCase } from "../../../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../../../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../../../application/klaim/ListKlaimUseCase";
@@ -67,13 +69,20 @@ const fakeRecord: KlaimDetailRecord = {
   logs: [],
 };
 
+const verifiedRecord: KlaimDetailRecord = {
+  ...fakeRecord,
+  id: 2,
+  nomorKlaim: "KLM-2026-0002",
+  status: "DIVERIFIKASI",
+};
+
 const repository: IKlaimRepository = {
   list: async () => ({ items: [fakeRecord], total: 1 }),
-  findById: async (id) => (id === 1 ? fakeRecord : null),
+  findById: async (id) => (id === 1 ? fakeRecord : id === 2 ? verifiedRecord : null),
   getUsedQuotaToday: async () => 10,
   create: async (data) => ({ ...fakeRecord, ...data }),
   transition: async (command) => ({
-    ...fakeRecord,
+    ...(command.id === 2 ? verifiedRecord : fakeRecord),
     status: KLAIM_TRANSITION_RULES[command.aksi].to,
   }),
 };
@@ -101,6 +110,8 @@ describe("Klaim HTTP routes", () => {
       new ListKlaimUseCase(repository),
       new GetKlaimDetailUseCase(repository),
       new CreateKlaimUseCase(repository),
+      new ApproveKlaimUseCase(repository),
+      new CancelKlaimUseCase(repository),
       new TransitionKlaimUseCase(repository),
     );
     app.use("/api/klaim", createKlaimRouter(controller, new AuthMiddleware(tokenService, "resq_token")));
@@ -177,5 +188,48 @@ describe("Klaim HTTP routes", () => {
       headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
     });
     expect(verified.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/setujui hanya untuk ADMIN_FOODBANK dan status DIVERIFIKASI", async () => {
+    const forbidden = await fetch(`${baseUrl}/2/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+    });
+    expect(forbidden.status).toBe(403);
+
+    const conflict = await fetch(`${baseUrl}/1/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(conflict.status).toBe(409);
+
+    const approved = await fetch(`${baseUrl}/2/setujui`, {
+      method: "PATCH",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(approved.status).toBe(200);
+  });
+
+  it("PATCH /api/klaim/:id/batalkan memvalidasi alasan >= 5 karakter dan isolasi mitra", async () => {
+    const shortReason = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+      body: JSON.stringify({ alasan: "ok" }),
+    });
+    expect(shortReason.status).toBe(400);
+
+    const otherMitra = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(otherMitraProps)}` },
+      body: JSON.stringify({ alasan: "Batal sepihak mitra lain" }),
+    });
+    expect(otherMitra.status).toBe(403);
+
+    const canceled = await fetch(`${baseUrl}/1/batalkan`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+      body: JSON.stringify({ alasan: "Jadwal distribusi diundur" }),
+    });
+    expect(canceled.status).toBe(200);
   });
 });

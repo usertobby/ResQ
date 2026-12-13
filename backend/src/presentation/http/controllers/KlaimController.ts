@@ -18,6 +18,11 @@ export class KlaimController {
     private readonly listUseCase: IUseCase<{ query: unknown; actor: AuthUser }, KlaimListOutput>,
     private readonly getDetailUseCase: IUseCase<{ id: unknown; actor: AuthUser }, KlaimDetailOutput>,
     private readonly createUseCase: IUseCase<{ body: unknown; actor: AuthUser }, KlaimDetailRecord>,
+    private readonly approveUseCase: IUseCase<{ id: unknown; actor: AuthUser }, KlaimDetailOutput>,
+    private readonly cancelUseCase: IUseCase<
+      { id: unknown; body: unknown; actor: AuthUser },
+      KlaimDetailOutput
+    >,
     private readonly transitionUseCase: IUseCase<TransitionKlaimInput, KlaimDetailOutput>,
   ) {}
 
@@ -53,8 +58,21 @@ export class KlaimController {
   }
 
   verifikasi = this.transition("MULAI_VERIFIKASI");
-  setujui = this.transition("SETUJUI_SIAPKAN");
+
+  setujui = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.approveUseCase.execute({ id: req.params.id, actor: authenticatedActor(req) }));
+  };
+
   tolak = this.transition("TOLAK");
   ambil = this.transition("KONFIRMASI_DIAMBIL");
-  batalkan = this.transition("BATALKAN");
+
+  batalkan = async (req: Request, res: Response): Promise<void> => {
+    res.json(
+      await this.cancelUseCase.execute({
+        id: req.params.id,
+        body: req.body,
+        actor: authenticatedActor(req),
+      }),
+    );
+  };
 }
