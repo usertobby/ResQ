@@ -1,6 +1,26 @@
 @import "tailwindcss";
 
+@layer components {
+  .batch-input {
+    @apply mt-1.5 w-full rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 font-normal text-[#173b2a] outline-none focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15;
+  }
+}
+
+:root {
+  color-scheme: light;
+  --resq-green: #138a45;
+  --resq-mint: #e9f8df;
+  --resq-yellow: #f4d35e;
+  --resq-leaf-ink: #173b2a;
+  --resq-fresh-neutral: #f8faf7;
+}
+
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--resq-fresh-neutral);
+  color: var(--resq-leaf-ink);
+}
+
+::selection {
+  background-color: var(--resq-green);
+  color: #ffffff;
 }

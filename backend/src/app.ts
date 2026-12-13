@@ -18,7 +18,7 @@ export function createApp(container: AppContainer = createContainer()) {
   app.use(express.json());
   app.use(cookieParser());
 
-  app.use("/api", createApiRouter(container.controllers));
+  app.use("/api", createApiRouter(container.controllers, container.middlewares.authMiddleware));
 
   app.use((_req, _res, next) => {
     next(AppError.notFound("Endpoint API tidak ditemukan."));
