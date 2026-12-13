@@ -1,7 +1,7 @@
 import type { Role } from "../auth/Role";
 import type { MitraPenerima } from "../master/MasterData";
 import type { BatchPangan } from "../pangan/BatchPangan";
-import type { PrioritasKlaim, StatusKlaim } from "./KlaimStateMachine";
+import type { AksiKlaim, PrioritasKlaim, StatusKlaim } from "./KlaimStateMachine";
 
 export const STATUS_VERIFIKASI_ITEM = ["MENUNGGU", "LAYAK", "TIDAK_LAYAK"] as const;
 export type StatusVerifikasiItem = (typeof STATUS_VERIFIKASI_ITEM)[number];
@@ -106,4 +106,12 @@ export interface KlaimKuotaInfo {
   sisaKuotaHariIni: number;
   totalPorsiKlaimIni: number;
   melebihiKuota: boolean;
+}
+
+export interface KlaimTransitionCommand {
+  id: number;
+  actorId: number;
+  aksi: AksiKlaim;
+  fromStatus: StatusKlaim;
+  alasan?: string;
 }

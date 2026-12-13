@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { AuthController } from "../controllers/AuthController";
 import type { BatchPanganController } from "../controllers/BatchPanganController";
+import type { DashboardController } from "../controllers/DashboardController";
 import type { HealthController } from "../controllers/HealthController";
 import type { KlaimController } from "../controllers/KlaimController";
 import type { MasterController } from "../controllers/MasterController";
@@ -8,6 +9,7 @@ import type { OptionsController } from "../controllers/OptionsController";
 import type { AuthMiddleware } from "../middlewares/AuthMiddleware";
 import { createAuthRouter } from "./authRoutes";
 import { createBatchPanganRouter } from "./batchPanganRoutes";
+import { createDashboardRouter } from "./dashboardRoutes";
 import { createHealthRouter } from "./healthRoutes";
 import { createKlaimRouter } from "./klaimRoutes";
 import { createMasterRouter } from "./masterRoutes";
@@ -21,6 +23,7 @@ export interface ApiControllers {
   mitraController: MasterController;
   batchPanganController: BatchPanganController;
   klaimController: KlaimController;
+  dashboardController: DashboardController;
 }
 
 export function createApiRouter(controllers: ApiControllers, auth: AuthMiddleware): Router {
@@ -35,6 +38,7 @@ export function createApiRouter(controllers: ApiControllers, auth: AuthMiddlewar
   router.use("/mitra-penerima", createMasterRouter(controllers.mitraController, auth));
   router.use("/batch-pangan", createBatchPanganRouter(controllers.batchPanganController, auth));
   router.use("/klaim", createKlaimRouter(controllers.klaimController, auth));
+  router.use("/dashboard", createDashboardRouter(controllers.dashboardController, auth));
 
   return router;
 }

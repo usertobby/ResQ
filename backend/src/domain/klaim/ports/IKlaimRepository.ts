@@ -4,6 +4,7 @@ import type {
   KlaimDetailRecord,
   KlaimListQuery,
   KlaimRecord,
+  KlaimTransitionCommand,
 } from "../KlaimPangan";
 
 export interface IKlaimRepository {
@@ -11,4 +12,5 @@ export interface IKlaimRepository {
   findById(id: number): Promise<KlaimDetailRecord | null>;
   getUsedQuotaToday(mitraPenerimaId: number, now?: Date): Promise<number>;
   create(data: CreateKlaimData): Promise<KlaimDetailRecord>;
+  transition(command: KlaimTransitionCommand): Promise<KlaimDetailRecord>;
 }

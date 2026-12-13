@@ -1,10 +1,12 @@
 import type { ZodType } from "zod";
 import { GetMeUseCase } from "../application/auth/GetMeUseCase";
 import { LoginUseCase } from "../application/auth/LoginUseCase";
+import { GetDashboardSummaryUseCase } from "../application/dashboard/GetDashboardSummaryUseCase";
 import { GetHealthUseCase } from "../application/health/GetHealthUseCase";
 import { CreateKlaimUseCase } from "../application/klaim/CreateKlaimUseCase";
 import { GetKlaimDetailUseCase } from "../application/klaim/GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "../application/klaim/ListKlaimUseCase";
+import { TransitionKlaimUseCase } from "../application/klaim/TransitionKlaimUseCase";
 import {
   CreateMasterUseCase,
   DeleteMasterUseCase,
@@ -36,6 +38,7 @@ import {
 } from "../infrastructure/auth/JwtTokenService";
 import { env } from "../infrastructure/config/env";
 import { PrismaBatchPanganRepository } from "../infrastructure/database/PrismaBatchPanganRepository";
+import { PrismaDashboardRepository } from "../infrastructure/database/PrismaDashboardRepository";
 import { PrismaHealthRepository } from "../infrastructure/database/PrismaHealthRepository";
 import { PrismaKlaimRepository } from "../infrastructure/database/PrismaKlaimRepository";
 import {
@@ -48,6 +51,7 @@ import { PrismaUserRepository } from "../infrastructure/database/PrismaUserRepos
 import { prismaClient } from "../infrastructure/database/prismaClient";
 import { AuthController } from "../presentation/http/controllers/AuthController";
 import { BatchPanganController } from "../presentation/http/controllers/BatchPanganController";
+import { DashboardController } from "../presentation/http/controllers/DashboardController";
 import { HealthController } from "../presentation/http/controllers/HealthController";
 import { KlaimController } from "../presentation/http/controllers/KlaimController";
 import { MasterController } from "../presentation/http/controllers/MasterController";
@@ -72,6 +76,7 @@ export function createContainer() {
   const userRepository = new PrismaUserRepository(prismaClient);
   const batchRepository = new PrismaBatchPanganRepository(prismaClient);
   const klaimRepository = new PrismaKlaimRepository(prismaClient);
+  const dashboardRepository = new PrismaDashboardRepository(prismaClient);
   const kriteriaRepository = new PrismaKriteriaKelayakanRepository(prismaClient);
   const tokenService = new JwtTokenService(env.JWT_SECRET, env.JWT_EXPIRES_IN);
   const passwordHasher = new BcryptPasswordHasher(10);
@@ -123,6 +128,10 @@ export function createContainer() {
         new ListKlaimUseCase(klaimRepository),
         new GetKlaimDetailUseCase(klaimRepository),
         new CreateKlaimUseCase(klaimRepository),
+        new TransitionKlaimUseCase(klaimRepository),
+      ),
+      dashboardController: new DashboardController(
+        new GetDashboardSummaryUseCase(dashboardRepository),
       ),
     },
     middlewares: {
