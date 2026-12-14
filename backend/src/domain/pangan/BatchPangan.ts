@@ -17,6 +17,7 @@ export interface BatchInput {
   stokAwal: number;
   stokMinimum: number;
   satuan: string;
+  porsiPerSatuan: number;
   waktuDiterima?: Date;
   batasKonsumsi: Date;
 }
@@ -24,6 +25,13 @@ export interface BatchInput {
 export interface QcInput {
   kriteriaId: number;
   hasil: HasilQc;
+}
+
+export interface QcSubmission {
+  checks: QcInput[];
+  suhuPenyimpanan: number;
+  caraPenyimpanan: string;
+  catatanQc: string;
 }
 
 export interface HasilCekKelayakanBatch extends QcInput {
@@ -39,6 +47,9 @@ export interface BatchPangan extends BatchInput {
   waktuDiterima: Date;
   stokTersedia: number;
   qcRevision: number;
+  suhuPenyimpanan: number | null;
+  caraPenyimpanan: string | null;
+  catatanQc: string | null;
   donatur: Donatur;
   kategori: KategoriPangan;
   hasilQc: HasilCekKelayakanBatch[];
@@ -60,6 +71,7 @@ export function requiresQcReview(previous: BatchWithReceivedAt, next: BatchWithR
     previous.donaturId !== next.donaturId ||
     previous.kategoriId !== next.kategoriId ||
     previous.satuan !== next.satuan ||
+    previous.porsiPerSatuan !== next.porsiPerSatuan ||
     previous.waktuDiterima.getTime() !== next.waktuDiterima.getTime() ||
     previous.batasKonsumsi.getTime() !== next.batasKonsumsi.getTime() ||
     next.stokAwal > previous.stokAwal;

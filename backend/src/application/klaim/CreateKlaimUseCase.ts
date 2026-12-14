@@ -12,7 +12,7 @@ const klaimItemInput = z.object({
   jumlahPorsi: positiveInt,
 });
 
-const baseCreateKlaim = z.object({
+const klaimFields = z.object({
   prioritas: z.enum(PRIORITAS_KLAIM).default("REGULER"),
   catatanKebutuhan: z
     .string()
@@ -30,7 +30,20 @@ const baseCreateKlaim = z.object({
     ),
 });
 
-const adminCreateKlaim = baseCreateKlaim.extend({ mitraPenerimaId: positiveInt });
+function requireEmergencyReason<T extends z.ZodTypeAny>(schema: T) {
+  return schema.superRefine((val: z.infer<T>, ctx) => {
+    if (val.prioritas === "DARURAT" && (!val.catatanKebutuhan || val.catatanKebutuhan.length < 5)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["catatanKebutuhan"],
+        message: "Alasan kebutuhan darurat wajib diisi minimal 5 karakter.",
+      });
+    }
+  });
+}
+
+const baseCreateKlaim = requireEmergencyReason(klaimFields);
+const adminCreateKlaim = requireEmergencyReason(klaimFields.extend({ mitraPenerimaId: positiveInt }));
 
 export class CreateKlaimUseCase
   implements IUseCase<{ body: unknown; actor: AuthUser }, KlaimDetailRecord>

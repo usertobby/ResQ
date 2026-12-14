@@ -7,7 +7,7 @@ import {
   type BatchFilters,
   type BatchInput,
   type BatchPangan,
-  type QcInput,
+  type QcSubmission,
 } from "../../domain/pangan/BatchPangan";
 import type { IBatchPanganRepository } from "../../domain/pangan/ports/IBatchPanganRepository";
 
@@ -25,7 +25,8 @@ type BatchRow = Omit<BatchPangan, "donatur" | "kategori" | "hasilQc">;
 async function lockBatch(tx: Prisma.TransactionClient, id: number) {
   const [batch] = await tx.$queryRaw<BatchRow[]>`
     SELECT "id", "kodeBatch", "namaPangan", "donaturId", "kategoriId", "stokAwal",
-      "stokTersedia", "stokMinimum", "satuan", "waktuDiterima", "batasKonsumsi", "qcRevision"
+      "stokTersedia", "stokMinimum", "satuan", "porsiPerSatuan", "waktuDiterima", "batasKonsumsi",
+      "qcRevision", "suhuPenyimpanan", "caraPenyimpanan", "catatanQc"
     FROM "BatchPangan" WHERE "id" = ${id} FOR UPDATE
   `;
   if (!batch) throw AppError.notFound("Batch pangan tidak ditemukan.");
@@ -98,7 +99,14 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
           ...data,
           waktuDiterima,
           stokTersedia,
-          ...(resetQc ? { qcRevision: { increment: 1 } } : {}),
+          ...(resetQc
+            ? {
+                qcRevision: { increment: 1 },
+                suhuPenyimpanan: null,
+                caraPenyimpanan: null,
+                catatanQc: null,
+              }
+            : {}),
         },
         include: batchInclude,
       });
@@ -112,7 +120,7 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
     });
   }
 
-  upsertQc(id: number, hasilQc: QcInput[], diperiksaOlehId: number, qcRevision: number) {
+  upsertQc(id: number, qc: QcSubmission, diperiksaOlehId: number, qcRevision: number) {
     return this.prisma.$transaction(async (tx) => {
       const batch = await lockBatch(tx, id);
       if (batch.qcRevision !== qcRevision) {
@@ -122,15 +130,15 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
         );
       }
       const kriteria = await tx.kriteriaKelayakan.findMany({
-        where: { id: { in: hasilQc.map((item) => item.kriteriaId) } },
+        where: { id: { in: qc.checks.map((item) => item.kriteriaId) } },
         select: { id: true },
       });
-      if (kriteria.length !== hasilQc.length) {
+      if (kriteria.length !== qc.checks.length) {
         throw AppError.notFound("Kriteria kelayakan tidak ditemukan.", "QC_CRITERIA_NOT_FOUND");
       }
 
       const diperiksaPada = new Date();
-      const ordered = [...hasilQc].sort((a, b) => a.kriteriaId - b.kriteriaId);
+      const ordered = [...qc.checks].sort((a, b) => a.kriteriaId - b.kriteriaId);
       for (const item of ordered) {
         const data = { hasil: item.hasil, diperiksaOlehId, diperiksaPada };
         await tx.hasilCekKelayakanBatch.upsert({
@@ -140,7 +148,15 @@ export class PrismaBatchPanganRepository implements IBatchPanganRepository {
         });
       }
 
-      return tx.batchPangan.findUniqueOrThrow({ where: { id }, include: batchInclude });
+      return tx.batchPangan.update({
+        where: { id },
+        data: {
+          suhuPenyimpanan: qc.suhuPenyimpanan,
+          caraPenyimpanan: qc.caraPenyimpanan,
+          catatanQc: qc.catatanQc,
+        },
+        include: batchInclude,
+      });
     });
   }
 }

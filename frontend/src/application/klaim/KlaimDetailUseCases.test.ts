@@ -8,6 +8,7 @@ import {
   GetKlaimDetailUseCase,
   PickupKlaimUseCase,
   RejectKlaimUseCase,
+  ReleaseOverdueKlaimUseCase,
   VerifyKlaimUseCase,
 } from "./KlaimDetailUseCases";
 
@@ -21,6 +22,12 @@ function fakeRepository() {
     pickup: mock(async () => detail),
     reject: mock(async () => detail),
     cancel: mock(async () => detail),
+    releaseOverdue: mock(async () => ({
+      releasedCount: 1,
+      restockedPorsi: 6,
+      skippedBatches: [],
+      releasedClaimNumbers: ["KLM-2026-0021"],
+    })),
   };
 }
 
@@ -32,10 +39,13 @@ describe("Klaim detail & transition use cases", () => {
     await new VerifyKlaimUseCase(repository).execute(7);
     await new ApproveKlaimUseCase(repository).execute(7);
     await new PickupKlaimUseCase(repository).execute(7);
+    const released = await new ReleaseOverdueKlaimUseCase(repository).execute();
     expect(repo.getById).toHaveBeenCalledWith(7);
     expect(repo.verify).toHaveBeenCalledWith(7);
     expect(repo.approve).toHaveBeenCalledWith(7);
     expect(repo.pickup).toHaveBeenCalledWith(7);
+    expect(repo.releaseOverdue).toHaveBeenCalled();
+    expect(released.releasedCount).toBe(1);
   });
 
   it("memangkas alasan sebelum menolak atau membatalkan", async () => {

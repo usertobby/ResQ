@@ -3,6 +3,7 @@ import type {
   KlaimDetail,
   KlaimListQuery,
   KlaimListResult,
+  ReleaseOverdueResult,
 } from "@/domain/klaim/KlaimContracts";
 import type { KlaimPangan } from "@/domain/klaim/KlaimTypes";
 import type { IKlaimRepository } from "@/domain/klaim/ports/IKlaimRepository";
@@ -52,6 +53,13 @@ export class HttpKlaimRepository implements IKlaimRepository {
     return this.http.request<KlaimDetail>(`/klaim/${id}/batalkan`, {
       method: "PATCH",
       body: { alasan },
+    });
+  }
+
+  releaseOverdue(): Promise<ReleaseOverdueResult> {
+    return this.http.request<ReleaseOverdueResult>("/klaim/release-overdue", {
+      method: "POST",
+      body: {},
     });
   }
 }

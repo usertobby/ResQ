@@ -309,7 +309,7 @@ export function KlaimListView() {
                   <th scope="col" className="px-4 py-3">Mitra penerima</th>
                   <th scope="col" className="px-4 py-3">Prioritas</th>
                   <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right">Total porsi</th>
+                  <th scope="col" className="px-4 py-3 text-right">Porsi setara</th>
                   <th scope="col" className="px-4 py-3">Item batch</th>
                   <th scope="col" className="px-4 py-3">Diajukan</th>
                   <th scope="col" className="px-4 py-3"><span className="sr-only">Aksi</span></th>
@@ -326,9 +326,23 @@ export function KlaimListView() {
                       <p className="text-xs text-[#53675a]">{klaim.mitraPenerima?.kota ?? ""}</p>
                     </td>
                     <td className="px-4 py-3"><PrioritasBadge prioritas={klaim.prioritas} /></td>
-                    <td className="px-4 py-3"><StatusBadge status={klaim.status} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={klaim.status} />
+                        {klaim.status === "DISETUJUI_DISIAPKAN" && klaim.batasPengambilan && new Date(klaim.batasPengambilan).getTime() <= Date.now() ? (
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                            Lewat tenggat
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#173b2a]">
-                      {klaim.totalPorsi.toLocaleString("id-ID")}
+                      <p>{klaim.totalPorsi.toLocaleString("id-ID")} porsi</p>
+                      {klaim.totalUnit !== undefined && klaim.totalUnit !== klaim.totalPorsi ? (
+                        <p className="text-[11px] font-normal text-[#53675a]">
+                          {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
+                        </p>
+                      ) : null}
                     </td>
                     <td className="max-w-56 px-4 py-3 text-xs text-[#53675a]">
                       <span className="line-clamp-2">

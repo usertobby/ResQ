@@ -9,6 +9,7 @@ const batch = {
   stokAwal: 20,
   stokMinimum: 3,
   satuan: "Kotak",
+  porsiPerSatuan: 2,
   waktuDiterima: new Date("2026-12-10T07:00:00Z"),
   batasKonsumsi: new Date("2026-12-11T07:00:00Z"),
 };
@@ -20,6 +21,7 @@ describe("requiresQcReview", () => {
     ["donatur", { donaturId: 2 }],
     ["kategori", { kategoriId: 2 }],
     ["satuan", { satuan: "Porsi" }],
+    ["konversi porsiPerSatuan", { porsiPerSatuan: 3 }],
     ["waktu diterima", { waktuDiterima: new Date("2026-12-10T06:00:00Z") }],
     ["batas konsumsi", { batasKonsumsi: new Date("2026-12-10T17:00:00Z") }],
     ["penambahan stok", { stokAwal: 21 }],

@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { KlaimDetailView } from "@/presentation/features/klaim/KlaimDetailView";
 
 export const metadata: Metadata = {
-  title: "Detail Klaim — ResQ",
   description: "Detail klaim, kelayakan batch, aksi status, dan riwayat log distribusi.",
 };
 

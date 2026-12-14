@@ -1,111 +1,145 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 897.4604999999999 772.8000000000001" width="897.4604999999999" height="772.8000000000001" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
-  text { font-family: 'Inter', system-ui, sans-serif; }
-  svg {
-    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
-    --_text:          var(--fg);
-    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
-    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
-    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
-    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
-    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
-    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
-    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
-    --_group-fill:    var(--bg);
-    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
-    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
-    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
-  }
-</style>
-<defs>
-  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
-    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
-    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
-  </marker>
-</defs>
-<polyline class="edge" data-from="_start" data-to="DIAJUKAN" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="MITRA_PENERIMA / ADMIN buat klaim" points="661.1365,68 661.1364999999998,184.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIAJUKAN" data-to="DIVERIFIKASI" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN_FOODBANK mulai verifikasi" points="634.3469999999999,221.2 634.3469999999999,233.2 338.374,233.2 338.37399999999997,313.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIAJUKAN" data-to="DITOLAK" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN_FOODBANK tolak (alasan wajib)" points="661.1364999999998,221.2 661.1365,430.70000000000016 626.6211666666666,430.70000000000016 626.6211666666666,454.7000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIAJUKAN" data-to="DIBATALKAN" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="MITRA / ADMIN batal (tanpa restock)" points="687.9259999999999,221.2 687.9259999999999,330.10000000000014 768.6144999999999,330.10000000000014 768.6144999999999,591.6000000000001 600.471,591.6000000000001 600.471,611.7500000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIVERIFIKASI" data-to="DISETUJUI_DISIAPKAN" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN setujui (Transaksi Atomik #1)" points="317.55033333333336,350.4 317.55033333333336,386.40000000000003 242.436,386.40000000000003 242.436,454.7000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIVERIFIKASI" data-to="DITOLAK" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN tolak tidak layak (alasan wajib)" points="359.1976666666667,350.4 359.1976666666667,362.40000000000015 526.6698333333333,362.40000000000015 526.6698333333333,430.70000000000016 593.8658333333333,430.70000000000016 593.8658333333333,454.7000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DISETUJUI_DISIAPKAN" data-to="DIAMBIL_MITRA" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN / MITRA konfirmasi diambil" points="211.48533333333336,491.6000000000001 211.48533333333336,539.6000000000001 123,539.6000000000001 123.00000000000003,611.7500000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DISETUJUI_DISIAPKAN" data-to="DIBATALKAN" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="ADMIN / MITRA batal (Transaksi Atomik #2: restock cerdas)" points="273.38666666666666,491.6000000000001 273.38666666666666,547.3000000000002 361.872,547.3000000000002 361.872,591.6000000000001 558.8236666666667,591.6000000000001 558.8236666666667,611.7500000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIAMBIL_MITRA" data-to="_end" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="123.00000000000003,648.6500000000001 123,696.6500000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DITOLAK" data-to="_end2" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="610.2434999999999,491.6000000000001 610.2434999999999,527.6000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="DIBATALKAN" data-to="_end3" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="579.6473333333333,648.6500000000001 579.6473333333333,696.6500000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<g class="edge-label" data-from="_start" data-to="DIAJUKAN" data-label="MITRA_PENERIMA / ADMIN buat klaim">
-  <rect x="562.1365" y="111" width="197.03799999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="660.6555" y="126.15" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">MITRA_PENERIMA / ADMIN buat klaim</text>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 16.1.3 (0)
+ -->
+<!-- Title: Klaim Pages: 1 -->
+<svg width="1626pt" height="640pt"
+ viewBox="0.00 0.00 1626.00 640.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 611.35)">
+<title>Klaim</title>
+<polygon fill="white" stroke="none" points="-28.8,28.8 -28.8,-611.35 1597.44,-611.35 1597.44,28.8 -28.8,28.8"/>
+<text xml:space="preserve" text-anchor="middle" x="784.32" y="-560.5" font-family="Arial" font-size="19.00">Alur status klaim pangan ResQ</text>
+<!-- awal -->
+<g id="node1" class="node">
+<title>awal</title>
+<ellipse fill="black" stroke="black" cx="6.48" cy="-473.64" rx="6.48" ry="6.48"/>
 </g>
-<g class="edge-label" data-from="DIAJUKAN" data-to="DIVERIFIKASI" data-label="ADMIN_FOODBANK mulai verifikasi">
-  <rect x="245.87399999999997" y="240.2" width="184.56399999999996" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="338.15599999999995" y="255.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN_FOODBANK mulai verifikasi</text>
+<!-- DIAJUKAN -->
+<g id="node2" class="node">
+<title>DIAJUKAN</title>
+<path fill="white" stroke="black" d="M327.63,-491.64C327.63,-491.64 258.96,-491.64 258.96,-491.64 252.96,-491.64 246.96,-485.64 246.96,-479.64 246.96,-479.64 246.96,-467.64 246.96,-467.64 246.96,-461.64 252.96,-455.64 258.96,-455.64 258.96,-455.64 327.63,-455.64 327.63,-455.64 333.63,-455.64 339.63,-461.64 339.63,-467.64 339.63,-467.64 339.63,-479.64 339.63,-479.64 339.63,-485.64 333.63,-491.64 327.63,-491.64"/>
+<text xml:space="preserve" text-anchor="middle" x="293.3" y="-468.79" font-family="Arial" font-size="13.00">DIAJUKAN</text>
 </g>
-<g class="edge-label" data-from="DIAJUKAN" data-to="DITOLAK" data-label="ADMIN_FOODBANK tolak (alasan wajib)">
-  <rect x="559.6365" y="337.10000000000014" width="202.97799999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="661.1255" y="352.2500000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN_FOODBANK tolak (alasan wajib)</text>
+<!-- awal&#45;&gt;DIAJUKAN -->
+<g id="edge1" class="edge">
+<title>awal&#45;&gt;DIAJUKAN</title>
+<path fill="none" stroke="black" d="M13.43,-473.64C41.72,-473.64 164.26,-473.64 237.16,-473.64"/>
+<polygon fill="black" stroke="black" points="237.15,-476.44 245.15,-473.64 237.15,-470.84 237.15,-476.44"/>
+<text xml:space="preserve" text-anchor="middle" x="129.96" y="-488.14" font-family="Arial" font-size="10.00">Mitra / admin membuat klaim</text>
+<text xml:space="preserve" text-anchor="middle" x="129.96" y="-476.14" font-family="Arial" font-size="10.00">Darurat: alasan minimal 5 karakter</text>
 </g>
-<g class="edge-label" data-from="DIAJUKAN" data-to="DIBATALKAN" data-label="MITRA / ADMIN batal (tanpa restock)">
-  <rect x="675.1144999999999" y="554.3000000000002" width="186.346" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="768.2874999999999" y="569.4500000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">MITRA / ADMIN batal (tanpa restock)</text>
+<!-- DIVERIFIKASI -->
+<g id="node3" class="node">
+<title>DIVERIFIKASI</title>
+<path fill="white" stroke="black" d="M624.3,-356.64C624.3,-356.64 534.63,-356.64 534.63,-356.64 528.63,-356.64 522.63,-350.64 522.63,-344.64 522.63,-344.64 522.63,-332.64 522.63,-332.64 522.63,-326.64 528.63,-320.64 534.63,-320.64 534.63,-320.64 624.3,-320.64 624.3,-320.64 630.3,-320.64 636.3,-326.64 636.3,-332.64 636.3,-332.64 636.3,-344.64 636.3,-344.64 636.3,-350.64 630.3,-356.64 624.3,-356.64"/>
+<text xml:space="preserve" text-anchor="middle" x="579.47" y="-333.79" font-family="Arial" font-size="13.00">DIVERIFIKASI</text>
 </g>
-<g class="edge-label" data-from="DIVERIFIKASI" data-to="DISETUJUI_DISIAPKAN" data-label="ADMIN setujui (Transaksi Atomik #1)">
-  <rect x="150.436" y="393.40000000000003" width="183.37599999999998" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="242.124" y="408.55" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN setujui (Transaksi Atomik #1)</text>
+<!-- DIAJUKAN&#45;&gt;DIVERIFIKASI -->
+<g id="edge2" class="edge">
+<title>DIAJUKAN&#45;&gt;DIVERIFIKASI</title>
+<path fill="none" stroke="black" d="M322,-455.35C338.87,-444.59 361.07,-431.08 381.63,-420.64 426.89,-397.65 480.14,-375.76 519.83,-360.39"/>
+<polygon fill="black" stroke="black" points="520.72,-363.04 527.18,-357.56 518.71,-357.82 520.72,-363.04"/>
+<text xml:space="preserve" text-anchor="middle" x="431.13" y="-423.14" font-family="Arial" font-size="10.00">Admin: mulai verifikasi</text>
 </g>
-<g class="edge-label" data-from="DIVERIFIKASI" data-to="DITOLAK" data-label="ADMIN tolak tidak layak (alasan wajib)">
-  <rect x="430.16983333333326" y="369.40000000000015" width="192.28600000000003" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="526.3128333333333" y="384.5500000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN tolak tidak layak (alasan wajib)</text>
+<!-- DITOLAK -->
+<g id="node6" class="node">
+<title>DITOLAK</title>
+<path fill="white" stroke="black" d="M1021.47,-469.64C1021.47,-469.64 963.3,-469.64 963.3,-469.64 957.3,-469.64 951.3,-463.64 951.3,-457.64 951.3,-457.64 951.3,-445.64 951.3,-445.64 951.3,-439.64 957.3,-433.64 963.3,-433.64 963.3,-433.64 1021.47,-433.64 1021.47,-433.64 1027.47,-433.64 1033.47,-439.64 1033.47,-445.64 1033.47,-445.64 1033.47,-457.64 1033.47,-457.64 1033.47,-463.64 1027.47,-469.64 1021.47,-469.64"/>
+<path fill="none" stroke="black" d="M1025.47,-473.64C1025.47,-473.64 959.3,-473.64 959.3,-473.64 953.3,-473.64 947.3,-467.64 947.3,-461.64 947.3,-461.64 947.3,-441.64 947.3,-441.64 947.3,-435.64 953.3,-429.64 959.3,-429.64 959.3,-429.64 1025.47,-429.64 1025.47,-429.64 1031.47,-429.64 1037.47,-435.64 1037.47,-441.64 1037.47,-441.64 1037.47,-461.64 1037.47,-461.64 1037.47,-467.64 1031.47,-473.64 1025.47,-473.64"/>
+<text xml:space="preserve" text-anchor="middle" x="992.39" y="-446.79" font-family="Arial" font-size="13.00">DITOLAK</text>
 </g>
-<g class="edge-label" data-from="DISETUJUI_DISIAPKAN" data-to="DIAMBIL_MITRA" data-label="ADMIN / MITRA konfirmasi diambil">
-  <rect x="36" y="546.6000000000001" width="173.87199999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="122.93599999999999" y="561.7500000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN / MITRA konfirmasi diambil</text>
+<!-- DIAJUKAN&#45;&gt;DITOLAK -->
+<g id="edge5" class="edge">
+<title>DIAJUKAN&#45;&gt;DITOLAK</title>
+<path fill="none" stroke="black" d="M340.03,-472.2C463.82,-468.29 805.01,-457.52 937.65,-453.34"/>
+<polygon fill="black" stroke="black" points="937.41,-456.14 945.32,-453.09 937.24,-450.55 937.41,-456.14"/>
+<text xml:space="preserve" text-anchor="middle" x="579.47" y="-480.75" font-family="Arial" font-size="10.00">Admin: tolak</text>
+<text xml:space="preserve" text-anchor="middle" x="579.47" y="-468.75" font-family="Arial" font-size="10.00">Alasan minimal 5 karakter</text>
 </g>
-<g class="edge-label" data-from="DISETUJUI_DISIAPKAN" data-to="DIBATALKAN" data-label="ADMIN / MITRA batal (Transaksi Atomik #2: restock cerdas)">
-  <rect x="213.872" y="554.3000000000002" width="295.0479999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="361.39599999999996" y="569.4500000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">ADMIN / MITRA batal (Transaksi Atomik #2: restock cerdas)</text>
+<!-- DIBATALKAN -->
+<g id="node7" class="node">
+<title>DIBATALKAN</title>
+<path fill="white" stroke="black" d="M1501.52,-347.64C1501.52,-347.64 1418.6,-347.64 1418.6,-347.64 1412.6,-347.64 1406.6,-341.64 1406.6,-335.64 1406.6,-335.64 1406.6,-323.64 1406.6,-323.64 1406.6,-317.64 1412.6,-311.64 1418.6,-311.64 1418.6,-311.64 1501.52,-311.64 1501.52,-311.64 1507.52,-311.64 1513.52,-317.64 1513.52,-323.64 1513.52,-323.64 1513.52,-335.64 1513.52,-335.64 1513.52,-341.64 1507.52,-347.64 1501.52,-347.64"/>
+<path fill="none" stroke="black" d="M1505.52,-351.64C1505.52,-351.64 1414.6,-351.64 1414.6,-351.64 1408.6,-351.64 1402.6,-345.64 1402.6,-339.64 1402.6,-339.64 1402.6,-319.64 1402.6,-319.64 1402.6,-313.64 1408.6,-307.64 1414.6,-307.64 1414.6,-307.64 1505.52,-307.64 1505.52,-307.64 1511.52,-307.64 1517.52,-313.64 1517.52,-319.64 1517.52,-319.64 1517.52,-339.64 1517.52,-339.64 1517.52,-345.64 1511.52,-351.64 1505.52,-351.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-324.79" font-family="Arial" font-size="13.00">DIBATALKAN</text>
 </g>
-<g class="node" data-id="_start" data-label="" data-shape="state-start">
-  <circle cx="661.1365" cy="54" r="12" fill="var(--_text)" stroke="none" />
+<!-- DIAJUKAN&#45;&gt;DIBATALKAN -->
+<g id="edge7" class="edge">
+<title>DIAJUKAN&#45;&gt;DIBATALKAN</title>
+<path fill="none" stroke="black" d="M328.95,-492.11C344.58,-499.43 363.56,-506.97 381.63,-510.64 424.75,-519.4 436.63,-511.01 480.63,-510.64 747.03,-508.42 819.99,-558.84 1079.97,-500.64 1208.44,-471.88 1346.21,-397.34 1414.87,-356.82"/>
+<polygon fill="black" stroke="black" points="1416.14,-359.32 1421.59,-352.83 1413.28,-354.51 1416.14,-359.32"/>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-543.3" font-family="Arial" font-size="10.00">Admin / mitra pemilik: batalkan</text>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-531.3" font-family="Arial" font-size="10.00">Alasan wajib; tanpa restock</text>
 </g>
-<g class="node" data-id="DIAJUKAN" data-label="DIAJUKAN" data-shape="rounded">
-  <rect x="607.5574999999999" y="184.3" width="107.158" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="661.1364999999998" y="202.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DIAJUKAN</text>
+<!-- DISETUJUI_DISIAPKAN -->
+<g id="node4" class="node">
+<title>DISETUJUI_DISIAPKAN</title>
+<path fill="white" stroke="black" d="M1067.97,-208.64C1067.97,-208.64 916.8,-208.64 916.8,-208.64 910.8,-208.64 904.8,-202.64 904.8,-196.64 904.8,-196.64 904.8,-184.64 904.8,-184.64 904.8,-178.64 910.8,-172.64 916.8,-172.64 916.8,-172.64 1067.97,-172.64 1067.97,-172.64 1073.97,-172.64 1079.97,-178.64 1079.97,-184.64 1079.97,-184.64 1079.97,-196.64 1079.97,-196.64 1079.97,-202.64 1073.97,-208.64 1067.97,-208.64"/>
+<text xml:space="preserve" text-anchor="middle" x="992.39" y="-185.79" font-family="Arial" font-size="13.00">DISETUJUI_DISIAPKAN</text>
 </g>
-<g class="node" data-id="DIVERIFIKASI" data-label="DIVERIFIKASI" data-shape="rounded">
-  <rect x="275.903" y="313.5" width="124.942" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="338.374" y="331.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DIVERIFIKASI</text>
+<!-- DIVERIFIKASI&#45;&gt;DISETUJUI_DISIAPKAN -->
+<g id="edge3" class="edge">
+<title>DIVERIFIKASI&#45;&gt;DISETUJUI_DISIAPKAN</title>
+<path fill="none" stroke="black" d="M595.76,-320.38C613.49,-300.48 644.63,-269.25 678.3,-252.64 746.27,-219.11 830.98,-203.71 895.14,-196.64"/>
+<polygon fill="black" stroke="black" points="895.28,-199.44 902.95,-195.81 894.7,-193.87 895.28,-199.44"/>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-279.14" font-family="Arial" font-size="10.00">Admin: setujui dan siapkan</text>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-267.14" font-family="Arial" font-size="10.00">Cek QC, batas konsumsi, stok dan kuota;</text>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-255.14" font-family="Arial" font-size="10.00">potong stok dan tetapkan tenggat</text>
 </g>
-<g class="node" data-id="DITOLAK" data-label="DITOLAK" data-shape="rounded">
-  <rect x="561.1104999999999" y="454.7000000000001" width="98.266" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="610.2434999999999" y="473.1500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DITOLAK</text>
+<!-- DIVERIFIKASI&#45;&gt;DITOLAK -->
+<g id="edge6" class="edge">
+<title>DIVERIFIKASI&#45;&gt;DITOLAK</title>
+<path fill="none" stroke="black" d="M636.8,-351.21C694.04,-364.31 785.09,-386.05 862.8,-408.64 887.74,-415.89 915.08,-424.88 938.1,-432.76"/>
+<polygon fill="black" stroke="black" points="937.12,-435.39 945.6,-435.34 938.94,-430.09 937.12,-435.39"/>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-423.14" font-family="Arial" font-size="10.00">Admin: tolak</text>
+<text xml:space="preserve" text-anchor="middle" x="770.55" y="-411.14" font-family="Arial" font-size="10.00">Alasan minimal 5 karakter</text>
 </g>
-<g class="node" data-id="DIBATALKAN" data-label="DIBATALKAN" data-shape="rounded">
-  <rect x="517.1763333333333" y="611.7500000000001" width="124.942" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="579.6473333333333" y="630.2000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DIBATALKAN</text>
+<!-- DIVERIFIKASI&#45;&gt;DIBATALKAN -->
+<g id="edge8" class="edge">
+<title>DIVERIFIKASI&#45;&gt;DIBATALKAN</title>
+<path fill="none" stroke="black" d="M636.76,-338.06C792.23,-336.47 1226.96,-332.02 1393.24,-330.31"/>
+<polygon fill="black" stroke="black" points="1392.89,-333.12 1400.86,-330.24 1392.83,-327.52 1392.89,-333.12"/>
+<text xml:space="preserve" text-anchor="middle" x="992.39" y="-349.68" font-family="Arial" font-size="10.00">Admin / mitra pemilik: batalkan</text>
+<text xml:space="preserve" text-anchor="middle" x="992.39" y="-337.68" font-family="Arial" font-size="10.00">Alasan wajib; tanpa restock</text>
 </g>
-<g class="node" data-id="DISETUJUI_DISIAPKAN" data-label="DISETUJUI_DISIAPKAN" data-shape="rounded">
-  <rect x="149.584" y="454.7000000000001" width="185.70399999999998" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="242.43599999999998" y="473.1500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DISETUJUI_DISIAPKAN</text>
+<!-- DIAMBIL_MITRA -->
+<g id="node5" class="node">
+<title>DIAMBIL_MITRA</title>
+<path fill="white" stroke="black" d="M1512.02,-195.64C1512.02,-195.64 1408.1,-195.64 1408.1,-195.64 1402.1,-195.64 1396.1,-189.64 1396.1,-183.64 1396.1,-183.64 1396.1,-171.64 1396.1,-171.64 1396.1,-165.64 1402.1,-159.64 1408.1,-159.64 1408.1,-159.64 1512.02,-159.64 1512.02,-159.64 1518.02,-159.64 1524.02,-165.64 1524.02,-171.64 1524.02,-171.64 1524.02,-183.64 1524.02,-183.64 1524.02,-189.64 1518.02,-195.64 1512.02,-195.64"/>
+<path fill="none" stroke="black" d="M1516.02,-199.64C1516.02,-199.64 1404.1,-199.64 1404.1,-199.64 1398.1,-199.64 1392.1,-193.64 1392.1,-187.64 1392.1,-187.64 1392.1,-167.64 1392.1,-167.64 1392.1,-161.64 1398.1,-155.64 1404.1,-155.64 1404.1,-155.64 1516.02,-155.64 1516.02,-155.64 1522.02,-155.64 1528.02,-161.64 1528.02,-167.64 1528.02,-167.64 1528.02,-187.64 1528.02,-187.64 1528.02,-193.64 1522.02,-199.64 1516.02,-199.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-172.79" font-family="Arial" font-size="13.00">DIAMBIL_MITRA</text>
 </g>
-<g class="node" data-id="DIAMBIL_MITRA" data-label="DIAMBIL_MITRA" data-shape="rounded">
-  <rect x="51.63700000000003" y="611.7500000000001" width="142.726" height="36.900000000000006" rx="6" ry="6" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="123.00000000000003" y="630.2000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">DIAMBIL_MITRA</text>
+<!-- DISETUJUI_DISIAPKAN&#45;&gt;DIAMBIL_MITRA -->
+<g id="edge4" class="edge">
+<title>DISETUJUI_DISIAPKAN&#45;&gt;DIAMBIL_MITRA</title>
+<path fill="none" stroke="black" d="M1080.3,-174.49C1094.19,-172.47 1108.44,-170.74 1121.97,-169.64 1211.13,-162.41 1313.96,-166.66 1382.36,-171.26"/>
+<polygon fill="black" stroke="black" points="1382.1,-174.05 1390.27,-171.81 1382.49,-168.46 1382.1,-174.05"/>
+<text xml:space="preserve" text-anchor="middle" x="1215.72" y="-184.14" font-family="Arial" font-size="10.00">Admin / mitra pemilik: konfirmasi</text>
+<text xml:space="preserve" text-anchor="middle" x="1215.72" y="-172.14" font-family="Arial" font-size="10.00">Sebelum tenggat; cek ulang QC dan expiry</text>
 </g>
-<g class="node" data-id="_end" data-label="" data-shape="state-end">
-  <circle cx="123" cy="710.6500000000001" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
-  <circle cx="123" cy="710.6500000000001" r="8" fill="var(--_text)" stroke="none" />
+<!-- DISETUJUI_DISIAPKAN&#45;&gt;DIBATALKAN -->
+<g id="edge9" class="edge">
+<title>DISETUJUI_DISIAPKAN&#45;&gt;DIBATALKAN</title>
+<path fill="none" stroke="black" d="M1080.3,-200.97C1144.79,-210.23 1234.2,-226.48 1309.47,-252.64 1346.54,-265.53 1385.91,-286.1 1414.94,-302.74"/>
+<polygon fill="black" stroke="black" points="1413.21,-304.97 1421.54,-306.56 1416.02,-300.13 1413.21,-304.97"/>
+<text xml:space="preserve" text-anchor="middle" x="1215.72" y="-279.14" font-family="Arial" font-size="10.00">Admin / mitra pemilik: batalkan</text>
+<text xml:space="preserve" text-anchor="middle" x="1215.72" y="-267.14" font-family="Arial" font-size="10.00">atau sistem: lepas no&#45;show</text>
+<text xml:space="preserve" text-anchor="middle" x="1215.72" y="-255.14" font-family="Arial" font-size="10.00">Restock hanya batch belum kedaluwarsa</text>
 </g>
-<g class="node" data-id="_end2" data-label="" data-shape="state-end">
-  <circle cx="610.2434999999999" cy="541.6000000000001" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
-  <circle cx="610.2434999999999" cy="541.6000000000001" r="8" fill="var(--_text)" stroke="none" />
+<!-- catatan -->
+<g id="node8" class="node">
+<title>catatan</title>
+<polygon fill="white" stroke="black" points="1562.64,-101.28 1351.47,-101.28 1351.47,0 1568.64,0 1568.64,-95.28 1562.64,-101.28"/>
+<polyline fill="none" stroke="black" points="1562.64,-101.28 1562.64,-95.28"/>
+<polyline fill="none" stroke="black" points="1568.64,-95.28 1562.64,-95.28"/>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-83.14" font-family="Arial" font-size="10.00">Tenggat = waktu persetujuan + 4 jam,</text>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-71.14" font-family="Arial" font-size="10.00">dibatasi batas konsumsi batch terawal.</text>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-59.14" font-family="Arial" font-size="10.00">Sistem memeriksa no&#45;show setiap 60 detik;</text>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-47.14" font-family="Arial" font-size="10.00">pelepasan memerlukan aktor admin.</text>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-23.14" font-family="Arial" font-size="10.00">Setiap perubahan status dicatat atomik.</text>
+<text xml:space="preserve" text-anchor="middle" x="1460.06" y="-11.14" font-family="Arial" font-size="10.00">Status bergaris ganda bersifat terminal.</text>
 </g>
-<g class="node" data-id="_end3" data-label="" data-shape="state-end">
-  <circle cx="579.6473333333333" cy="710.6500000000001" r="12" fill="none" stroke="var(--_text)" stroke-width="1.5" />
-  <circle cx="579.6473333333333" cy="710.6500000000001" r="8" fill="var(--_text)" stroke="none" />
+<!-- DISETUJUI_DISIAPKAN&#45;&gt;catatan -->
 </g>
 </svg>

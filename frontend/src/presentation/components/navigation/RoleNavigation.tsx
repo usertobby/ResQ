@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -90,27 +91,10 @@ export function RoleNavigation() {
   return (
     <header className="sticky top-0 z-30 border-b border-[#d9dedb] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="ResQ, beranda">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#1bac4b] text-white shadow-xs">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-              <path
-                d="M19 4C11.5 4 6.5 8.2 6.5 14.5c0 1.9.6 3.5 1.7 4.8 1.3 1.1 2.9 1.7 4.8 1.7 6.3 0 10.5-5 10.5-12.5 0-1.9-.6-3.4-1.5-4.5H19Z"
-                fill="currentColor"
-                fillOpacity="0.22"
-              />
-              <path
-                d="M19 4C11.5 4 6.5 8.2 6.5 14.5c0 2 .7 3.7 1.8 5M19 4c.9 1.1 1.5 2.6 1.5 4.5 0 7.5-4.2 12.5-10.5 12.5-1.8 0-3.4-.5-4.5-1.5M9.5 16.5c2.5-2.5 5-5 8-7.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span>
-            <span className="block text-xl font-bold tracking-[-0.02em] leading-tight text-[#1bac4b]">
-              ResQ
-            </span>
+        <Link href="/" className="flex shrink-0 items-center gap-1.5" aria-label="ResQ, beranda">
+          <Image src="/images/resq-logo-leaf-inverted.svg" alt="" width={40} height={40} />
+          <span className="text-xl font-bold leading-tight tracking-[-0.02em] text-[#1bac4b]">
+            ResQ
           </span>
         </Link>
 

@@ -1,6 +1,10 @@
 import type { IUseCase } from "@/application/common/IUseCase";
 import { DomainError } from "@/domain/errors/DomainError";
-import { MIN_ALASAN_LENGTH, type KlaimDetail } from "@/domain/klaim/KlaimContracts";
+import {
+  MIN_ALASAN_LENGTH,
+  type KlaimDetail,
+  type ReleaseOverdueResult,
+} from "@/domain/klaim/KlaimContracts";
 import type { IKlaimRepository } from "@/domain/klaim/ports/IKlaimRepository";
 
 export interface KlaimAlasanInput {
@@ -50,4 +54,9 @@ export class CancelKlaimUseCase implements IUseCase<KlaimAlasanInput, KlaimDetai
   async execute({ id, alasan }: KlaimAlasanInput): Promise<KlaimDetail> {
     return this.repository.cancel(id, assertAlasan(alasan));
   }
+}
+
+export class ReleaseOverdueKlaimUseCase implements IUseCase<void, ReleaseOverdueResult> {
+  constructor(private readonly repository: IKlaimRepository) {}
+  execute(): Promise<ReleaseOverdueResult> { return this.repository.releaseOverdue(); }
 }

@@ -1,5 +1,5 @@
 import type { IBatchRepository } from "@/domain/pangan/ports/IBatchRepository";
-import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "@/domain/pangan/PanganTypes";
+import type { BatchFilters, BatchInput, BatchPangan, QcSubmission } from "@/domain/pangan/PanganTypes";
 import type { IHttpClient } from "@/infrastructure/http/IHttpClient";
 
 export class HttpBatchRepository implements IBatchRepository {
@@ -23,10 +23,10 @@ export class HttpBatchRepository implements IBatchRepository {
   async delete(id: number): Promise<void> {
     await this.http.request<void>(`/batch-pangan/${id}`, { method: "DELETE" });
   }
-  upsertQc(id: number, checks: QcInput[], qcRevision: number): Promise<BatchPangan> {
+  upsertQc(id: number, qc: QcSubmission, qcRevision: number): Promise<BatchPangan> {
     return this.http.request<BatchPangan>(`/batch-pangan/${id}/qc`, {
       method: "PUT",
-      body: checks,
+      body: qc,
       headers: { "X-QC-Revision": String(qcRevision) },
     });
   }
