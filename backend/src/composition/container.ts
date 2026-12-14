@@ -10,6 +10,7 @@ import { GetKlaimDetailUseCase } from "../application/klaim/GetKlaimDetailUseCas
 import { ListKlaimUseCase } from "../application/klaim/ListKlaimUseCase";
 import { PickupKlaimUseCase } from "../application/klaim/PickupKlaimUseCase";
 import { RejectKlaimUseCase } from "../application/klaim/RejectKlaimUseCase";
+import { ReleaseOverdueKlaimUseCase } from "../application/klaim/ReleaseOverdueKlaimUseCase";
 import { VerifyKlaimUseCase } from "../application/klaim/VerifyKlaimUseCase";
 import {
   CreateMasterUseCase,
@@ -88,6 +89,7 @@ export function createContainer() {
   const getHealthUseCase = new GetHealthUseCase(healthRepository);
   const loginUseCase = new LoginUseCase(userRepository, passwordHasher, tokenService);
   const getMeUseCase = new GetMeUseCase(userRepository);
+  const releaseOverdueUseCase = new ReleaseOverdueKlaimUseCase(klaimRepository);
 
   return {
     env,
@@ -98,6 +100,7 @@ export function createContainer() {
     },
     useCases: {
       getHealthUseCase,
+      releaseOverdueUseCase,
     },
     controllers: {
       healthController: new HealthController(getHealthUseCase),
@@ -137,6 +140,7 @@ export function createContainer() {
         new RejectKlaimUseCase(klaimRepository),
         new PickupKlaimUseCase(klaimRepository),
         new CancelKlaimUseCase(klaimRepository),
+        releaseOverdueUseCase,
       ),
       dashboardController: new DashboardController(
         new GetDashboardSummaryUseCase(dashboardRepository),

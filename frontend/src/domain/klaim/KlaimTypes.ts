@@ -51,6 +51,8 @@ export interface KlaimPangan {
   catatanKebutuhan: string | null;
   alasanPenolakan: string | null;
   disetujuiPada: string | null;
+  batasPengambilan?: string | null;
+  diambilPada?: string | null;
   createdAt: string;
   mitraPenerima?: MitraPenerima;
   pemohon?: Pick<AuthUser, "id" | "nama" | "email" | "role">;

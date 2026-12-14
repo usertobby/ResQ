@@ -209,6 +209,17 @@ export function KlaimDetailView({ id }: { id: number }) {
       {success ? <AlertBanner variant="info" message={success} /> : null}
       {loadError ? <AlertBanner variant="warning" message={loadError.message} /> : null}
 
+      {klaim.status === "DISETUJUI_DISIAPKAN" && klaim.batasPengambilan ? (
+        <AlertBanner
+          variant={new Date(klaim.batasPengambilan).getTime() <= Date.now() ? "error" : "warning"}
+          message={
+            new Date(klaim.batasPengambilan).getTime() <= Date.now()
+              ? `Tenggat pengambilan terlewati (${formatWaktu(klaim.batasPengambilan)}). Klaim berstatus no-show; batalkan atau lepaskan stok agar tidak kedaluwarsa tertahan.`
+              : `Tenggat pengambilan: ${formatWaktu(klaim.batasPengambilan)} (${BatchKelayakanPolicy.formatSisaWaktu(klaim.batasPengambilan)}). Pengambilan ulang memvalidasi batas konsumsi dan QC.`
+          }
+        />
+      ) : null}
+
       <header className="rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -242,13 +253,13 @@ export function KlaimDetailView({ id }: { id: number }) {
           <div className="rounded-lg bg-[#f7faf8] p-3">
             <dt className="text-xs font-bold uppercase tracking-wide text-[#53675a]">Kuota harian hari ini</dt>
             <dd className="mt-1 font-semibold tabular-nums text-[#173b2a]">
-              {kuota.terpakaiHariIni} / {kuota.kuotaHarianPorsi} porsi terpakai
+              {kuota.terpakaiHariIni} / {kuota.kuotaHarianPorsi} porsi setara terpakai
             </dd>
             <div className="mt-2 h-2 rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={kuota.kuotaHarianPorsi} aria-valuenow={kuota.terpakaiHariIni}>
               <div className={`h-2 rounded-full ${kuota.melebihiKuota ? "bg-amber-500" : "bg-[#107333]"}`} style={{ width: `${kuotaPersen}%` }} />
             </div>
             <dd className="mt-1 text-xs text-[#53675a]">
-              Sisa {kuota.sisaKuotaHariIni} porsi · klaim ini {kuota.totalPorsiKlaimIni} porsi
+              Sisa {kuota.sisaKuotaHariIni} porsi · klaim ini {kuota.totalPorsiKlaimIni} porsi setara
               {kuota.melebihiKuota ? (
                 <span className="font-semibold text-amber-700">
                   {" "}· melebihi kuota{klaim.prioritas === "DARURAT" ? " (boleh override karena DARURAT)" : ""}
@@ -302,7 +313,7 @@ export function KlaimDetailView({ id }: { id: number }) {
         <div className="flex flex-wrap items-center justify-between gap-2 p-5 pb-3">
           <h2 className="text-lg font-bold text-[#173b2a]">Item batch pangan</h2>
           <span className="rounded-full bg-[#edf7f0] px-3 py-1 text-xs font-bold text-[#107333]">
-            Total {klaim.totalPorsi} porsi · {klaim.details.length} batch
+            Total {klaim.totalPorsi} porsi setara · {klaim.details.length} batch
           </span>
         </div>
         {klaim.details.length === 0 ? (
@@ -328,9 +339,24 @@ export function KlaimDetailView({ id }: { id: number }) {
                         <p className="font-mono text-[11px] font-bold text-[#107333]">{item.batch.kodeBatch}</p>
                         <p className="font-semibold text-[#173b2a]">{item.batch.namaPangan}</p>
                         <p className="text-xs text-[#53675a]">{item.batch.donatur?.nama ?? ""}</p>
+                        {item.batch.suhuPenyimpanan !== null && item.batch.suhuPenyimpanan !== undefined ? (
+                          <p className="mt-0.5 text-[11px] text-[#53675a]">
+                            QC: {item.batch.suhuPenyimpanan}°C · {item.batch.caraPenyimpanan || "Penyimpanan standar"}
+                          </p>
+                        ) : null}
                       </td>
-                      <td className="px-4 py-3 text-right font-semibold tabular-nums">{item.jumlahPorsi} {item.batch.satuan}</td>
-                      <td className="px-4 py-3 text-right tabular-nums">{item.batch.stokTersedia} {item.batch.satuan}</td>
+                      <td className="px-4 py-3 text-right font-semibold tabular-nums">
+                        <p>{item.jumlahPorsi} {item.batch.satuan}</p>
+                        <p className="text-[11px] font-normal text-[#53675a]">
+                          = {item.setaraPorsi ?? item.jumlahPorsi * (item.batch.porsiPerSatuan ?? 1)} porsi setara
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-right tabular-nums">
+                        <p>{item.batch.stokTersedia} {item.batch.satuan}</p>
+                        <p className="text-[11px] text-[#53675a]">
+                          ({item.batch.porsiPerSatuan ?? 1} porsi/{item.batch.satuan})
+                        </p>
+                      </td>
                       <td className="px-4 py-3"><KelayakanBadges item={item} /></td>
                       <td className="px-4 py-3">
                         <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${itemStatus.className}`}>{itemStatus.label}</span>

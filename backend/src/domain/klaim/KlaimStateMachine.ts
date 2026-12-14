@@ -20,6 +20,8 @@ export const TERMINAL_STATUSES: ReadonlySet<StatusKlaim> = new Set([
   "DIBATALKAN",
 ]);
 
+export const DEFAULT_PICKUP_WINDOW_MS = 4 * 60 * 60 * 1000;
+
 export type AksiKlaim =
   | "MULAI_VERIFIKASI"
   | "SETUJUI_SIAPKAN"
@@ -72,7 +74,7 @@ export const KLAIM_TRANSITION_RULES: Record<AksiKlaim, TransitionRule> = {
   },
   BATALKAN: {
     aksi: "BATALKAN",
-    from: ["DIAJUKAN", "DISETUJUI_DISIAPKAN"],
+    from: ["DIAJUKAN", "DIVERIFIKASI", "DISETUJUI_DISIAPKAN"],
     to: "DIBATALKAN",
     allowedRoles: ["ADMIN_FOODBANK", "MITRA_PENERIMA"],
     requiresReason: true,

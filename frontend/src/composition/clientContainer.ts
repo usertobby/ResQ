@@ -9,6 +9,7 @@ import {
   GetKlaimDetailUseCase,
   PickupKlaimUseCase,
   RejectKlaimUseCase,
+  ReleaseOverdueKlaimUseCase,
   VerifyKlaimUseCase,
 } from "@/application/klaim/KlaimDetailUseCases";
 import { ListKlaimUseCase } from "@/application/klaim/ListKlaimUseCase";
@@ -97,5 +98,6 @@ export const clientContainer = {
     reject: new RejectKlaimUseCase(klaimRepository),
     pickup: new PickupKlaimUseCase(klaimRepository),
     cancel: new CancelKlaimUseCase(klaimRepository),
+    releaseOverdue: new ReleaseOverdueKlaimUseCase(klaimRepository),
   },
 };

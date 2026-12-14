@@ -14,6 +14,7 @@ export interface KlaimListQuery extends DashboardFilters {
 
 export interface KlaimListItem extends KlaimPangan {
   totalPorsi: number;
+  totalUnit?: number;
 }
 
 export type KlaimListResult = PaginatedResponse<KlaimListItem>;
@@ -28,13 +29,22 @@ export interface KlaimKuotaInfo {
 
 export interface KlaimDetailItem extends DetailKlaimPangan {
   isStokCukup: boolean;
+  setaraPorsi?: number;
   batch: BatchPangan;
 }
 
 export interface KlaimDetail extends Omit<KlaimPangan, "details"> {
   totalPorsi: number;
+  totalUnit?: number;
   kuotaHarian: KlaimKuotaInfo;
   details: KlaimDetailItem[];
+}
+
+export interface ReleaseOverdueResult {
+  releasedCount: number;
+  restockedPorsi: number;
+  skippedBatches: string[];
+  releasedClaimNumbers: string[];
 }
 
 export interface CreateKlaimItemInput {
