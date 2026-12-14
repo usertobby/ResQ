@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, CircleHelp, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleHelp, Eye, EyeOff } from "lucide-react";
 import type { LoginCredentials } from "@/domain/auth/AuthTypes";
 import { DomainError } from "@/domain/errors/DomainError";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
@@ -94,23 +94,14 @@ export function LoginForm() {
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.03em]">
             Pangan baik, untuk lebih banyak orang.
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">
-            Bersama menyelamatkan dan menyalurkan pangan.
-          </p>
         </div>
       </aside>
 
       <div className="px-6 py-8 sm:px-10 sm:py-10">
         <div className="mb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
+          <h1 className="text-2xl font-bold tracking-[-0.03em] text-[#173b2a] sm:text-3xl">
             Masuk ke ResQ
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.03em] text-[#173b2a] sm:text-3xl">
-            Selamat datang kembali
           </h1>
-          <p className="mt-2 text-sm leading-6 text-[#53675a]">
-            Masuk untuk melanjutkan kegiatan berbagi pangan.
-          </p>
         </div>
 
         {failure ? (
@@ -190,11 +181,6 @@ export function LoginForm() {
             )}
           </button>
         </form>
-
-        <p className="mt-4 flex items-center gap-2 text-xs leading-5 text-[#53675a]">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#107333]" aria-hidden="true" />
-          Gunakan akun organisasi Anda.
-        </p>
 
         <div className="mt-6 rounded-xl border border-[#ccebd6] bg-[#edf7f0] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">

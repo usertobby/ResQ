@@ -167,13 +167,7 @@ export function KlaimListView() {
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Penyaluran pangan</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Cari dan pantau klaim pangan.
-          </p>
-        </div>
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
         {canCreate ? (
           <Link
             href="/klaim/baru"

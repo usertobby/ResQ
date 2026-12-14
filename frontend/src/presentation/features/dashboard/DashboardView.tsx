@@ -122,13 +122,11 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
 function StatCard({
   label,
   value,
-  hint,
   icon,
   highlight = false,
 }: {
   label: string;
   value: number;
-  hint: string;
   icon: ReactNode;
   highlight?: boolean;
 }) {
@@ -153,7 +151,6 @@ function StatCard({
           {icon}
         </span>
       </div>
-      <p className="mt-3 text-xs leading-5 text-[#53675a]">{hint}</p>
     </article>
   );
 }
@@ -321,25 +318,17 @@ export function DashboardView() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
-            Monitoring penyelamatan pangan
-          </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">
+          <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">
             Dashboard Monitoring
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Pantau stok, klaim, dan aktivitas penyaluran.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="mr-1 text-right">
             <p className="text-xs font-semibold text-[#365342]">
-              Terakhir diperbarui: <span className="tabular-nums">{lastUpdatedLabel}</span>
+              Diperbarui <span className="tabular-nums">{lastUpdatedLabel}</span>
             </p>
             <p className="text-[11px] text-[#617164]">
-              {paused
-                ? "Polling dijeda manual."
-                : "Otomatis setiap 10 detik; jeda saat tab tidak aktif."}
+              {paused ? "Dijeda" : "Auto 10d"}
             </p>
           </div>
           <button
@@ -373,98 +362,96 @@ export function DashboardView() {
 
       <form
         onSubmit={applyFilters}
-        className="grid gap-3 rounded-2xl border border-[#d9dedb] bg-white p-4 shadow-[var(--shadow-card)] sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end"
+        className="space-y-3 rounded-2xl border border-[#d9dedb] bg-white p-4 shadow-[var(--shadow-card)]"
       >
-        <Field label="Status klaim">
-          <select
-            value={filters.status}
-            onChange={(event) => setFilters({ ...filters, status: event.target.value })}
-            disabled={!options}
-            className="batch-input"
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Field label="Status klaim">
+            <select
+              value={filters.status}
+              onChange={(event) => setFilters({ ...filters, status: event.target.value })}
+              disabled={!options}
+              className="batch-input"
+            >
+              <option value="">Semua status</option>
+              {options?.status.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Prioritas">
+            <select
+              value={filters.prioritas}
+              onChange={(event) => setFilters({ ...filters, prioritas: event.target.value })}
+              disabled={!options}
+              className="batch-input"
+            >
+              <option value="">Semua prioritas</option>
+              {options?.prioritas.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Mitra penerima">
+            <select
+              value={filters.mitraPenerimaId}
+              onChange={(event) => setFilters({ ...filters, mitraPenerimaId: event.target.value })}
+              disabled={!options}
+              className="batch-input"
+            >
+              <option value="">Semua mitra</option>
+              {mitraOptions.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Kategori pangan">
+            <select
+              value={filters.kategoriId}
+              onChange={(event) => setFilters({ ...filters, kategoriId: event.target.value })}
+              disabled={!options}
+              className="batch-input"
+            >
+              <option value="">Semua kategori</option>
+              {kategoriOptions.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Donatur">
+            <select
+              value={filters.donaturId}
+              onChange={(event) => setFilters({ ...filters, donaturId: event.target.value })}
+              disabled={!options}
+              className="batch-input"
+            >
+              <option value="">Semua donatur</option>
+              {donaturOptions.map((item) => (
+                <option key={item.value} value={item.value}>{item.label}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <button className="min-h-10 rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]">
+              Terapkan
+            </button>
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="min-h-10 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]"
+            >
+              Reset
+            </button>
+          </div>
+          <Link
+            href={listHref}
+            className="inline-flex min-h-10 items-center rounded-lg bg-[#173b2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#245b36]"
           >
-            <option value="">Semua status</option>
-            {options?.status.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Prioritas">
-          <select
-            value={filters.prioritas}
-            onChange={(event) => setFilters({ ...filters, prioritas: event.target.value })}
-            disabled={!options}
-            className="batch-input"
-          >
-            <option value="">Semua prioritas</option>
-            {options?.prioritas.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Mitra penerima">
-          <select
-            value={filters.mitraPenerimaId}
-            onChange={(event) => setFilters({ ...filters, mitraPenerimaId: event.target.value })}
-            disabled={!options}
-            className="batch-input"
-          >
-            <option value="">Semua mitra</option>
-            {mitraOptions.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Kategori pangan">
-          <select
-            value={filters.kategoriId}
-            onChange={(event) => setFilters({ ...filters, kategoriId: event.target.value })}
-            disabled={!options}
-            className="batch-input"
-          >
-            <option value="">Semua kategori</option>
-            {kategoriOptions.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Donatur">
-          <select
-            value={filters.donaturId}
-            onChange={(event) => setFilters({ ...filters, donaturId: event.target.value })}
-            disabled={!options}
-            className="batch-input"
-          >
-            <option value="">Semua donatur</option>
-            {donaturOptions.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </Field>
-        <div className="flex flex-wrap items-center gap-2">
-          <button className="min-h-10 rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]">
-            Terapkan
-          </button>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="min-h-10 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]"
-          >
-            Reset
-          </button>
+            Lihat di Daftar Terfilter
+          </Link>
         </div>
       </form>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bbeaca] bg-[#edf7f0] px-5 py-3.5">
-        <p className="text-sm text-[#173b2a]">
-          Lihat klaim dengan filter yang sama.
-        </p>
-        <Link
-          href={listHref}
-          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#173b2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#245b36]"
-        >
-          Lihat di Daftar Terfilter
-        </Link>
-      </div>
 
       {loading && !summary ? (
         <LoadingState label="Memuat ringkasan dashboard lintas halaman..." />
@@ -487,38 +474,29 @@ export function DashboardView() {
             <StatCard
               label="Total klaim"
               value={summary.totalKlaim}
-              hint="Semua klaim sesuai filter."
               icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
               label="Setara porsi diminta"
               value={summary.totalPorsiDiminta}
-              hint="Dihitung dengan faktor konversi per satuan batch."
               icon={<UtensilsCrossed className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
               label="Disiapkan (belum diambil)"
               value={summary.totalPorsiDisiapkan}
-              hint="Sudah dipotong stok & menunggu diambil mitra (belum tersalurkan)."
               icon={<Clock className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
               label="Sudah diambil mitra"
               value={summary.totalPorsiDiambil}
-              hint="Indikator penyaluran serah terima (bukan bukti konsumsi akhir)."
               icon={<HeartHandshake className="h-5 w-5" aria-hidden="true" />}
               highlight
             />
           </div>
 
           <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-[#173b2a]">Dampak, Pemborosan &amp; Waktu Tunggu</h2>
-                <p className="mt-1 text-xs text-[#617164]">
-                  Indikator pembanding agar dampak diukur bersama sisa terbuang, keterlambatan, dan perbedaan satuan fisik.
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-bold text-[#173b2a]">Dampak, Pemborosan &amp; Waktu Tunggu</h2>
               {user.role === "ADMIN_FOODBANK" && summary.dampak.klaimLewatTenggat > 0 ? (
                 <button
                   type="button"
@@ -568,9 +546,6 @@ export function DashboardView() {
                 <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#173b2a]">
                   {summary.dampak.rasioPenyaluranPersen !== null ? `${summary.dampak.rasioPenyaluranPersen}%` : "—"}
                 </p>
-                <p className="mt-1 text-xs text-[#53675a]">
-                  Dari porsi diminta yang tercatat sudah diambil mitra.
-                </p>
               </div>
             </div>
 
@@ -604,13 +579,8 @@ export function DashboardView() {
 
           <div className="grid gap-4 xl:grid-cols-2">
             <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-bold text-[#173b2a]">Stok layak per kategori</h2>
-                  <p className="mt-1 text-xs text-[#617164]">
-                    Hanya batch yang lolos QC, belum kedaluwarsa, dan masih memiliki stok.
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-[#173b2a]">Stok layak per kategori</h2>
                 <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
                   {totalStokLayak.toLocaleString("id-ID")} porsi setara
                 </span>
@@ -651,13 +621,8 @@ export function DashboardView() {
             </article>
 
             <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="text-lg font-bold text-[#173b2a]">Distribusi status klaim</h2>
-                  <p className="mt-1 text-xs text-[#617164]">
-                    Klaim berdasarkan status saat ini.
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-bold text-[#173b2a]">Distribusi status klaim</h2>
                 <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
                   {summary.totalKlaim.toLocaleString("id-ID")} klaim
                 </span>
@@ -776,9 +741,6 @@ export function DashboardView() {
                 <Activity className="h-5 w-5 text-[#107333]" aria-hidden="true" />
                 <h2 className="text-lg font-bold text-[#173b2a]">Log distribusi terbaru</h2>
               </div>
-              <p className="mt-1 text-xs text-[#617164]">
-                Delapan aktivitas terakhir yang memenuhi filter aktif.
-              </p>
               <div className="mt-4">
                 {summary.recentLogs.length > 0 ? (
                   <ol className="space-y-3">

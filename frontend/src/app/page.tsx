@@ -52,10 +52,7 @@ export default async function HomePage() {
 
       <section aria-labelledby="categories-title" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="categories-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Pangan yang bisa diselamatkan</h2>
-            <p className="mt-2 text-sm text-[#53675a]">Ada banyak makanan baik yang bisa dibagikan.</p>
-          </div>
+          <h2 id="categories-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Pangan yang bisa diselamatkan</h2>
           <Link href="/batch-pangan" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#107333] hover:underline">
             Lihat katalog <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
@@ -73,10 +70,7 @@ export default async function HomePage() {
       </section>
 
       <section id="cara-kerja" aria-labelledby="workflow-title" className="scroll-mt-24 space-y-6">
-        <div>
-          <h2 id="workflow-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Dari surplus jadi manfaat</h2>
-          <p className="mt-2 text-sm text-[#53675a]">Tiga langkah sederhana untuk berbagi pangan.</p>
-        </div>
+        <h2 id="workflow-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Dari surplus jadi manfaat</h2>
         <div className="overflow-hidden rounded-2xl bg-[#e9f8df]">
           <img src="/images/resq-sharing-illustration.webp" alt="Donatur, foodbank, dan mitra bekerja sama menyalurkan pangan" className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
           <div className="grid gap-6 p-6 sm:grid-cols-3 sm:p-7">
@@ -95,10 +89,7 @@ export default async function HomePage() {
       </section>
 
       <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#107333] px-6 py-8 text-white sm:px-9">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Siap berbagi pangan baik?</h2>
-          <p className="mt-2 text-sm text-white/85">Mulai kelola dan salurkan pangan bersama ResQ.</p>
-        </div>
+        <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Siap berbagi pangan baik?</h2>
         <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#107333] hover:bg-[#edf7f0]">
           Masuk ke ResQ <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
