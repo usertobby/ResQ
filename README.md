@@ -47,6 +47,8 @@ A food rescue app for communities in need.
 ### State Machine Diagram (6 Status, 2 Branch, 2 Atomic Transaction)
 ![State Machine ResQ](docs/state-machine.svg)
 
+The editable Graphviz sources are [ERD](docs/erd.dot) and [state machine](docs/state-machine.dot). Regenerate the SVGs after changes with `dot -Tsvg docs/erd.dot -o docs/erd.svg` and `dot -Tsvg docs/state-machine.dot -o docs/state-machine.svg`.
+
 ---
 
 ## Application Screenshots
