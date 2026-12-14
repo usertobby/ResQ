@@ -27,13 +27,36 @@ export interface PeringatanBatch {
   kedaluwarsa: BatchPangan[];
 }
 
+export interface SatuanBreakdownItem {
+  satuan: string;
+  dimintaUnit: number;
+  disiapkanUnit: number;
+  diambilUnit: number;
+  stokLayakUnit: number;
+}
+
+export interface DampakMetrics {
+  porsiKedaluwarsaStok: number;
+  porsiGagalQc: number;
+  klaimMenungguAmbil: number;
+  klaimLewatTenggat: number;
+  porsiLewatTenggat: number;
+  klaimNoShow: number;
+  rataRataJamTungguPersetujuan: number | null;
+  rataRataJamTungguPengambilan: number | null;
+  rasioPenyaluranPersen: number | null;
+}
+
 export interface DashboardSummary {
   totalKlaim: number;
   totalPorsiDiminta: number;
-  totalPorsiTerselamatkan: number;
+  totalPorsiDisiapkan: number;
+  totalPorsiDiambil: number;
   byStatus: StatusCount[];
   byPrioritas: PrioritasCount[];
   stokPerKategori: StokKategoriSummary[];
+  satuanBreakdown: SatuanBreakdownItem[];
+  dampak: DampakMetrics;
   peringatanBatch: PeringatanBatch;
   recentLogs: LogDistribusiItem[];
   generatedAt: string;

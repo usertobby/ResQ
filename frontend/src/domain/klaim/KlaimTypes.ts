@@ -61,13 +61,36 @@ export interface KlaimPangan {
   allowedActions?: AksiKlaim[];
 }
 
+export interface SatuanBreakdownItem {
+  satuan: string;
+  dimintaUnit: number;
+  disiapkanUnit: number;
+  diambilUnit: number;
+  stokLayakUnit: number;
+}
+
+export interface DampakMetrics {
+  porsiKedaluwarsaStok: number;
+  porsiGagalQc: number;
+  klaimMenungguAmbil: number;
+  klaimLewatTenggat: number;
+  porsiLewatTenggat: number;
+  klaimNoShow: number;
+  rataRataJamTungguPersetujuan: number | null;
+  rataRataJamTungguPengambilan: number | null;
+  rasioPenyaluranPersen: number | null;
+}
+
 export interface DashboardSummary {
   totalKlaim: number;
   totalPorsiDiminta: number;
-  totalPorsiTerselamatkan: number;
+  totalPorsiDisiapkan: number;
+  totalPorsiDiambil: number;
   byStatus: Array<{ status: StatusKlaim; count: number }>;
   byPrioritas: Array<{ prioritas: PrioritasKlaim; count: number }>;
   stokPerKategori: Array<{ kategoriId: number; kode: string; nama: string; totalStokLayak: number }>;
+  satuanBreakdown: SatuanBreakdownItem[];
+  dampak: DampakMetrics;
   peringatanBatch: {
     rawanBasi: BatchPangan[];
     stokKritis: BatchPangan[];
