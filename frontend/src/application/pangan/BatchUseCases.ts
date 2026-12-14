@@ -1,5 +1,5 @@
 import type { IUseCase } from "@/application/common/IUseCase";
-import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "@/domain/pangan/PanganTypes";
+import type { BatchFilters, BatchInput, BatchPangan, QcSubmission } from "@/domain/pangan/PanganTypes";
 import type { IBatchRepository } from "@/domain/pangan/ports/IBatchRepository";
 
 export class ListBatchUseCase implements IUseCase<BatchFilters, BatchPangan[]> {
@@ -24,9 +24,9 @@ export class DeleteBatchUseCase implements IUseCase<number, void> {
   execute(id: number): Promise<void> { return this.repository.delete(id); }
 }
 
-export class UpsertBatchQcUseCase implements IUseCase<{ id: number; checks: QcInput[]; qcRevision: number }, BatchPangan> {
+export class UpsertBatchQcUseCase implements IUseCase<{ id: number; qc: QcSubmission; qcRevision: number }, BatchPangan> {
   constructor(private readonly repository: IBatchRepository) {}
-  execute(input: { id: number; checks: QcInput[]; qcRevision: number }): Promise<BatchPangan> {
-    return this.repository.upsertQc(input.id, input.checks, input.qcRevision);
+  execute(input: { id: number; qc: QcSubmission; qcRevision: number }): Promise<BatchPangan> {
+    return this.repository.upsertQc(input.id, input.qc, input.qcRevision);
   }
 }

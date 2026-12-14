@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus, Search } from "lucide-react";
@@ -15,6 +15,7 @@ import { PrioritasBadge, StatusBadge } from "@/presentation/components/StatusBad
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { EmptyState } from "@/presentation/components/feedback/EmptyState";
 import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+import { createLatestRequest } from "@/presentation/components/latestRequest";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 const FILTER_KEYS = ["search", "status", "prioritas", "mitraPenerimaId", "kategoriId", "donaturId"] as const;
@@ -76,6 +77,7 @@ export function KlaimListView() {
   const [mitraOptions, setMitraOptions] = useState<SelectOption[]>([]);
   const [kategoriOptions, setKategoriOptions] = useState<SelectOption[]>([]);
   const [donaturOptions, setDonaturOptions] = useState<SelectOption[]>([]);
+  const requests = useRef(createLatestRequest());
 
   useEffect(() => setSearchInput(query.search ?? ""), [query.search]);
 
@@ -108,20 +110,25 @@ export function KlaimListView() {
   }, [authLoading, user]);
 
   const load = useCallback(async (next: KlaimListQuery) => {
+    const isLatest = requests.current.start();
     setLoading(true);
     try {
-      setResult(await clientContainer.klaim.list.execute(next));
+      const data = await clientContainer.klaim.list.execute(next);
+      if (!isLatest()) return;
+      setResult(data);
       setError(null);
     } catch (reason) {
+      if (!isLatest()) return;
       setError(reason instanceof Error ? reason : new Error("Daftar klaim gagal dimuat."));
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (authLoading || !user) return;
     void load(query);
+    return () => requests.current.invalidate();
   }, [authLoading, load, query, user]);
 
   const pushParams = (changes: Record<string, string | undefined>, resetPage: boolean) => {
@@ -164,8 +171,7 @@ export function KlaimListView() {
           <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Penyaluran pangan</p>
           <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Cari, saring, dan urutkan klaim. Seluruh filter tersimpan di URL sehingga tautan dapat
-            dibagikan dan dibuka ulang dengan hasil yang sama.
+            Cari dan pantau klaim pangan.
           </p>
         </div>
         {canCreate ? (
@@ -303,7 +309,7 @@ export function KlaimListView() {
                   <th scope="col" className="px-4 py-3">Mitra penerima</th>
                   <th scope="col" className="px-4 py-3">Prioritas</th>
                   <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3 text-right">Total porsi</th>
+                  <th scope="col" className="px-4 py-3 text-right">Porsi setara</th>
                   <th scope="col" className="px-4 py-3">Item batch</th>
                   <th scope="col" className="px-4 py-3">Diajukan</th>
                   <th scope="col" className="px-4 py-3"><span className="sr-only">Aksi</span></th>
@@ -320,9 +326,23 @@ export function KlaimListView() {
                       <p className="text-xs text-[#53675a]">{klaim.mitraPenerima?.kota ?? ""}</p>
                     </td>
                     <td className="px-4 py-3"><PrioritasBadge prioritas={klaim.prioritas} /></td>
-                    <td className="px-4 py-3"><StatusBadge status={klaim.status} /></td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={klaim.status} />
+                        {klaim.status === "DISETUJUI_DISIAPKAN" && klaim.batasPengambilan && new Date(klaim.batasPengambilan).getTime() <= Date.now() ? (
+                          <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
+                            Lewat tenggat
+                          </span>
+                        ) : null}
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#173b2a]">
-                      {klaim.totalPorsi.toLocaleString("id-ID")}
+                      <p>{klaim.totalPorsi.toLocaleString("id-ID")} porsi</p>
+                      {klaim.totalUnit !== undefined && klaim.totalUnit !== klaim.totalPorsi ? (
+                        <p className="text-[11px] font-normal text-[#53675a]">
+                          {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
+                        </p>
+                      ) : null}
                     </td>
                     <td className="max-w-56 px-4 py-3 text-xs text-[#53675a]">
                       <span className="line-clamp-2">

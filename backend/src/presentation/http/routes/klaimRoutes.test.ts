@@ -9,6 +9,7 @@ import { GetKlaimDetailUseCase } from "../../../application/klaim/GetKlaimDetail
 import { ListKlaimUseCase } from "../../../application/klaim/ListKlaimUseCase";
 import { PickupKlaimUseCase } from "../../../application/klaim/PickupKlaimUseCase";
 import { RejectKlaimUseCase } from "../../../application/klaim/RejectKlaimUseCase";
+import { ReleaseOverdueKlaimUseCase } from "../../../application/klaim/ReleaseOverdueKlaimUseCase";
 import { VerifyKlaimUseCase } from "../../../application/klaim/VerifyKlaimUseCase";
 import { AuthUser, type AuthUserProps } from "../../../domain/auth/AuthUser";
 import type { ITokenService } from "../../../domain/auth/ports/ITokenService";
@@ -45,6 +46,8 @@ const fakeRecord: KlaimDetailRecord = {
   catatanKebutuhan: null,
   alasanPenolakan: null,
   disetujuiPada: null,
+  batasPengambilan: null,
+  diambilPada: null,
   createdAt: new Date("2026-12-10T00:00:00Z"),
   updatedAt: new Date("2026-12-10T00:00:00Z"),
   mitraPenerima: {
@@ -60,7 +63,8 @@ const fakeRecord: KlaimDetailRecord = {
     statusVerifikasiItem: "MENUNGGU",
     batch: {
       id: 1, kodeBatch: "B-1", namaPangan: "Roti", donaturId: 1, kategoriId: 1,
-      stokAwal: 10, stokTersedia: 10, stokMinimum: 2, qcRevision: 0, satuan: "Kotak",
+      stokAwal: 10, stokTersedia: 10, stokMinimum: 2, qcRevision: 0, satuan: "Kotak", porsiPerSatuan: 1,
+      suhuPenyimpanan: null, caraPenyimpanan: null, catatanQc: null,
       waktuDiterima: new Date("2026-01-01T00:00:00Z"),
       batasKonsumsi: new Date("2099-01-01T00:00:00Z"),
       donatur: { id: 1, kodeDonatur: "D-1", nama: "Bakery", jenisUsaha: "Bakery", alamat: "-", kontak: "-" },
@@ -95,6 +99,12 @@ const repository: IKlaimRepository = {
     ...(command.id === 2 ? verifiedRecord : command.id === 3 ? approvedRecord : fakeRecord),
     status: KLAIM_TRANSITION_RULES[command.aksi].to,
   }),
+  releaseOverduePickups: async () => ({
+    releasedCount: 1,
+    restockedPorsi: 5,
+    skippedBatches: [],
+    releasedClaimNumbers: ["KLM-2026-0003"],
+  }),
 };
 
 const tokenService: ITokenService = {
@@ -125,6 +135,7 @@ describe("Klaim HTTP routes", () => {
       new RejectKlaimUseCase(repository),
       new PickupKlaimUseCase(repository),
       new CancelKlaimUseCase(repository),
+      new ReleaseOverdueKlaimUseCase(repository),
     );
     app.use("/api/klaim", createKlaimRouter(controller, new AuthMiddleware(tokenService, "resq_token")));
     app.use(errorMiddleware);
@@ -288,5 +299,20 @@ describe("Klaim HTTP routes", () => {
       headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
     });
     expect(jump.status).toBe(409);
+  });
+
+  it("POST /api/klaim/release-overdue hanya mengizinkan ADMIN_FOODBANK", async () => {
+    const forbidden = await fetch(`${baseUrl}/release-overdue`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${tokenService.sign(mitraProps)}` },
+    });
+    expect(forbidden.status).toBe(403);
+
+    const released = await fetch(`${baseUrl}/release-overdue`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${tokenService.sign(adminProps)}` },
+    });
+    expect(released.status).toBe(200);
+    expect(await released.json()).toMatchObject({ releasedCount: 1, restockedPorsi: 5 });
   });
 });

@@ -1,4 +1,10 @@
-import type { CreateKlaimInput, KlaimDetail, KlaimListQuery, KlaimListResult } from "../KlaimContracts";
+import type {
+  CreateKlaimInput,
+  KlaimDetail,
+  KlaimListQuery,
+  KlaimListResult,
+  ReleaseOverdueResult,
+} from "../KlaimContracts";
 import type { KlaimPangan } from "../KlaimTypes";
 
 export interface IKlaimRepository {
@@ -10,4 +16,5 @@ export interface IKlaimRepository {
   reject(id: number, alasan: string): Promise<KlaimDetail>;
   pickup(id: number): Promise<KlaimDetail>;
   cancel(id: number, alasan: string): Promise<KlaimDetail>;
+  releaseOverdue(): Promise<ReleaseOverdueResult>;
 }

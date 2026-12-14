@@ -180,8 +180,12 @@ async function main() {
       stokTersedia: 38,
       stokMinimum: 10,
       satuan: "Kotak",
+      porsiPerSatuan: 2,
       waktuDiterima: hoursFromNow(-2),
       batasKonsumsi: hoursFromNow(18),
+      suhuPenyimpanan: 22.0,
+      caraPenyimpanan: "Wadah food-grade tertutup suhu ruang sejuk",
+      catatanQc: "Checklist operasional lulus; roti empuk dan kemasan tersegel baik.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -193,8 +197,12 @@ async function main() {
       stokTersedia: 20,
       stokMinimum: 8,
       satuan: "Kotak",
+      porsiPerSatuan: 2,
       waktuDiterima: hoursFromNow(-4),
       batasKonsumsi: hoursFromNow(2), // <= 3 jam -> peringatan rawan basi
+      suhuPenyimpanan: 21.5,
+      caraPenyimpanan: "Box tertutup kering (prioritas distribusi segera)",
+      catatanQc: "Checklist operasional lulus saat diterima; mendekati batas konsumsi.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -206,8 +214,12 @@ async function main() {
       stokTersedia: 42,
       stokMinimum: 15,
       satuan: "Porsi",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-1),
       batasKonsumsi: hoursFromNow(8),
+      suhuPenyimpanan: 62.5,
+      caraPenyimpanan: "Hot-holding insulated box (>60°C)",
+      catatanQc: "Checklist operasional lulus; kemasan rapat dan suhu hangat terjaga.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -219,8 +231,12 @@ async function main() {
       stokTersedia: 6, // <= stokMinimum -> peringatan stok menipis
       stokMinimum: 10,
       satuan: "Porsi",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-3),
       batasKonsumsi: hoursFromNow(2.5),
+      suhuPenyimpanan: 60.5,
+      caraPenyimpanan: "Hot-holding insulated box",
+      catatanQc: "Checklist operasional lulus; disarankan segera disalurkan.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -232,8 +248,12 @@ async function main() {
       stokTersedia: 35,
       stokMinimum: 10,
       satuan: "Paket",
+      porsiPerSatuan: 3,
       waktuDiterima: hoursFromNow(-5),
       batasKonsumsi: hoursFromNow(36),
+      suhuPenyimpanan: 4.5,
+      caraPenyimpanan: "Chiller sayuran 4–6°C",
+      catatanQc: "Checklist operasional lulus; sayuran segar tanpa memar berlebih.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -245,8 +265,12 @@ async function main() {
       stokTersedia: 8, // stok menipis
       stokMinimum: 10,
       satuan: "Paket",
+      porsiPerSatuan: 2,
       waktuDiterima: hoursFromNow(-2),
       batasKonsumsi: hoursFromNow(14),
+      suhuPenyimpanan: 4.0,
+      caraPenyimpanan: "Chiller tertutup 3–5°C",
+      catatanQc: "Checklist operasional lulus; kemasan kedap udara utuh.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -258,8 +282,12 @@ async function main() {
       stokTersedia: 64,
       stokMinimum: 20,
       satuan: "Kotak",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-6),
       batasKonsumsi: hoursFromNow(48),
+      suhuPenyimpanan: 20.0,
+      caraPenyimpanan: "Rak kering terlindung sinar matahari (<25°C)",
+      catatanQc: "Checklist operasional lulus; kemasan UHT tidak mengembung.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -271,8 +299,12 @@ async function main() {
       stokTersedia: 30,
       stokMinimum: 10,
       satuan: "Botol",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-2),
       batasKonsumsi: hoursFromNow(24),
+      suhuPenyimpanan: 3.8,
+      caraPenyimpanan: "Chiller minuman 2–4°C",
+      catatanQc: "Checklist operasional lulus; segel botol tertutup rapat.",
       qc: "ALL_LULUS" as const,
     },
     // Batch khusus untuk skenario negative cases
@@ -285,8 +317,12 @@ async function main() {
       stokTersedia: 3, // sengaja tipis untuk uji rollback multi-item
       stokMinimum: 5,
       satuan: "Kotak",
+      porsiPerSatuan: 2,
       waktuDiterima: hoursFromNow(-1),
       batasKonsumsi: hoursFromNow(12),
+      suhuPenyimpanan: 22.0,
+      caraPenyimpanan: "Box bakery tertutup suhu ruang sejuk",
+      catatanQc: "Checklist operasional lulus; stok tersisa tipis.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -298,8 +334,12 @@ async function main() {
       stokTersedia: 15,
       stokMinimum: 5,
       satuan: "Porsi",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-10),
       batasKonsumsi: hoursFromNow(-3), // sudah lewat batas konsumsi
+      suhuPenyimpanan: 27.0,
+      caraPenyimpanan: "Suhu ruang (telah melewati batas konsumsi)",
+      catatanQc: "Checklist awal lulus saat diterima, kini melewati batas konsumsi.",
       qc: "ALL_LULUS" as const,
     },
     {
@@ -311,8 +351,12 @@ async function main() {
       stokTersedia: 20,
       stokMinimum: 5,
       satuan: "Porsi",
+      porsiPerSatuan: 1,
       waktuDiterima: hoursFromNow(-2),
       batasKonsumsi: hoursFromNow(12),
+      suhuPenyimpanan: 15.2,
+      caraPenyimpanan: "Suhu ruang tidak terisolasi dingin/panas",
+      catatanQc: "Aroma mulai asam saat pemeriksaan; dinyatakan gagal QC operasional.",
       qc: "AROMA_GAGAL" as const,
     },
     {
@@ -324,8 +368,12 @@ async function main() {
       stokTersedia: 25,
       stokMinimum: 5,
       satuan: "Kotak",
+      porsiPerSatuan: 2,
       waktuDiterima: hoursFromNow(-0.5),
       batasKonsumsi: hoursFromNow(16),
+      suhuPenyimpanan: null,
+      caraPenyimpanan: null,
+      catatanQc: null,
       qc: "NONE" as const,
     },
   ];
@@ -396,9 +444,20 @@ async function main() {
           : adminUser;
 
     // Gunakan tanggal kemarin untuk klaim historis agar kuota hari ini tidak penuh sejak awal
-    const createdAt = hoursFromNow(-(24 + (25 - i)));
+    const createdAt = hoursFromNow(-(30 + (25 - i)));
     const isApproved =
       status === StatusKlaim.DISETUJUI_DISIAPKAN || status === StatusKlaim.DIAMBIL_MITRA;
+    const disetujuiPada = isApproved ? hoursFromNow(-(28 + (25 - i))) : null;
+    const batasPengambilan =
+      status === StatusKlaim.DISETUJUI_DISIAPKAN
+        ? i === 21
+          ? hoursFromNow(-1) // 1 klaim disiapkan melewati tenggat untuk demo pemantauan no-show
+          : hoursFromNow(3)
+        : status === StatusKlaim.DIAMBIL_MITRA
+          ? hoursFromNow(-(25 + (25 - i)))
+          : null;
+    const diambilPada =
+      status === StatusKlaim.DIAMBIL_MITRA ? hoursFromNow(-(26 + (25 - i))) : null;
     const batch1 = batchesByKode.get(healthyBatchCodes[(i - 1) % healthyBatchCodes.length])!;
     const batch2 = batchesByKode.get(healthyBatchCodes[i % healthyBatchCodes.length])!;
     const qty1 = 2 + (i % 4);
@@ -430,7 +489,9 @@ async function main() {
             : status === StatusKlaim.DIBATALKAN
               ? "Jadwal penjemputan mitra dibatalkan."
               : null,
-        disetujuiPada: isApproved ? hoursFromNow(-(22 + (25 - i))) : null,
+        disetujuiPada,
+        batasPengambilan,
+        diambilPada,
         createdAt,
         details: {
           create: [

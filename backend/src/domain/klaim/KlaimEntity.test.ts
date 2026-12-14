@@ -51,6 +51,7 @@ describe("KlaimEntity Strict Domain Rules (docs/state-machine.svg)", () => {
     expect(diajukan.assertTransition("MULAI_VERIFIKASI", admin).to).toBe("DIVERIFIKASI");
 
     const diverifikasi = new KlaimEntity({ ...diajukan, status: "DIVERIFIKASI" });
+    expect(diverifikasi.assertTransition("BATALKAN", mitraOwner, "Kebutuhan mitra berubah").to).toBe("DIBATALKAN");
     const approveRule = diverifikasi.assertTransition("SETUJUI_SIAPKAN", admin);
     expect(approveRule.to).toBe("DISETUJUI_DISIAPKAN");
     expect(approveRule.isAtomicStockChange).toBe(true);

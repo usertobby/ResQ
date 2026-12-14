@@ -17,6 +17,13 @@ export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
   const [criteria, setCriteria] = useState<KriteriaKelayakan[]>([]);
   const [results, setResults] = useState<{ value: string; label: string }[]>([]);
   const [checks, setChecks] = useState<Record<number, "LULUS" | "GAGAL" | "">>({});
+  const [suhuPenyimpanan, setSuhuPenyimpanan] = useState(() =>
+    batch.suhuPenyimpanan !== null && batch.suhuPenyimpanan !== undefined
+      ? String(batch.suhuPenyimpanan)
+      : "",
+  );
+  const [caraPenyimpanan, setCaraPenyimpanan] = useState(() => batch.caraPenyimpanan ?? "");
+  const [catatanQc, setCatatanQc] = useState(() => batch.catatanQc ?? "");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<DomainError | Error | null>(null);
@@ -51,7 +58,12 @@ export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
     try {
       await clientContainer.batch.upsertQc.execute({
         id: batch.id,
-        checks: payload,
+        qc: {
+          checks: payload,
+          suhuPenyimpanan: Number(suhuPenyimpanan),
+          caraPenyimpanan: caraPenyimpanan.trim(),
+          catatanQc: catatanQc.trim(),
+        },
         qcRevision: batch.qcRevision ?? 0,
       });
       await onSaved();
@@ -66,12 +78,57 @@ export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[#102619]/45 p-4 sm:items-center" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="qc-modal-title" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#d9dedb] bg-white p-6 shadow-2xl">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#107333]">Pemeriksaan independen</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#107333]">Pemeriksaan kelayakan</p>
         <h2 id="qc-modal-title" className="mt-1 text-xl font-bold text-[#173b2a]">Uji kelayakan pangan</h2>
         <p className="mt-2 text-sm text-[#53675a]">{batch.kodeBatch} · {batch.namaPangan}</p>
+        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+          Checklist ini adalah pemeriksaan kelayakan operasional saat penerimaan, bukan jaminan keamanan pangan laboratorium atau pengganti standar pihak berwenang.
+        </p>
         {error && <div className="mt-4"><AlertBanner message={error.message} code={error instanceof DomainError ? error.code : undefined} details={error instanceof DomainError ? error.details : undefined} /></div>}
         {loading ? <div className="mt-5"><LoadingState label="Memuat kriteria pemeriksaan..." /></div> : (
           <form onSubmit={submit} className="mt-5 space-y-3">
+            <div className="grid gap-3 rounded-xl border border-[#d9dedb] bg-[#f7faf8] p-4 sm:grid-cols-2">
+              <label className="block text-sm font-semibold text-[#173b2a]">
+                Suhu terukur (°C)
+                <input
+                  type="number"
+                  step="0.1"
+                  min={-40}
+                  max={100}
+                  required
+                  value={suhuPenyimpanan}
+                  onChange={(event) => setSuhuPenyimpanan(event.target.value)}
+                  placeholder="Mis. 4.5"
+                  className="mt-2 w-full rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm text-[#173b2a] outline-none focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15"
+                />
+              </label>
+              <label className="block text-sm font-semibold text-[#173b2a]">
+                Cara penyimpanan
+                <input
+                  type="text"
+                  minLength={3}
+                  maxLength={200}
+                  required
+                  value={caraPenyimpanan}
+                  onChange={(event) => setCaraPenyimpanan(event.target.value)}
+                  placeholder="Mis. Chiller 2–4°C / Wadah tertutup"
+                  className="mt-2 w-full rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm text-[#173b2a] outline-none focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15"
+                />
+              </label>
+              <label className="block text-sm font-semibold text-[#173b2a] sm:col-span-2">
+                Catatan kondisi pangan
+                <textarea
+                  rows={2}
+                  minLength={5}
+                  maxLength={500}
+                  required
+                  value={catatanQc}
+                  onChange={(event) => setCatatanQc(event.target.value)}
+                  placeholder="Catat kondisi kemasan, tekstur, atau catatan penanganan"
+                  className="mt-2 w-full rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm text-[#173b2a] outline-none focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15"
+                />
+              </label>
+            </div>
             {criteria.map((item) => (
               <label key={item.id} className="block rounded-xl border border-[#d9dedb] bg-[#f7faf8] p-4">
                 <span className="font-semibold text-[#173b2a]">{item.nama}</span>

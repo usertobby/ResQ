@@ -6,7 +6,8 @@ import { RoleNavigation } from "@/presentation/components/navigation/RoleNavigat
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ResQ — Penyelamatan & Penyaluran Surplus Pangan",
+  icons: { icon: { url: "/images/resq-logo-leaf-inverted.svg", type: "image/svg+xml", sizes: "any" } },
+  title: "ResQ",
   description:
     "Platform Community Food Bank untuk pencatatan surplus pangan, uji kelayakan (QC), dan penyaluran teraudit.",
 };
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <span className="font-semibold text-[#173b2a]">
                 ResQ · Community Food Bank
               </span>
-              <span>Penyelamatan surplus pangan berbasis uji kelayakan 4 kriteria & audit trail</span>
+              <span>Pangan baik, sampai ke yang membutuhkan.</span>
             </div>
           </footer>
         </AuthProvider>

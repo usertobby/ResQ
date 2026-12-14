@@ -7,7 +7,9 @@ import {
   AlertTriangle,
   Activity,
   ClipboardList,
+  Clock,
   HeartHandshake,
+  PackageCheck,
   Pause,
   Play,
   RefreshCw,
@@ -40,6 +42,7 @@ import { BatchKelayakanPolicy } from "@/domain/pangan/BatchKelayakanPolicy";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { EmptyState } from "@/presentation/components/feedback/EmptyState";
 import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+import { createLatestRequest } from "@/presentation/components/latestRequest";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 interface FilterState {
@@ -171,28 +174,38 @@ export function DashboardView() {
   const [error, setError] = useState<DomainError | Error | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [warningTab, setWarningTab] = useState<WarningTab>("rawanBasi");
+  const [releasingOverdue, setReleasingOverdue] = useState(false);
+  const [releaseNotice, setReleaseNotice] = useState<string | null>(null);
 
   const activeFiltersRef = useRef(activeFilters);
+  const requests = useRef(createLatestRequest());
   useEffect(() => {
     activeFiltersRef.current = activeFilters;
   }, [activeFilters]);
 
   const loadSummary = useCallback(async (next: FilterState, mode: "initial" | "background") => {
+    const isLatest = requests.current.start();
     if (mode === "initial") setLoading(true);
     else setRefreshing(true);
 
     try {
       const data = await clientContainer.dashboard.execute(toDashboardFilters(next));
+      if (!isLatest()) return;
       setSummary(data);
       setLastUpdated(new Date());
       setError(null);
     } catch (reason) {
+      if (!isLatest()) return;
       setError(reason instanceof Error ? reason : new Error("Ringkasan dashboard gagal dimuat."));
     } finally {
-      if (mode === "initial") setLoading(false);
-      else setRefreshing(false);
+      if (isLatest()) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
+
+  useEffect(() => () => requests.current.invalidate(), []);
 
   const loadOptions = useCallback(async () => {
     try {
@@ -244,11 +257,13 @@ export function DashboardView() {
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    activeFiltersRef.current = filters;
     setActiveFilters(filters);
     void loadSummary(filters, "initial");
   };
 
   const resetFilters = () => {
+    activeFiltersRef.current = INITIAL_FILTERS;
     setFilters(INITIAL_FILTERS);
     setActiveFilters(INITIAL_FILTERS);
     void loadSummary(INITIAL_FILTERS, "initial");
@@ -257,6 +272,25 @@ export function DashboardView() {
   const togglePause = () => {
     if (paused) void loadSummary(activeFiltersRef.current, "background");
     setPaused(!paused);
+  };
+
+  const releaseOverdue = async () => {
+    setReleasingOverdue(true);
+    setReleaseNotice(null);
+    setError(null);
+    try {
+      const res = await clientContainer.klaim.releaseOverdue.execute();
+      setReleaseNotice(
+        res.releasedCount > 0
+          ? `Melepas ${res.releasedCount} klaim no-show (${res.releasedClaimNumbers.join(", ")}); restock ${res.restockedPorsi} porsi setara.${res.skippedBatches.length > 0 ? ` Batch kedaluwarsa dilewati: ${res.skippedBatches.join(", ")}.` : ""}`
+          : "Tidak ada klaim melewati tenggat yang perlu dilepas.",
+      );
+      await loadSummary(activeFiltersRef.current, "background");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason : new Error("Gagal melepaskan klaim melewati tenggat."));
+    } finally {
+      setReleasingOverdue(false);
+    }
   };
 
   const statusLabels = useMemo(
@@ -294,8 +328,7 @@ export function DashboardView() {
             Dashboard Monitoring
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Ringkasan stok layak, distribusi klaim lintas halaman, dan peringatan batch terbaru
-            untuk seluruh operasional ResQ.
+            Pantau stok, klaim, dan aktivitas penyaluran.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -336,6 +369,7 @@ export function DashboardView() {
           details={error instanceof DomainError ? error.details : undefined}
         />
       )}
+      {releaseNotice && <AlertBanner variant="info" message={releaseNotice} />}
 
       <form
         onSubmit={applyFilters}
@@ -422,8 +456,7 @@ export function DashboardView() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bbeaca] bg-[#edf7f0] px-5 py-3.5">
         <p className="text-sm text-[#173b2a]">
-          Filter aktif juga dapat dibuka pada daftar klaim agar angka dashboard dan daftar berasal
-          dari sumber data yang sama.
+          Lihat klaim dengan filter yang sama.
         </p>
         <Link
           href={listHref}
@@ -450,27 +483,124 @@ export function DashboardView() {
         />
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Total klaim"
               value={summary.totalKlaim}
-              hint="Seluruh klaim yang memenuhi filter aktif, termasuk semua halaman."
+              hint="Semua klaim sesuai filter."
               icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
-              label="Total porsi diminta"
+              label="Setara porsi diminta"
               value={summary.totalPorsiDiminta}
-              hint="Akumulasi porsi seluruh item batch pada klaim terfilter."
+              hint="Dihitung dengan faktor konversi per satuan batch."
               icon={<UtensilsCrossed className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
-              label="Porsi terselamatkan"
-              value={summary.totalPorsiTerselamatkan}
-              hint="Porsi pada klaim berstatus disetujui/disiapkan atau sudah diambil mitra."
+              label="Disiapkan (belum diambil)"
+              value={summary.totalPorsiDisiapkan}
+              hint="Sudah dipotong stok & menunggu diambil mitra (belum tersalurkan)."
+              icon={<Clock className="h-5 w-5" aria-hidden="true" />}
+            />
+            <StatCard
+              label="Sudah diambil mitra"
+              value={summary.totalPorsiDiambil}
+              hint="Indikator penyaluran serah terima (bukan bukti konsumsi akhir)."
               icon={<HeartHandshake className="h-5 w-5" aria-hidden="true" />}
               highlight
             />
           </div>
+
+          <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-[#173b2a]">Dampak, Pemborosan &amp; Waktu Tunggu</h2>
+                <p className="mt-1 text-xs text-[#617164]">
+                  Indikator pembanding agar dampak diukur bersama sisa terbuang, keterlambatan, dan perbedaan satuan fisik.
+                </p>
+              </div>
+              {user.role === "ADMIN_FOODBANK" && summary.dampak.klaimLewatTenggat > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => void releaseOverdue()}
+                  disabled={releasingOverdue}
+                  className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+                >
+                  <PackageCheck className="h-4 w-4" aria-hidden="true" />
+                  {releasingOverdue
+                    ? "Melepas stok..."
+                    : `Lepas ${summary.dampak.klaimLewatTenggat} Klaim No-Show`}
+                </button>
+              ) : null}
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-rose-800">Kedaluwarsa sebelum diambil</p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-rose-900">
+                  {summary.dampak.porsiKedaluwarsaStok.toLocaleString("id-ID")} porsi
+                </p>
+                <p className="mt-1 text-xs text-rose-800/80">
+                  Gagal QC: {summary.dampak.porsiGagalQc.toLocaleString("id-ID")} porsi setara
+                </p>
+              </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-amber-900">Klaim tidak / belum diambil</p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-amber-950">
+                  {summary.dampak.klaimLewatTenggat} lewat tenggat
+                </p>
+                <p className="mt-1 text-xs text-amber-900/80">
+                  Menunggu: {summary.dampak.klaimMenungguAmbil} ({summary.dampak.porsiLewatTenggat} porsi tertahan) · No-show dilepas: {summary.dampak.klaimNoShow}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#d9dedb] bg-[#f7faf8] p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#365342]">Rata-rata waktu tunggu</p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#173b2a]">
+                  {summary.dampak.rataRataJamTungguPersetujuan !== null ? `${summary.dampak.rataRataJamTungguPersetujuan} jam` : "—"}
+                </p>
+                <p className="mt-1 text-xs text-[#53675a]">
+                  Ajuan → Siap · Siap → Diambil:{" "}
+                  {summary.dampak.rataRataJamTungguPengambilan !== null ? `${summary.dampak.rataRataJamTungguPengambilan} jam` : "—"}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#bbeaca] bg-[#edf7f0] p-3.5">
+                <p className="text-xs font-bold uppercase tracking-wide text-[#107333]">Tingkat serah terima</p>
+                <p className="mt-1.5 text-2xl font-bold tabular-nums text-[#173b2a]">
+                  {summary.dampak.rasioPenyaluranPersen !== null ? `${summary.dampak.rasioPenyaluranPersen}%` : "—"}
+                </p>
+                <p className="mt-1 text-xs text-[#53675a]">
+                  Dari porsi diminta yang tercatat sudah diambil mitra.
+                </p>
+              </div>
+            </div>
+
+            {summary.satuanBreakdown.some((row) => row.dimintaUnit > 0 || row.stokLayakUnit > 0) ? (
+              <div className="mt-4 overflow-x-auto rounded-xl border border-[#e3e8e5]">
+                <table className="min-w-full divide-y divide-[#edf2ed] text-xs">
+                  <thead className="bg-[#f7faf8] text-left font-bold uppercase tracking-wide text-[#365342]">
+                    <tr>
+                      <th className="px-3 py-2">Satuan fisik</th>
+                      <th className="px-3 py-2 text-right">Diminta</th>
+                      <th className="px-3 py-2 text-right">Disiapkan</th>
+                      <th className="px-3 py-2 text-right">Diambil</th>
+                      <th className="px-3 py-2 text-right">Stok layak</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#edf2ed] bg-white">
+                    {summary.satuanBreakdown.map((row) => (
+                      <tr key={row.satuan}>
+                        <td className="px-3 py-2 font-semibold text-[#173b2a]">{row.satuan}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.dimintaUnit.toLocaleString("id-ID")}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.disiapkanUnit.toLocaleString("id-ID")}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.diambilUnit.toLocaleString("id-ID")}</td>
+                        <td className="px-3 py-2 text-right tabular-nums">{row.stokLayakUnit.toLocaleString("id-ID")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </article>
 
           <div className="grid gap-4 xl:grid-cols-2">
             <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
@@ -482,7 +612,7 @@ export function DashboardView() {
                   </p>
                 </div>
                 <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
-                  {totalStokLayak.toLocaleString("id-ID")} porsi
+                  {totalStokLayak.toLocaleString("id-ID")} porsi setara
                 </span>
               </div>
               <div className="mt-4 h-72 w-full">
@@ -525,7 +655,7 @@ export function DashboardView() {
                 <div>
                   <h2 className="text-lg font-bold text-[#173b2a]">Distribusi status klaim</h2>
                   <p className="mt-1 text-xs text-[#617164]">
-                    Enam status selalu tampil agar perbandingan grafik tetap stabil.
+                    Klaim berdasarkan status saat ini.
                   </p>
                 </div>
                 <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
@@ -683,11 +813,6 @@ export function DashboardView() {
         </>
       )}
 
-      <p className="text-xs leading-5 text-[#617164]">
-        Ringkasan dihitung langsung oleh backend dari seluruh data yang memenuhi filter, bukan hanya
-        halaman pertama. Angka dashboard dan daftar klaim akan tetap konsisten setelah pembaruan
-        otomatis berikutnya.
-      </p>
     </section>
   );
 }

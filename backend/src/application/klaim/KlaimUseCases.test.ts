@@ -18,6 +18,7 @@ import { GetKlaimDetailUseCase } from "./GetKlaimDetailUseCase";
 import { ListKlaimUseCase } from "./ListKlaimUseCase";
 import { PickupKlaimUseCase } from "./PickupKlaimUseCase";
 import { RejectKlaimUseCase } from "./RejectKlaimUseCase";
+import { ReleaseOverdueKlaimUseCase } from "./ReleaseOverdueKlaimUseCase";
 import { TransitionKlaimUseCase } from "./TransitionKlaimUseCase";
 import { VerifyKlaimUseCase } from "./VerifyKlaimUseCase";
 
@@ -39,6 +40,10 @@ const sampleBatch: BatchPangan = {
   stokMinimum: 5,
   qcRevision: 0,
   satuan: "Kotak",
+  porsiPerSatuan: 2,
+  suhuPenyimpanan: 21,
+  caraPenyimpanan: "Box tertutup",
+  catatanQc: "Layak edar",
   waktuDiterima: new Date("2026-01-01T00:00:00Z"),
   batasKonsumsi: new Date("2099-01-01T00:00:00Z"),
   donatur: { id: 7, kodeDonatur: "DNR-1", nama: "Bakery", jenisUsaha: "Bakery", alamat: "-", kontak: "-" },
@@ -64,6 +69,8 @@ const sampleKlaim: KlaimDetailRecord = {
   catatanKebutuhan: "Distribusi rutin",
   alasanPenolakan: null,
   disetujuiPada: null,
+  batasPengambilan: null,
+  diambilPada: null,
   createdAt: new Date("2026-12-10T00:00:00Z"),
   updatedAt: new Date("2026-12-10T00:00:00Z"),
   mitraPenerima: {
@@ -112,6 +119,12 @@ function fakeRepository(overrides?: { klaim?: KlaimDetailRecord | null; usedQuot
       ...sampleKlaim,
       status: KLAIM_TRANSITION_RULES[command.aksi].to,
       ...(command.alasan ? { alasanPenolakan: command.alasan } : {}),
+    })),
+    releaseOverduePickups: mock(async () => ({
+      releasedCount: 1,
+      restockedPorsi: 8,
+      skippedBatches: [],
+      releasedClaimNumbers: ["KLM-2026-0021"],
     })),
   } satisfies IKlaimRepository;
 }
@@ -164,6 +177,14 @@ describe("CreateKlaimUseCase", () => {
         body: { items: [{ batchId: 10, jumlahPorsi: 2 }, { batchId: 10, jumlahPorsi: 3 }] },
       }),
     ).rejects.toBeInstanceOf(ZodError);
+
+    await expect(
+      useCase.execute({
+        actor: mitra,
+        body: { prioritas: "DARURAT", items: [{ batchId: 10, jumlahPorsi: 2 }] },
+      }),
+    ).rejects.toBeInstanceOf(ZodError);
+
     expect(repo.create).not.toHaveBeenCalled();
   });
 });
@@ -189,7 +210,8 @@ describe("ListKlaimUseCase", () => {
       admin,
     );
     expect(result.meta).toEqual({ total: 24, page: 1, limit: 10, totalPages: 3 });
-    expect(result.data[0].totalPorsi).toBe(8);
+    expect(result.data[0].totalPorsi).toBe(16);
+    expect(result.data[0].totalUnit).toBe(8);
   });
 
   it("menolak limit > 50 dengan ZodError", async () => {
@@ -206,15 +228,17 @@ describe("GetKlaimDetailUseCase", () => {
       actor: mitra,
     });
 
-    expect(result.totalPorsi).toBe(8);
+    expect(result.totalPorsi).toBe(16);
+    expect(result.totalUnit).toBe(8);
     expect(result.kuotaHarian).toEqual({
       kuotaHarianPorsi: 20,
       terpakaiHariIni: 15,
       sisaKuotaHariIni: 5,
-      totalPorsiKlaimIni: 8,
+      totalPorsiKlaimIni: 16,
       melebihiKuota: true,
     });
     expect(result.details[0].isStokCukup).toBe(true);
+    expect(result.details[0].setaraPorsi).toBe(16);
     expect(result.details[0].batch.isLayakKlaim).toBe(true);
     expect(result.allowedActions).toEqual(["BATALKAN"]);
   });
@@ -384,13 +408,28 @@ describe("ApproveKlaimUseCase and CancelKlaimUseCase", () => {
       }),
     ).rejects.toMatchObject({ statusCode: 400, code: "REASON_REQUIRED" });
 
+    const verifiedRepo = transitionRepository("DIVERIFIKASI");
+    const canceledFromVerified = await new CancelKlaimUseCase(verifiedRepo).execute({
+      id: "1",
+      body: { alasan: "Kebutuhan mitra berubah saat verifikasi" },
+      actor: mitra,
+    });
+    expect(canceledFromVerified.status).toBe("DIBATALKAN");
+
     await expect(
-      new CancelKlaimUseCase(transitionRepository("DIVERIFIKASI")).execute({
+      new CancelKlaimUseCase(transitionRepository("DITOLAK")).execute({
         id: "1",
-        body: { alasan: "Tidak boleh dari diverifikasi" },
+        body: { alasan: "Tidak boleh dari status terminal ditolak" },
         actor: admin,
       }),
     ).rejects.toMatchObject({ statusCode: 409, code: "INVALID_STATUS_TRANSITION" });
+
+    const releaseUseCase = new ReleaseOverdueKlaimUseCase(verifiedRepo);
+    await expect(releaseUseCase.execute({ actor: mitra })).rejects.toMatchObject({
+      statusCode: 403,
+      code: "ROLE_NOT_ALLOWED",
+    });
+    expect((await releaseUseCase.execute({ actor: admin })).releasedCount).toBe(1);
   });
 });
 

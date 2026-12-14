@@ -52,8 +52,12 @@ export interface BatchPangan {
   stokTersedia: number;
   stokMinimum: number;
   satuan: string;
+  porsiPerSatuan?: number;
   waktuDiterima: string;
   batasKonsumsi: string;
+  suhuPenyimpanan?: number | null;
+  caraPenyimpanan?: string | null;
+  catatanQc?: string | null;
   donatur?: Donatur;
   kategori?: KategoriPangan;
   hasilQc?: HasilCekKelayakanBatch[];
@@ -70,6 +74,13 @@ export interface QcInput {
   hasil: HasilKelayakan;
 }
 
+export interface QcSubmission {
+  checks: QcInput[];
+  suhuPenyimpanan: number;
+  caraPenyimpanan: string;
+  catatanQc: string;
+}
+
 export interface BatchInput {
   kodeBatch: string;
   namaPangan: string;
@@ -78,6 +89,7 @@ export interface BatchInput {
   stokAwal: number;
   stokMinimum: number;
   satuan: string;
+  porsiPerSatuan: number;
   waktuDiterima?: string;
   batasKonsumsi: string;
 }

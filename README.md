@@ -168,5 +168,9 @@ bun run dev:fe
 bun run typecheck       # TypeScript strict check BE + FE
 bun run test            # Bun unit tests BE + FE
 bun run build           # Backend tsc + Next.js production build
-bun run test:scenarios  # 3 mandatory scenarios against the seeded database (run db:seed first)
+bun run test:scenarios  # 3 mandatory scenarios; resets and seeds the configured database
 ```
+
+**Warning:** `test:scenarios` deletes and recreates the application data in the database
+specified by `DATABASE_URL`, then leaves test data behind. Use a separate disposable
+database with migrations applied; do not run it against data you want to keep.

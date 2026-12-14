@@ -1,5 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
-import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "@/domain/pangan/PanganTypes";
+import type { BatchFilters, BatchInput, BatchPangan, QcInput, QcSubmission } from "@/domain/pangan/PanganTypes";
 import type { IBatchRepository } from "@/domain/pangan/ports/IBatchRepository";
 import {
   CreateBatchUseCase,
@@ -19,6 +19,7 @@ const sampleBatch: BatchPangan = {
   stokTersedia: 20,
   stokMinimum: 5,
   satuan: "Pack",
+  porsiPerSatuan: 2,
   waktuDiterima: "2026-12-14T01:00:00.000Z",
   batasKonsumsi: "2026-12-14T10:00:00.000Z",
   qcRevision: 0,
@@ -32,6 +33,7 @@ const sampleInput: BatchInput = {
   stokAwal: 20,
   stokMinimum: 5,
   satuan: "Pack",
+  porsiPerSatuan: 2,
   batasKonsumsi: "2026-12-14T10:00:00.000Z",
 };
 
@@ -41,7 +43,7 @@ function fakeBatchRepository(): IBatchRepository {
     create: mock(async (_input: BatchInput) => sampleBatch),
     update: mock(async (_id: number, _input: BatchInput) => ({ ...sampleBatch, qcRevision: 1 })),
     delete: mock(async (_id: number) => undefined),
-    upsertQc: mock(async (_id: number, _checks: QcInput[], qcRevision: number) => ({
+    upsertQc: mock(async (_id: number, _qc: QcSubmission, qcRevision: number) => ({
       ...sampleBatch,
       qcRevision,
     })),
@@ -53,6 +55,12 @@ describe("BatchUseCases", () => {
     const repo = fakeBatchRepository();
     const filters: BatchFilters = { search: "roti", qcStatus: "BELUM" };
     const checks: QcInput[] = [{ kriteriaId: 1, hasil: "LULUS" }];
+    const qc: QcSubmission = {
+      checks,
+      suhuPenyimpanan: 4.2,
+      caraPenyimpanan: "Chiller 2–4°C",
+      catatanQc: "Kondisi fisik layak",
+    };
 
     expect(await new ListBatchUseCase(repo).execute(filters)).toEqual([sampleBatch]);
     expect(repo.list).toHaveBeenCalledWith(filters);
@@ -67,8 +75,8 @@ describe("BatchUseCases", () => {
     expect(repo.delete).toHaveBeenCalledWith(10);
 
     expect(
-      (await new UpsertBatchQcUseCase(repo).execute({ id: 10, checks, qcRevision: 2 })).qcRevision,
+      (await new UpsertBatchQcUseCase(repo).execute({ id: 10, qc, qcRevision: 2 })).qcRevision,
     ).toBe(2);
-    expect(repo.upsertQc).toHaveBeenCalledWith(10, checks, 2);
+    expect(repo.upsertQc).toHaveBeenCalledWith(10, qc, 2);
   });
 });

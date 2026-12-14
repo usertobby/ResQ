@@ -30,19 +30,27 @@ const batchFields = z.object({
   stokAwal: positiveInt,
   stokMinimum: z.number().int().min(0).max(2147483647),
   satuan: z.enum(SATUAN_PANGAN),
+  porsiPerSatuan: positiveInt.max(1000).default(1),
   waktuDiterima: isoDate.optional(),
   batasKonsumsi: isoDate,
 });
 
 const adminBatchInput = batchFields.extend({ donaturId: positiveInt });
 
-const qcBody = z.array(z.object({
+const qcChecks = z.array(z.object({
   kriteriaId: positiveInt,
   hasil: z.enum(HASIL_QC),
 })).length(JUMLAH_KRITERIA_QC).refine(
   (items) => new Set(items.map((item) => item.kriteriaId)).size === items.length,
   "Kriteria QC tidak boleh duplikat.",
 );
+
+const qcBody = z.object({
+  checks: qcChecks,
+  suhuPenyimpanan: z.number().finite().min(-40).max(100),
+  caraPenyimpanan: requiredText.pipe(z.string().min(3).max(200)),
+  catatanQc: requiredText.pipe(z.string().min(5).max(500)),
+});
 
 const qcRevisionHeader = z.object({
   "X-QC-Revision": z.string().regex(/^\d+$/).transform(Number).pipe(
@@ -56,9 +64,16 @@ type BatchMutation = BatchAction & { body: unknown };
 type QcMutation = BatchMutation & { qcRevision: unknown };
 
 function parseBatch(body: unknown, actor: AuthUser) {
-  if (actor.isAdmin()) return adminBatchInput.parse(body);
-  if (!actor.isDonatur() || actor.donaturId === null) throw AppError.forbidden();
-  return { ...batchFields.parse(body), donaturId: actor.donaturId };
+  const parsed = actor.isAdmin()
+    ? adminBatchInput.parse(body)
+    : (() => {
+        if (!actor.isDonatur() || actor.donaturId === null) throw AppError.forbidden();
+        return { ...batchFields.parse(body), donaturId: actor.donaturId };
+      })();
+  return {
+    ...parsed,
+    porsiPerSatuan: parsed.satuan === "Porsi" ? 1 : parsed.porsiPerSatuan,
+  };
 }
 
 function withFlags(batch: BatchPangan, now = new Date()): BatchOutput {
@@ -148,7 +163,7 @@ export class UpsertBatchQcUseCase implements IUseCase<QcMutation, BatchOutput> {
       throw new AppError(428, "QC_REVISION_REQUIRED", "Header X-QC-Revision wajib diisi.");
     }
     const { "X-QC-Revision": revision } = qcRevisionHeader.parse({ "X-QC-Revision": qcRevision });
-    const hasilQc = qcBody.parse(body);
-    return withFlags(await this.repository.upsertQc(idParameter.parse(id), hasilQc, actor.id, revision));
+    const qc = qcBody.parse(body);
+    return withFlags(await this.repository.upsertQc(idParameter.parse(id), qc, actor.id, revision));
   }
 }
