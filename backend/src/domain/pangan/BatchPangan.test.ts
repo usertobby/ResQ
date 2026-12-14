@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { requiresQcReview, type BatchInput } from "./BatchPangan";
+import { assertBatchDates, requiresQcReview, type BatchInput } from "./BatchPangan";
 
 const batch = {
   kodeBatch: "BATCH-01",
@@ -37,5 +37,14 @@ describe("requiresQcReview", () => {
       waktuDiterima: new Date("2026-12-10T14:00:00+07:00"),
       batasKonsumsi: new Date("2026-12-11T14:00:00+07:00"),
     })).toBe(false);
+  });
+});
+
+describe("assertBatchDates", () => {
+  it("menolak batas konsumsi yang sama atau lebih awal dari waktu diterima", () => {
+    const received = new Date("2026-12-10T07:00:00Z");
+    expect(() => assertBatchDates(received, received)).toThrow();
+    expect(() => assertBatchDates(new Date(received.getTime() - 1), received)).toThrow();
+    expect(() => assertBatchDates(new Date(received.getTime() + 1), received)).not.toThrow();
   });
 });
