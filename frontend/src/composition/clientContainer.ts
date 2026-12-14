@@ -2,6 +2,7 @@ import { GetCurrentUserUseCase } from "@/application/auth/GetCurrentUserUseCase"
 import { LoginUseCase } from "@/application/auth/LoginUseCase";
 import { LogoutUseCase } from "@/application/auth/LogoutUseCase";
 import { GetDashboardSummaryUseCase } from "@/application/dashboard/GetDashboardSummaryUseCase";
+import { CreateKlaimUseCase } from "@/application/klaim/CreateKlaimUseCase";
 import { ListKlaimUseCase } from "@/application/klaim/ListKlaimUseCase";
 import {
   CreateMasterUseCase,
@@ -85,5 +86,6 @@ export const clientContainer = {
   },
   klaim: {
     list: new ListKlaimUseCase(klaimRepository),
+    create: new CreateKlaimUseCase(klaimRepository),
   },
 };
