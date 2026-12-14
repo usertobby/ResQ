@@ -1,5 +1,5 @@
 import type { IUseCase } from "@/application/common/IUseCase";
-import type { BatchFilters, BatchInput, BatchOptions, BatchPangan, KriteriaKelayakan, QcInput } from "@/domain/pangan/PanganTypes";
+import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "@/domain/pangan/PanganTypes";
 import type { IBatchRepository } from "@/domain/pangan/ports/IBatchRepository";
 
 export class ListBatchUseCase implements IUseCase<BatchFilters, BatchPangan[]> {
@@ -22,16 +22,6 @@ export class UpdateBatchUseCase implements IUseCase<{ id: number; input: BatchIn
 export class DeleteBatchUseCase implements IUseCase<number, void> {
   constructor(private readonly repository: IBatchRepository) {}
   execute(id: number): Promise<void> { return this.repository.delete(id); }
-}
-
-export class GetBatchOptionsUseCase implements IUseCase<void, BatchOptions> {
-  constructor(private readonly repository: IBatchRepository) {}
-  execute(): Promise<BatchOptions> { return this.repository.getOptions(); }
-}
-
-export class GetBatchKriteriaUseCase implements IUseCase<void, KriteriaKelayakan[]> {
-  constructor(private readonly repository: IBatchRepository) {}
-  execute(): Promise<KriteriaKelayakan[]> { return this.repository.getKriteria(); }
 }
 
 export class UpsertBatchQcUseCase implements IUseCase<{ id: number; checks: QcInput[]; qcRevision: number }, BatchPangan> {

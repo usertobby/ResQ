@@ -2,6 +2,16 @@ import { GetCurrentUserUseCase } from "@/application/auth/GetCurrentUserUseCase"
 import { LoginUseCase } from "@/application/auth/LoginUseCase";
 import { LogoutUseCase } from "@/application/auth/LogoutUseCase";
 import { GetDashboardSummaryUseCase } from "@/application/dashboard/GetDashboardSummaryUseCase";
+import { CreateKlaimUseCase } from "@/application/klaim/CreateKlaimUseCase";
+import {
+  ApproveKlaimUseCase,
+  CancelKlaimUseCase,
+  GetKlaimDetailUseCase,
+  PickupKlaimUseCase,
+  RejectKlaimUseCase,
+  VerifyKlaimUseCase,
+} from "@/application/klaim/KlaimDetailUseCases";
+import { ListKlaimUseCase } from "@/application/klaim/ListKlaimUseCase";
 import {
   CreateMasterUseCase,
   DeleteMasterUseCase,
@@ -16,8 +26,6 @@ import {
 import {
   CreateBatchUseCase,
   DeleteBatchUseCase,
-  GetBatchKriteriaUseCase,
-  GetBatchOptionsUseCase,
   ListBatchUseCase,
   UpdateBatchUseCase,
   UpsertBatchQcUseCase,
@@ -30,6 +38,7 @@ import { HttpBatchRepository } from "@/infrastructure/repositories/HttpBatchRepo
 import { HttpDashboardRepository } from "@/infrastructure/repositories/HttpDashboardRepository";
 import { HttpDonaturRepository } from "@/infrastructure/repositories/HttpDonaturRepository";
 import { HttpKategoriRepository } from "@/infrastructure/repositories/HttpKategoriRepository";
+import { HttpKlaimRepository } from "@/infrastructure/repositories/HttpKlaimRepository";
 import { HttpMitraRepository } from "@/infrastructure/repositories/HttpMitraRepository";
 import { HttpOptionsRepository } from "@/infrastructure/repositories/HttpOptionsRepository";
 
@@ -42,6 +51,7 @@ const optionsRepository = new HttpOptionsRepository(httpClient);
 const kategoriRepository = new HttpKategoriRepository(httpClient);
 const donaturRepository = new HttpDonaturRepository(httpClient);
 const mitraRepository = new HttpMitraRepository(httpClient);
+const klaimRepository = new HttpKlaimRepository(httpClient);
 
 function masterUseCases<T extends { id: number }>(repository: IMasterRepository<T>) {
   return {
@@ -76,8 +86,16 @@ export const clientContainer = {
     create: new CreateBatchUseCase(batchRepository),
     update: new UpdateBatchUseCase(batchRepository),
     delete: new DeleteBatchUseCase(batchRepository),
-    options: new GetBatchOptionsUseCase(batchRepository),
-    kriteria: new GetBatchKriteriaUseCase(batchRepository),
     upsertQc: new UpsertBatchQcUseCase(batchRepository),
+  },
+  klaim: {
+    list: new ListKlaimUseCase(klaimRepository),
+    create: new CreateKlaimUseCase(klaimRepository),
+    detail: new GetKlaimDetailUseCase(klaimRepository),
+    verify: new VerifyKlaimUseCase(klaimRepository),
+    approve: new ApproveKlaimUseCase(klaimRepository),
+    reject: new RejectKlaimUseCase(klaimRepository),
+    pickup: new PickupKlaimUseCase(klaimRepository),
+    cancel: new CancelKlaimUseCase(klaimRepository),
   },
 };

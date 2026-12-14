@@ -1,5 +1,3 @@
-import type { SelectOption } from "../common/CommonTypes";
-
 export type HasilKelayakan = "LULUS" | "GAGAL";
 
 export interface Donatur {
@@ -89,10 +87,4 @@ export interface BatchFilters {
   kategoriId?: number;
   donaturId?: number;
   qcStatus?: "LULUS" | "GAGAL" | "BELUM";
-}
-
-export interface BatchOptions {
-  qcFilterOptions: SelectOption[];
-  satuan: SelectOption[];
-  hasilQc: SelectOption[];
 }
