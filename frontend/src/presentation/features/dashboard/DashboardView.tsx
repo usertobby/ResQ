@@ -40,6 +40,7 @@ import { BatchKelayakanPolicy } from "@/domain/pangan/BatchKelayakanPolicy";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { EmptyState } from "@/presentation/components/feedback/EmptyState";
 import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+import { createLatestRequest } from "@/presentation/components/latestRequest";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 interface FilterState {
@@ -173,26 +174,34 @@ export function DashboardView() {
   const [warningTab, setWarningTab] = useState<WarningTab>("rawanBasi");
 
   const activeFiltersRef = useRef(activeFilters);
+  const requests = useRef(createLatestRequest());
   useEffect(() => {
     activeFiltersRef.current = activeFilters;
   }, [activeFilters]);
 
   const loadSummary = useCallback(async (next: FilterState, mode: "initial" | "background") => {
+    const isLatest = requests.current.start();
     if (mode === "initial") setLoading(true);
     else setRefreshing(true);
 
     try {
       const data = await clientContainer.dashboard.execute(toDashboardFilters(next));
+      if (!isLatest()) return;
       setSummary(data);
       setLastUpdated(new Date());
       setError(null);
     } catch (reason) {
+      if (!isLatest()) return;
       setError(reason instanceof Error ? reason : new Error("Ringkasan dashboard gagal dimuat."));
     } finally {
-      if (mode === "initial") setLoading(false);
-      else setRefreshing(false);
+      if (isLatest()) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
   }, []);
+
+  useEffect(() => () => requests.current.invalidate(), []);
 
   const loadOptions = useCallback(async () => {
     try {
@@ -244,11 +253,13 @@ export function DashboardView() {
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    activeFiltersRef.current = filters;
     setActiveFilters(filters);
     void loadSummary(filters, "initial");
   };
 
   const resetFilters = () => {
+    activeFiltersRef.current = INITIAL_FILTERS;
     setFilters(INITIAL_FILTERS);
     setActiveFilters(INITIAL_FILTERS);
     void loadSummary(INITIAL_FILTERS, "initial");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Plus, Search } from "lucide-react";
@@ -15,6 +15,7 @@ import { PrioritasBadge, StatusBadge } from "@/presentation/components/StatusBad
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { EmptyState } from "@/presentation/components/feedback/EmptyState";
 import { LoadingState } from "@/presentation/components/feedback/LoadingState";
+import { createLatestRequest } from "@/presentation/components/latestRequest";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 const FILTER_KEYS = ["search", "status", "prioritas", "mitraPenerimaId", "kategoriId", "donaturId"] as const;
@@ -76,6 +77,7 @@ export function KlaimListView() {
   const [mitraOptions, setMitraOptions] = useState<SelectOption[]>([]);
   const [kategoriOptions, setKategoriOptions] = useState<SelectOption[]>([]);
   const [donaturOptions, setDonaturOptions] = useState<SelectOption[]>([]);
+  const requests = useRef(createLatestRequest());
 
   useEffect(() => setSearchInput(query.search ?? ""), [query.search]);
 
@@ -108,20 +110,25 @@ export function KlaimListView() {
   }, [authLoading, user]);
 
   const load = useCallback(async (next: KlaimListQuery) => {
+    const isLatest = requests.current.start();
     setLoading(true);
     try {
-      setResult(await clientContainer.klaim.list.execute(next));
+      const data = await clientContainer.klaim.list.execute(next);
+      if (!isLatest()) return;
+      setResult(data);
       setError(null);
     } catch (reason) {
+      if (!isLatest()) return;
       setError(reason instanceof Error ? reason : new Error("Daftar klaim gagal dimuat."));
     } finally {
-      setLoading(false);
+      if (isLatest()) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (authLoading || !user) return;
     void load(query);
+    return () => requests.current.invalidate();
   }, [authLoading, load, query, user]);
 
   const pushParams = (changes: Record<string, string | undefined>, resetPage: boolean) => {
