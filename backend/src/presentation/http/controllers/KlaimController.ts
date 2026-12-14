@@ -4,7 +4,7 @@ import type { KlaimDetailOutput } from "../../../application/klaim/GetKlaimDetai
 import type { KlaimListOutput } from "../../../application/klaim/ListKlaimUseCase";
 import type { AuthUser } from "../../../domain/auth/AuthUser";
 import { AppError } from "../../../domain/errors/AppError";
-import type { KlaimDetailRecord } from "../../../domain/klaim/KlaimPangan";
+import type { KlaimDetailRecord, ReleaseOverdueResult } from "../../../domain/klaim/KlaimPangan";
 
 function authenticatedActor(req: Request): AuthUser {
   if (!req.user) throw AppError.unauthorized();
@@ -27,6 +27,7 @@ export class KlaimController {
       { id: unknown; body: unknown; actor: AuthUser },
       KlaimDetailOutput
     >,
+    private readonly releaseOverdueUseCase: IUseCase<{ actor: AuthUser }, ReleaseOverdueResult>,
   ) {}
 
   list = async (req: Request, res: Response): Promise<void> => {
@@ -77,5 +78,9 @@ export class KlaimController {
         actor: authenticatedActor(req),
       }),
     );
+  };
+
+  releaseOverdue = async (req: Request, res: Response): Promise<void> => {
+    res.json(await this.releaseOverdueUseCase.execute({ actor: authenticatedActor(req) }));
   };
 }

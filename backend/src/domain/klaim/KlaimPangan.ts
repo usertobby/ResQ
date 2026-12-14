@@ -82,6 +82,8 @@ export interface KlaimRecord {
   catatanKebutuhan: string | null;
   alasanPenolakan: string | null;
   disetujuiPada: Date | null;
+  batasPengambilan: Date | null;
+  diambilPada: Date | null;
   createdAt: Date;
   updatedAt: Date;
   mitraPenerima: MitraPenerima;
@@ -114,4 +116,18 @@ export interface KlaimTransitionCommand {
   aksi: AksiKlaim;
   fromStatus: StatusKlaim;
   alasan?: string;
+}
+
+export interface ReleaseOverdueResult {
+  releasedCount: number;
+  restockedPorsi: number;
+  skippedBatches: string[];
+  releasedClaimNumbers: string[];
+}
+
+export function detailSetaraPorsi(detail: {
+  jumlahPorsi: number;
+  batch: { porsiPerSatuan: number };
+}): number {
+  return detail.jumlahPorsi * detail.batch.porsiPerSatuan;
 }

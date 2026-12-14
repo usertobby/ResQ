@@ -46,11 +46,12 @@ describe("CreateKlaimUseCase", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("menolak batch ganda dan porsi kurang dari 1", async () => {
+  it("menolak batch ganda, porsi kurang dari 1, dan DARURAT tanpa alasan minimal 5 karakter", async () => {
     const { create, useCase } = setup();
     const error = await captureError(
       useCase.execute({
         prioritas: "DARURAT",
+        catatanKebutuhan: "  ",
         items: [
           { batchId: 1, jumlahPorsi: 2 },
           { batchId: 1, jumlahPorsi: 0 },
@@ -58,7 +59,11 @@ describe("CreateKlaimUseCase", () => {
       }),
     );
     expect(error.code).toBe("VALIDATION_ERROR");
-    expect(error.details?.map((item) => item.field)).toEqual(["items.1.batchId", "items.1.jumlahPorsi"]);
+    expect(error.details?.map((item) => item.field)).toEqual([
+      "items.1.batchId",
+      "items.1.jumlahPorsi",
+      "catatanKebutuhan",
+    ]);
     expect(create).not.toHaveBeenCalled();
   });
 });

@@ -4,7 +4,6 @@ import { LoadingState } from "@/presentation/components/feedback/LoadingState";
 import { KlaimListView } from "@/presentation/features/klaim/KlaimListView";
 
 export const metadata: Metadata = {
-  title: "Daftar Klaim — ResQ",
   description: "Cari, saring, urutkan, dan telusuri klaim penyaluran surplus pangan.",
 };
 

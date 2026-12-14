@@ -36,8 +36,8 @@ Menyediakan antarmuka web terintegrasi untuk 3 peran **ResQ** (`ADMIN_FOODBANK`,
 | Status Klaim | `ADMIN_FOODBANK` | `MITRA_PENERIMA` (Pemilik) | `DONATUR` |
 | :--- | :--- | :--- | :--- |
 | `DIAJUKAN` | **Mulai Verifikasi**, **Tolak** *(alasan wajib)*, **Batalkan** *(alasan wajib)* | **Batalkan** *(alasan wajib, tanpa restock)* | *(Read-only)* |
-| `DIVERIFIKASI` | **Setujui & Siapkan** *(Atomik #1)*, **Tolak Tidak Layak** *(alasan wajib)* | *(Menunggu verifikasi)* | *(Read-only)* |
-| `DISETUJUI_DISIAPKAN` | **Konfirmasi Diambil**, **Batalkan & Restock** *(Atomik #2)* | **Konfirmasi Diambil**, **Batalkan & Restock** *(alasan wajib)* | *(Read-only)* |
+| `DIVERIFIKASI` | **Setujui & Siapkan** *(Atomik #1)*, **Tolak Tidak Layak** *(alasan wajib)*, **Batalkan** *(alasan wajib)* | **Batalkan** *(alasan wajib, tanpa restock)* | *(Read-only)* |
+| `DISETUJUI_DISIAPKAN` | **Konfirmasi Diambil** *(re-cek QC/expiry/tenggat)*, **Batalkan & Restock** *(Atomik #2)* | **Konfirmasi Diambil** *(re-cek QC/expiry/tenggat)*, **Batalkan & Restock** *(alasan wajib)* | *(Read-only)* |
 | `DIAMBIL_MITRA` / `DITOLAK` / `DIBATALKAN` | *(Final)* | *(Final)* | *(Read-only)* |
 
 ---

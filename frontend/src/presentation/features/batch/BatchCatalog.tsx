@@ -18,8 +18,8 @@ import { BatchQcModal } from "@/presentation/features/batch/BatchQcModal";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 
 type Filters = { search: string; kategoriId: string; donaturId: string; qcStatus: string };
-type FormState = Omit<BatchInput, "kategoriId" | "donaturId" | "stokAwal" | "stokMinimum"> & {
-  kategoriId: string; donaturId: string; stokAwal: string; stokMinimum: string;
+type FormState = Omit<BatchInput, "kategoriId" | "donaturId" | "stokAwal" | "stokMinimum" | "porsiPerSatuan"> & {
+  kategoriId: string; donaturId: string; stokAwal: string; stokMinimum: string; porsiPerSatuan: string;
 };
 const INITIAL_FILTERS: Filters = { search: "", kategoriId: "", donaturId: "", qcStatus: "" };
 
@@ -32,7 +32,8 @@ function newForm(user: AuthUser, batch?: BatchPangan): FormState {
     kodeBatch: batch?.kodeBatch ?? "", namaPangan: batch?.namaPangan ?? "",
     kategoriId: batch ? String(batch.kategoriId) : "", donaturId: String(batch?.donaturId ?? user.donaturId ?? ""),
     stokAwal: String(batch?.stokAwal ?? ""), stokMinimum: String(batch?.stokMinimum ?? 0),
-    satuan: batch?.satuan ?? "", waktuDiterima: dateTimeLocal(batch?.waktuDiterima),
+    satuan: batch?.satuan ?? "", porsiPerSatuan: String(batch?.porsiPerSatuan ?? 1),
+    waktuDiterima: dateTimeLocal(batch?.waktuDiterima),
     batasKonsumsi: dateTimeLocal(batch?.batasKonsumsi),
   };
 }
@@ -41,7 +42,8 @@ function toInput(form: FormState, isDonatur: boolean): BatchInput {
     kodeBatch: form.kodeBatch.trim(), namaPangan: form.namaPangan.trim(),
     ...(isDonatur ? {} : { donaturId: Number(form.donaturId) }),
     kategoriId: Number(form.kategoriId), stokAwal: Number(form.stokAwal), stokMinimum: Number(form.stokMinimum),
-    satuan: form.satuan, waktuDiterima: new Date(form.waktuDiterima ?? new Date().toISOString()).toISOString(),
+    satuan: form.satuan, porsiPerSatuan: form.satuan === "Porsi" ? 1 : Math.max(1, Number(form.porsiPerSatuan) || 1),
+    waktuDiterima: new Date(form.waktuDiterima ?? new Date().toISOString()).toISOString(),
     batasKonsumsi: new Date(form.batasKonsumsi).toISOString(),
   };
 }
@@ -74,7 +76,36 @@ function BatchForm({
         {user.role === "ADMIN_FOODBANK" ? <Field label="Donatur"><select required value={form.donaturId} onChange={(e) => update("donaturId", e.target.value)} className="batch-input"><option value="">Pilih donatur</option>{donors.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}</select></Field> : <Field label="Donatur"><input readOnly value={donor?.nama ?? "Organisasi donatur"} className="batch-input bg-[#f0f3f1]" /></Field>}
         <Field label="Stok awal"><input type="number" min="1" required value={form.stokAwal} onChange={(e) => update("stokAwal", e.target.value)} className="batch-input" /></Field>
         <Field label="Batas stok kritis"><input type="number" min="0" required value={form.stokMinimum} onChange={(e) => update("stokMinimum", e.target.value)} className="batch-input" /></Field>
-        <Field label="Satuan"><select required value={form.satuan} onChange={(e) => update("satuan", e.target.value)} className="batch-input"><option value="">Pilih satuan</option>{units.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
+        <Field label="Satuan">
+          <select
+            required
+            value={form.satuan}
+            onChange={(e) => {
+              const nextSatuan = e.target.value;
+              setForm((current) => ({
+                ...current,
+                satuan: nextSatuan,
+                porsiPerSatuan: nextSatuan === "Porsi" ? "1" : current.porsiPerSatuan,
+              }));
+            }}
+            className="batch-input"
+          >
+            <option value="">Pilih satuan</option>
+            {units.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+          </select>
+        </Field>
+        <Field label={`Setara porsi per ${form.satuan || "satuan"}`}>
+          <input
+            type="number"
+            min="1"
+            max="1000"
+            required
+            disabled={form.satuan === "Porsi"}
+            value={form.satuan === "Porsi" ? "1" : form.porsiPerSatuan}
+            onChange={(e) => update("porsiPerSatuan", e.target.value)}
+            className="batch-input disabled:bg-[#f0f3f1]"
+          />
+        </Field>
         <Field label="Waktu diterima"><input type="datetime-local" required value={form.waktuDiterima} onChange={(e) => update("waktuDiterima", e.target.value)} className="batch-input" /></Field>
         <Field label="Batas konsumsi"><input type="datetime-local" required value={form.batasKonsumsi} onChange={(e) => update("batasKonsumsi", e.target.value)} className="batch-input" /></Field>
       </div>
@@ -205,9 +236,10 @@ export function BatchCatalog() {
               </div>
               <div className="flex flex-1 flex-col gap-3 p-4">
                 <div><h3 className="text-lg font-bold tracking-[-0.02em] text-[#173b2a]">{batch.namaPangan}</h3><p className="mt-0.5 text-xs font-medium text-[#53675a]">{batch.kategori?.nama ?? "Kategori pangan"} · {batch.donatur?.nama ?? "Donatur"}</p></div>
-                <div className="flex items-baseline justify-between rounded-xl bg-[#f7faf8] px-3 py-2.5"><span className="text-xs font-medium text-[#53675a]">Stok tersedia</span><strong className="text-xl tabular-nums text-[#173b2a]">{batch.stokTersedia} <span className="text-sm font-medium">{batch.satuan}</span></strong></div>
+                <div className="flex items-baseline justify-between rounded-xl bg-[#f7faf8] px-3 py-2.5"><span className="text-xs font-medium text-[#53675a]">Stok tersedia ({batch.porsiPerSatuan ?? 1} porsi/{batch.satuan})</span><strong className="text-xl tabular-nums text-[#173b2a]">{batch.stokTersedia} <span className="text-sm font-medium">{batch.satuan}</span></strong></div>
+                <p className="-mt-2 text-right text-[11px] font-medium text-[#53675a]">Setara {(batch.stokTersedia * (batch.porsiPerSatuan ?? 1)).toLocaleString("id-ID")} porsi untuk kuota</p>
                 <div className="flex flex-wrap gap-1.5">{expired && badge("Kedaluwarsa", "bg-rose-100 text-rose-800")}{rawan && badge("Rawan Basi (≤ 3 jam)", "bg-[#fff6da] text-[#6b4e00]")}{critical && badge("Stok Kritis", "bg-orange-100 text-orange-900")}{!expired && !rawan && !critical && BatchKelayakanPolicy.isLayakKlaim(batch, clock) && badge("Layak diklaim", "bg-[#edf7f0] text-[#107333]")}</div>
-                <dl className="grid grid-cols-2 gap-3 border-t border-[#e3e8e5] pt-3 text-sm"><div><dt className="text-xs text-[#53675a]">Batas konsumsi</dt><dd className={`mt-1 font-semibold tabular-nums ${expired ? "text-rose-700" : "text-[#173b2a]"}`}>{BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi, clock)}</dd></div><div><dt className="text-xs text-[#53675a]">Stok minimum</dt><dd className="mt-1 font-semibold tabular-nums text-[#173b2a]">{batch.stokMinimum} {batch.satuan}</dd></div><div className="col-span-2"><dt className="text-xs text-[#53675a]">Status pemeriksaan</dt><dd className="mt-1 font-medium text-[#365342]">{qc === "LULUS" ? `${batch.hasilQc?.length ?? 4}/4 kriteria lulus` : qc === "GAGAL" ? "Ada kriteria QC gagal" : `${batch.hasilQc?.length ?? 0}/4 kriteria diperiksa`}</dd></div></dl>
+                <dl className="grid grid-cols-2 gap-3 border-t border-[#e3e8e5] pt-3 text-sm"><div><dt className="text-xs text-[#53675a]">Batas konsumsi</dt><dd className={`mt-1 font-semibold tabular-nums ${expired ? "text-rose-700" : "text-[#173b2a]"}`}>{BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi, clock)}</dd></div><div><dt className="text-xs text-[#53675a]">Stok minimum</dt><dd className="mt-1 font-semibold tabular-nums text-[#173b2a]">{batch.stokMinimum} {batch.satuan}</dd></div><div className="col-span-2"><dt className="text-xs text-[#53675a]">Status pemeriksaan (checklist operasional)</dt><dd className="mt-1 font-medium text-[#365342]">{qc === "LULUS" ? `${batch.hasilQc?.length ?? 4}/4 kriteria lulus` : qc === "GAGAL" ? "Ada kriteria QC gagal" : `${batch.hasilQc?.length ?? 0}/4 kriteria diperiksa`}</dd>{batch.suhuPenyimpanan !== null && batch.suhuPenyimpanan !== undefined && <dd className="mt-1 text-xs text-[#53675a]">Suhu {batch.suhuPenyimpanan}°C · {batch.caraPenyimpanan || "Penyimpanan standar"}{batch.catatanQc ? ` · ${batch.catatanQc}` : ""}</dd>}</div></dl>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e8e5] pt-3">{user.role === "ADMIN_FOODBANK" ? <button onClick={() => setQcBatch(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#bbeaca] bg-[#edf7f0] px-3 py-2 text-xs font-semibold text-[#107333] transition-colors hover:bg-[#dcf5e5]"><ClipboardCheck className="h-4 w-4" />Periksa QC</button> : <span />}{user.role !== "MITRA_PENERIMA" && <div className="flex gap-2"><button onClick={() => { setEditing(batch); setFormOpen(true); setError(null); }} className="inline-flex items-center gap-1.5 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-xs font-semibold text-[#245b36] hover:bg-[#edf7f0]"><Pencil className="h-3.5 w-3.5" />Edit</button><button onClick={() => setDeleteTarget(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" />Hapus</button></div>}</div>
               </div>
             </article>;

@@ -7,10 +7,13 @@ import type {
   KlaimDetailRecord,
   KlaimListQuery,
   KlaimTransitionCommand,
+  ReleaseOverdueResult,
 } from "../../domain/klaim/KlaimPangan";
 import {
+  DEFAULT_PICKUP_WINDOW_MS,
   KLAIM_TRANSITION_RULES,
   type AksiKlaim,
+  type StatusKlaim,
 } from "../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
 import { JUMLAH_KRITERIA_QC } from "../../domain/pangan/BatchPangan";
@@ -62,6 +65,66 @@ function endOfDay(now: Date): Date {
   return value;
 }
 
+type EligibleBatchRow = {
+  id: number;
+  kodeBatch: string;
+  porsiPerSatuan: number;
+  batasKonsumsi: Date;
+  stokTersedia: number;
+  hasilQc: Array<{ hasil: string }>;
+};
+
+function validateClaimBatches(
+  details: Array<{ batchId: number; jumlahPorsi: number }>,
+  batchById: Map<number, EligibleBatchRow>,
+  now: Date,
+  checkStock: boolean,
+): { totalPorsi: number; earliestExpiry: Date } {
+  let totalPorsi = 0;
+  let earliestExpiry: Date | null = null;
+
+  for (const detail of details) {
+    const batch = batchById.get(detail.batchId);
+    if (!batch) {
+      throw AppError.notFound("Batch pangan tidak ditemukan.", "BATCH_NOT_FOUND");
+    }
+    if (batch.batasKonsumsi.getTime() <= now.getTime()) {
+      throw AppError.unprocessable(
+        `Batch ${batch.kodeBatch} sudah melewati batas konsumsi.`,
+        "BATCH_EXPIRED",
+        [{ field: `batch.${batch.id}`, message: "Batas konsumsi sudah lewat" }],
+      );
+    }
+    if (batch.hasilQc.length !== JUMLAH_KRITERIA_QC) {
+      throw AppError.unprocessable(
+        `Batch ${batch.kodeBatch} belum menyelesaikan 4 kriteria QC.`,
+        "BATCH_QC_INCOMPLETE",
+        [{ field: `batch.${batch.id}`, message: "Hasil QC belum lengkap" }],
+      );
+    }
+    if (batch.hasilQc.some((item) => item.hasil === "GAGAL")) {
+      throw AppError.unprocessable(
+        `Batch ${batch.kodeBatch} tidak lolos uji kelayakan.`,
+        "BATCH_QC_FAILED",
+        [{ field: `batch.${batch.id}`, message: "Ada kriteria QC yang gagal" }],
+      );
+    }
+    if (checkStock && batch.stokTersedia < detail.jumlahPorsi) {
+      throw AppError.unprocessable(
+        `Stok batch ${batch.kodeBatch} tidak mencukupi (tersedia ${batch.stokTersedia}, diminta ${detail.jumlahPorsi}).`,
+        "INSUFFICIENT_STOCK",
+        [{ field: `batch.${batch.id}`, message: "Stok tersedia tidak mencukupi" }],
+      );
+    }
+    totalPorsi += detail.jumlahPorsi * batch.porsiPerSatuan;
+    if (!earliestExpiry || batch.batasKonsumsi.getTime() < earliestExpiry.getTime()) {
+      earliestExpiry = batch.batasKonsumsi;
+    }
+  }
+
+  return { totalPorsi, earliestExpiry: earliestExpiry! };
+}
+
 export class PrismaKlaimRepository implements IKlaimRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
@@ -88,8 +151,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
   }
 
   async getUsedQuotaToday(mitraPenerimaId: number, now = new Date()): Promise<number> {
-    const agg = await this.prisma.detailKlaimPangan.aggregate({
-      _sum: { jumlahPorsi: true },
+    const details = await this.prisma.detailKlaimPangan.findMany({
       where: {
         klaim: {
           mitraPenerimaId,
@@ -97,8 +159,12 @@ export class PrismaKlaimRepository implements IKlaimRepository {
           disetujuiPada: { gte: startOfDay(now), lt: endOfDay(now) },
         },
       },
+      select: {
+        jumlahPorsi: true,
+        batch: { select: { porsiPerSatuan: true } },
+      },
     });
-    return agg._sum.jumlahPorsi ?? 0;
+    return details.reduce((sum, item) => sum + item.jumlahPorsi * item.batch.porsiPerSatuan, 0);
   }
 
   create(data: CreateKlaimData): Promise<KlaimDetailRecord> {
@@ -114,11 +180,12 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       const items = [...data.items].sort((a, b) => a.batchId - b.batchId);
       const batches = await tx.batchPangan.findMany({
         where: { id: { in: items.map((item) => item.batchId) } },
-        select: { id: true },
+        select: { id: true, porsiPerSatuan: true },
       });
       if (batches.length !== items.length) {
         throw AppError.notFound("Salah satu batch pangan tidak ditemukan.", "BATCH_NOT_FOUND");
       }
+      const factorById = new Map(batches.map((b) => [b.id, b.porsiPerSatuan]));
 
       const created = await tx.klaimPangan.create({
         data: {
@@ -140,7 +207,11 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       });
 
       const nomorKlaim = `KLM-${created.createdAt.getFullYear()}-${String(created.id).padStart(4, "0")}`;
-      const totalPorsi = items.reduce((sum, item) => sum + item.jumlahPorsi, 0);
+      const totalSetaraPorsi = items.reduce(
+        (sum, item) => sum + item.jumlahPorsi * (factorById.get(item.batchId) ?? 1),
+        0,
+      );
+      const catatanSuffix = data.catatanKebutuhan ? ` Catatan: ${data.catatanKebutuhan}.` : "";
 
       return tx.klaimPangan.update({
         where: { id: created.id },
@@ -152,7 +223,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
               aksi: "BUAT_KLAIM",
               statusSebelum: null,
               statusSesudah: "DIAJUKAN",
-              ringkasanPerubahan: `Klaim ${nomorKlaim} dibuat (${totalPorsi} porsi, prioritas ${data.prioritas}).`,
+              ringkasanPerubahan: `Klaim ${nomorKlaim} dibuat (${totalSetaraPorsi} porsi setara, prioritas ${data.prioritas}).${catatanSuffix}`,
             },
           },
         },
@@ -166,11 +237,70 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       switch (command.aksi) {
         case "SETUJUI_SIAPKAN":
           return this.approve(tx, command);
+        case "KONFIRMASI_DIAMBIL":
+          return this.confirmPickup(tx, command);
         case "BATALKAN":
           return this.cancel(tx, command);
         default:
           return this.updateStatus(tx, command);
       }
+    });
+  }
+
+  releaseOverduePickups(actorId?: number): Promise<ReleaseOverdueResult> {
+    return this.prisma.$transaction(async (tx) => {
+      const now = new Date();
+      const overdue = await tx.klaimPangan.findMany({
+        where: {
+          status: "DISETUJUI_DISIAPKAN",
+          batasPengambilan: { lte: now },
+        },
+        select: { id: true },
+        orderBy: { id: "asc" },
+      });
+      if (overdue.length === 0) {
+        return { releasedCount: 0, restockedPorsi: 0, skippedBatches: [], releasedClaimNumbers: [] };
+      }
+
+      const resolvedActorId = actorId ?? (
+        await tx.user.findFirst({
+          where: { role: "ADMIN_FOODBANK" },
+          orderBy: { id: "asc" },
+          select: { id: true },
+        })
+      )?.id;
+      if (!resolvedActorId) {
+        return { releasedCount: 0, restockedPorsi: 0, skippedBatches: [], releasedClaimNumbers: [] };
+      }
+
+      let restockedPorsi = 0;
+      const skippedBatches = new Set<string>();
+      const releasedClaimNumbers: string[] = [];
+
+      for (const item of overdue) {
+        const released = await this.cancelPreparedInTx(tx, {
+          id: item.id,
+          actorId: resolvedActorId,
+          fromStatus: "DISETUJUI_DISIAPKAN",
+          aksiLog: "AUTO_RELEASE_NOSHOW",
+          alasan:
+            "[NO-SHOW / LEWAT TENGGAT PENGAMBILAN] Klaim tidak diambil sebelum batas waktu pengambilan; stok layak dilepas otomatis.",
+          now,
+          ignoreIfTransitioned: true,
+        });
+        if (released) {
+          releasedClaimNumbers.push(released.nomorKlaim);
+          restockedPorsi += released.restockedPorsi;
+          for (const code of released.skippedBatches) skippedBatches.add(code);
+        }
+      }
+
+      return {
+        releasedCount: releasedClaimNumbers.length,
+        restockedPorsi,
+        skippedBatches: [...skippedBatches],
+        releasedClaimNumbers,
+      };
     });
   }
 
@@ -241,6 +371,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
         nomorKlaim: true,
         mitraPenerimaId: true,
         prioritas: true,
+        catatanKebutuhan: true,
         mitraPenerima: { select: { nama: true, kuotaHarianPorsi: true } },
         details: {
           select: { batchId: true, jumlahPorsi: true },
@@ -270,6 +401,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       select: {
         id: true,
         kodeBatch: true,
+        porsiPerSatuan: true,
         batasKonsumsi: true,
         stokTersedia: true,
         hasilQc: { select: { hasil: true } },
@@ -277,46 +409,17 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       orderBy: { id: "asc" },
     });
     const batchById = new Map(batches.map((batch) => [batch.id, batch]));
+    const { totalPorsi, earliestExpiry } = validateClaimBatches(klaim.details, batchById, now, true);
 
-    let totalPorsi = 0;
-    for (const detail of klaim.details) {
-      const batch = batchById.get(detail.batchId);
-      if (!batch) {
-        throw AppError.notFound("Batch pangan tidak ditemukan.", "BATCH_NOT_FOUND");
-      }
-      if (batch.batasKonsumsi.getTime() <= now.getTime()) {
-        throw AppError.unprocessable(
-          `Batch ${batch.kodeBatch} sudah melewati batas konsumsi.`,
-          "BATCH_EXPIRED",
-          [{ field: `batch.${batch.id}`, message: "Batas konsumsi sudah lewat" }],
-        );
-      }
-      if (batch.hasilQc.length !== JUMLAH_KRITERIA_QC) {
-        throw AppError.unprocessable(
-          `Batch ${batch.kodeBatch} belum menyelesaikan 4 kriteria QC.`,
-          "BATCH_QC_INCOMPLETE",
-          [{ field: `batch.${batch.id}`, message: "Hasil QC belum lengkap" }],
-        );
-      }
-      if (batch.hasilQc.some((item) => item.hasil === "GAGAL")) {
-        throw AppError.unprocessable(
-          `Batch ${batch.kodeBatch} tidak lolos uji kelayakan.`,
-          "BATCH_QC_FAILED",
-          [{ field: `batch.${batch.id}`, message: "Ada kriteria QC yang gagal" }],
-        );
-      }
-      if (batch.stokTersedia < detail.jumlahPorsi) {
-        throw AppError.unprocessable(
-          `Stok batch ${batch.kodeBatch} tidak mencukupi (tersedia ${batch.stokTersedia}, diminta ${detail.jumlahPorsi}).`,
-          "INSUFFICIENT_STOCK",
-          [{ field: `batch.${batch.id}`, message: "Stok tersedia tidak mencukupi" }],
-        );
-      }
-      totalPorsi += detail.jumlahPorsi;
-    }
+    const batasPengambilan = new Date(
+      Math.min(now.getTime() + DEFAULT_PICKUP_WINDOW_MS, earliestExpiry.getTime()),
+    );
+    await tx.klaimPangan.update({
+      where: { id: command.id },
+      data: { batasPengambilan },
+    });
 
-    const quota = await tx.detailKlaimPangan.aggregate({
-      _sum: { jumlahPorsi: true },
+    const quotaDetails = await tx.detailKlaimPangan.findMany({
       where: {
         klaim: {
           id: { not: command.id },
@@ -325,14 +428,21 @@ export class PrismaKlaimRepository implements IKlaimRepository {
           disetujuiPada: { gte: startOfDay(now), lt: endOfDay(now) },
         },
       },
+      select: {
+        jumlahPorsi: true,
+        batch: { select: { porsiPerSatuan: true } },
+      },
     });
-    const usedQuota = quota._sum.jumlahPorsi ?? 0;
+    const usedQuota = quotaDetails.reduce(
+      (sum, item) => sum + item.jumlahPorsi * item.batch.porsiPerSatuan,
+      0,
+    );
     const overridesQuota = usedQuota + totalPorsi > klaim.mitraPenerima.kuotaHarianPorsi;
     if (overridesQuota && klaim.prioritas === "REGULER") {
       throw AppError.unprocessable(
-        `Kuota harian ${klaim.mitraPenerima.nama} terlampaui (${usedQuota + totalPorsi}/${klaim.mitraPenerima.kuotaHarianPorsi} porsi). Gunakan prioritas DARURAT untuk kebutuhan mendesak.`,
+        `Kuota harian ${klaim.mitraPenerima.nama} terlampaui (${usedQuota + totalPorsi}/${klaim.mitraPenerima.kuotaHarianPorsi} porsi setara). Gunakan prioritas DARURAT untuk kebutuhan mendesak.`,
         "QUOTA_EXCEEDED",
-        [{ field: "kuotaHarian", message: "Total porsi melebihi kuota harian mitra" }],
+        [{ field: "kuotaHarian", message: "Total porsi setara melebihi kuota harian mitra" }],
       );
     }
 
@@ -354,7 +464,9 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       data: { statusVerifikasiItem: "LAYAK" },
     });
 
-    const overrideNote = overridesQuota ? " [OVERRIDE KUOTA DARURAT]" : "";
+    const overrideNote = overridesQuota
+      ? ` Alasan darurat: ${klaim.catatanKebutuhan ?? "-"}. [OVERRIDE KUOTA DARURAT]`
+      : "";
     await tx.logDistribusiPangan.create({
       data: {
         klaimId: command.id,
@@ -363,7 +475,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
         statusSebelum: "DIVERIFIKASI",
         statusSesudah: "DISETUJUI_DISIAPKAN",
         ringkasanPerubahan:
-          `Klaim ${klaim.nomorKlaim} disetujui; ${totalPorsi} porsi dipotong dari stok.` +
+          `Klaim ${klaim.nomorKlaim} disetujui; ${totalPorsi} porsi setara dipotong dari stok (tenggat ambil ${batasPengambilan.toISOString()}).` +
           `${overrideNote}`,
       },
     });
@@ -374,17 +486,14 @@ export class PrismaKlaimRepository implements IKlaimRepository {
     });
   }
 
-  private async cancel(
+  private async confirmPickup(
     tx: Prisma.TransactionClient,
     command: KlaimTransitionCommand,
   ): Promise<KlaimDetailRecord> {
     const now = new Date();
     const guard = await tx.klaimPangan.updateMany({
-      where: { id: command.id, status: command.fromStatus },
-      data: {
-        status: "DIBATALKAN",
-        ...(command.alasan ? { alasanPenolakan: command.alasan } : {}),
-      },
+      where: { id: command.id, status: "DISETUJUI_DISIAPKAN" },
+      data: { status: "DIAMBIL_MITRA", diambilPada: now },
     });
     if (guard.count === 0) throw invalidTransition();
 
@@ -392,11 +501,100 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       where: { id: command.id },
       select: {
         nomorKlaim: true,
+        batasPengambilan: true,
+        details: {
+          select: { batchId: true, jumlahPorsi: true },
+          orderBy: { batchId: "asc" },
+        },
+      },
+    });
+
+    if (klaim.batasPengambilan && klaim.batasPengambilan.getTime() <= now.getTime()) {
+      throw AppError.unprocessable(
+        `Tenggat pengambilan klaim ${klaim.nomorKlaim} sudah terlewati. Batalkan atau lepaskan stok terlebih dahulu.`,
+        "PICKUP_DEADLINE_EXCEEDED",
+        [{ field: "batasPengambilan", message: "Melewati batas waktu pengambilan" }],
+      );
+    }
+
+    if (klaim.details.length > 0) {
+      const batchIds = klaim.details.map((detail) => detail.batchId);
+      await tx.$queryRaw`
+        SELECT "id" FROM "BatchPangan"
+        WHERE "id" IN (${Prisma.join(batchIds)})
+        ORDER BY "id" ASC
+        FOR UPDATE
+      `;
+      const batches = await tx.batchPangan.findMany({
+        where: { id: { in: batchIds } },
+        select: {
+          id: true,
+          kodeBatch: true,
+          porsiPerSatuan: true,
+          batasKonsumsi: true,
+          stokTersedia: true,
+          hasilQc: { select: { hasil: true } },
+        },
+        orderBy: { id: "asc" },
+      });
+      validateClaimBatches(
+        klaim.details,
+        new Map(batches.map((batch) => [batch.id, batch])),
+        now,
+        false,
+      );
+    }
+
+    await tx.logDistribusiPangan.create({
+      data: {
+        klaimId: command.id,
+        aktorId: command.actorId,
+        aksi: "KONFIRMASI_DIAMBIL",
+        statusSebelum: "DISETUJUI_DISIAPKAN",
+        statusSesudah: "DIAMBIL_MITRA",
+        ringkasanPerubahan: `Pengambilan pangan untuk klaim ${klaim.nomorKlaim} dikonfirmasi setelah pemeriksaan ulang batas konsumsi & kelayakan.`,
+      },
+    });
+
+    return tx.klaimPangan.findUniqueOrThrow({
+      where: { id: command.id },
+      include: klaimDetailInclude,
+    });
+  }
+
+  private async cancelPreparedInTx(
+    tx: Prisma.TransactionClient,
+    params: {
+      id: number;
+      actorId: number;
+      fromStatus: StatusKlaim;
+      aksiLog: string;
+      alasan: string;
+      now: Date;
+      ignoreIfTransitioned?: boolean;
+    },
+  ): Promise<{ nomorKlaim: string; restockedPorsi: number; skippedBatches: string[] } | null> {
+    const guard = await tx.klaimPangan.updateMany({
+      where: { id: params.id, status: params.fromStatus },
+      data: {
+        status: "DIBATALKAN",
+        alasanPenolakan: params.alasan,
+      },
+    });
+    if (guard.count === 0) {
+      if (params.ignoreIfTransitioned) return null;
+      throw invalidTransition();
+    }
+
+    const klaim = await tx.klaimPangan.findUniqueOrThrow({
+      where: { id: params.id },
+      select: {
+        nomorKlaim: true,
         details: {
           select: {
             batchId: true,
             jumlahPorsi: true,
-            batch: { select: { kodeBatch: true, batasKonsumsi: true } },
+            batch: { select: { kodeBatch: true, batasKonsumsi: true, porsiPerSatuan: true } },
           },
           orderBy: { batchId: "asc" },
         },
@@ -405,7 +603,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
 
     let restockedPorsi = 0;
     const skippedBatches: string[] = [];
-    if (command.fromStatus === "DISETUJUI_DISIAPKAN" && klaim.details.length > 0) {
+    if (params.fromStatus === "DISETUJUI_DISIAPKAN" && klaim.details.length > 0) {
       const batchIds = klaim.details.map((detail) => detail.batchId);
       await tx.$queryRaw`
         SELECT "id" FROM "BatchPangan"
@@ -415,7 +613,7 @@ export class PrismaKlaimRepository implements IKlaimRepository {
       `;
 
       for (const detail of klaim.details) {
-        if (detail.batch.batasKonsumsi.getTime() <= now.getTime()) {
+        if (detail.batch.batasKonsumsi.getTime() <= params.now.getTime()) {
           skippedBatches.push(detail.batch.kodeBatch);
           continue;
         }
@@ -423,26 +621,42 @@ export class PrismaKlaimRepository implements IKlaimRepository {
           where: { id: detail.batchId },
           data: { stokTersedia: { increment: detail.jumlahPorsi } },
         });
-        restockedPorsi += detail.jumlahPorsi;
+        restockedPorsi += detail.jumlahPorsi * detail.batch.porsiPerSatuan;
       }
     }
 
     const skipNote = skippedBatches.length > 0
       ? ` [BATCH LEWAT BATAS KONSUMSI — TIDAK DI-RESTOCK] (${skippedBatches.join(", ")}).`
       : "";
-    const restockSummary = command.fromStatus === "DISETUJUI_DISIAPKAN"
-      ? `${restockedPorsi} porsi dikembalikan ke stok.${skipNote}`
+    const restockSummary = params.fromStatus === "DISETUJUI_DISIAPKAN"
+      ? `${restockedPorsi} porsi setara dikembalikan ke stok.${skipNote}`
       : "Pembatalan sebelum persetujuan (tanpa restock).";
+
     await tx.logDistribusiPangan.create({
       data: {
-        klaimId: command.id,
-        aktorId: command.actorId,
-        aksi: "BATALKAN_KLAIM",
-        statusSebelum: command.fromStatus,
+        klaimId: params.id,
+        aktorId: params.actorId,
+        aksi: params.aksiLog,
+        statusSebelum: params.fromStatus,
         statusSesudah: "DIBATALKAN",
-        ringkasanPerubahan:
-          `Klaim ${klaim.nomorKlaim} dibatalkan. Alasan: ${command.alasan}. ${restockSummary}`,
+        ringkasanPerubahan: `Klaim ${klaim.nomorKlaim} dibatalkan. Alasan: ${params.alasan}. ${restockSummary}`,
       },
+    });
+
+    return { nomorKlaim: klaim.nomorKlaim, restockedPorsi, skippedBatches };
+  }
+
+  private async cancel(
+    tx: Prisma.TransactionClient,
+    command: KlaimTransitionCommand,
+  ): Promise<KlaimDetailRecord> {
+    await this.cancelPreparedInTx(tx, {
+      id: command.id,
+      actorId: command.actorId,
+      fromStatus: command.fromStatus,
+      aksiLog: "BATALKAN_KLAIM",
+      alasan: command.alasan ?? "",
+      now: new Date(),
     });
 
     return tx.klaimPangan.findUniqueOrThrow({

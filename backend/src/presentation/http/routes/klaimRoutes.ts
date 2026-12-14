@@ -8,6 +8,7 @@ export function createKlaimRouter(controller: KlaimController, auth: AuthMiddlew
 
   router.use(auth.authenticate);
   router.get("/", controller.list);
+  router.post("/release-overdue", adminOnly, controller.releaseOverdue);
   router.get("/:id", controller.detail);
   router.post("/", auth.authorize("ADMIN_FOODBANK", "MITRA_PENERIMA"), controller.create);
   router.patch("/:id/verifikasi", adminOnly, controller.verifikasi);

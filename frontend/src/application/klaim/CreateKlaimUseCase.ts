@@ -1,6 +1,6 @@
 import type { IUseCase } from "@/application/common/IUseCase";
 import { DomainError, type ValidationErrorDetail } from "@/domain/errors/DomainError";
-import type { CreateKlaimInput } from "@/domain/klaim/KlaimContracts";
+import { MIN_ALASAN_LENGTH, type CreateKlaimInput } from "@/domain/klaim/KlaimContracts";
 import type { KlaimPangan } from "@/domain/klaim/KlaimTypes";
 import type { IKlaimRepository } from "@/domain/klaim/ports/IKlaimRepository";
 
@@ -28,11 +28,18 @@ export class CreateKlaimUseCase implements IUseCase<CreateKlaimInput, KlaimPanga
       }
     });
 
+    const catatan = input.catatanKebutuhan?.trim() ?? "";
+    if (input.prioritas === "DARURAT" && catatan.length < MIN_ALASAN_LENGTH) {
+      details.push({
+        field: "catatanKebutuhan",
+        message: `Alasan kebutuhan darurat wajib diisi minimal ${MIN_ALASAN_LENGTH} karakter.`,
+      });
+    }
+
     if (details.length > 0) {
       return Promise.reject(new DomainError(400, "Periksa kembali isian formulir klaim.", "VALIDATION_ERROR", details));
     }
 
-    const catatan = input.catatanKebutuhan?.trim();
     return this.repository.create({ ...input, catatanKebutuhan: catatan ? catatan : null });
   }
 }

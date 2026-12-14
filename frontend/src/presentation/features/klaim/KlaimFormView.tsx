@@ -94,14 +94,21 @@ export function KlaimFormView() {
     [batches, showAll],
   );
   const selectedMitra = mitraList.find((mitra) => String(mitra.id) === mitraPenerimaId);
-  const totalPorsi = rows.reduce((sum, row) => sum + (Number(row.jumlahPorsi) || 0), 0);
+  const totalPorsi = rows.reduce((sum, row) => {
+    const selected = batchById.get(row.batchId);
+    const qty = Number(row.jumlahPorsi) || 0;
+    return sum + qty * (selected?.porsiPerSatuan ?? 1);
+  }, 0);
+  const isDarurat = prioritas === "DARURAT";
 
   const updateRow = (key: number, patch: Partial<ItemRow>) =>
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
 
   const batchLabel = (batch: BatchPangan) => {
     const qc = batch.qcStatus ?? BatchKelayakanPolicy.getQcState(batch);
-    return `${batch.kodeBatch} · ${batch.namaPangan} — sisa ${batch.stokTersedia} ${batch.satuan} · ${BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi)} · QC: ${qcLabels.get(qc) ?? qc}`;
+    const factor = batch.porsiPerSatuan ?? 1;
+    const conv = factor > 1 ? ` (1=${factor} porsi)` : "";
+    return `${batch.kodeBatch} · ${batch.namaPangan} — sisa ${batch.stokTersedia} ${batch.satuan}${conv} · ${BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi)} · QC: ${qcLabels.get(qc) ?? qc}`;
   };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -202,13 +209,19 @@ export function KlaimFormView() {
               ) : null}
             </label>
             <label className="block text-sm font-semibold text-[#243c2d] md:col-span-2">
-              Catatan kebutuhan <span className="font-normal text-[#53675a]">(opsional)</span>
+              {isDarurat ? (
+                <>Alasan kebutuhan darurat <span className="font-normal text-rose-700">(wajib minimal 5 karakter untuk akuntabilitas override)</span></>
+              ) : (
+                <>Catatan kebutuhan <span className="font-normal text-[#53675a]">(opsional)</span></>
+              )}
               <textarea
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
                 rows={3}
                 maxLength={1000}
-                placeholder="Contoh: makan malam untuk 40 anak panti"
+                minLength={isDarurat ? 5 : undefined}
+                required={isDarurat}
+                placeholder={isDarurat ? "Jelaskan kondisi mendesak yang membenarkan prioritas DARURAT" : "Contoh: makan malam untuk 40 anak panti"}
                 className="batch-input"
               />
             </label>
@@ -263,7 +276,7 @@ export function KlaimFormView() {
                         </select>
                       </label>
                       <label className="block text-sm font-semibold text-[#243c2d]">
-                        Jumlah porsi
+                        Jumlah {selected?.satuan ? `(${selected.satuan})` : "satuan"}
                         <input
                           type="number"
                           min={1}
@@ -288,6 +301,9 @@ export function KlaimFormView() {
                       <div className="mt-2 flex flex-wrap gap-2 text-xs">
                         <span className="rounded-full bg-white px-2.5 py-0.5 text-[#365342] ring-1 ring-[#d9dedb]">
                           {selected.donatur?.nama ?? "Donatur"} · {selected.kategori?.nama ?? "Kategori"}
+                        </span>
+                        <span className="rounded-full bg-[#edf7f0] px-2.5 py-0.5 font-semibold text-[#107333]">
+                          Setara {porsi * (selected.porsiPerSatuan ?? 1)} porsi ({selected.porsiPerSatuan ?? 1} porsi/{selected.satuan})
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 font-semibold ${isBatchLayak(selected) ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>
                           {isBatchLayak(selected) ? "Layak diklaim" : "Tidak layak diklaim"}
@@ -314,7 +330,7 @@ export function KlaimFormView() {
                 <Plus className="h-4 w-4" aria-hidden="true" /> Tambah item batch
               </button>
               <p className="text-sm text-[#365342]">
-                Total: <span className="font-bold tabular-nums text-[#173b2a]">{totalPorsi}</span> porsi dari{" "}
+                Total: <span className="font-bold tabular-nums text-[#173b2a]">{totalPorsi}</span> porsi setara dari{" "}
                 <span className="tabular-nums">{rows.length}</span> item
                 {selectedMitra && totalPorsi > selectedMitra.kuotaHarianPorsi ? (
                   <span className="ml-2 font-semibold text-amber-700">

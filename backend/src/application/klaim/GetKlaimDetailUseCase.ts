@@ -1,10 +1,11 @@
 import type { AuthUser } from "../../domain/auth/AuthUser";
 import { AppError } from "../../domain/errors/AppError";
 import { KlaimEntity } from "../../domain/klaim/KlaimEntity";
-import type {
-  DetailKlaimItem,
-  KlaimDetailRecord,
-  KlaimKuotaInfo,
+import {
+  detailSetaraPorsi,
+  type DetailKlaimItem,
+  type KlaimDetailRecord,
+  type KlaimKuotaInfo,
 } from "../../domain/klaim/KlaimPangan";
 import type { AksiKlaim } from "../../domain/klaim/KlaimStateMachine";
 import type { IKlaimRepository } from "../../domain/klaim/ports/IKlaimRepository";
@@ -14,11 +15,13 @@ import type { IUseCase } from "../common/IUseCase";
 
 export interface KlaimDetailItemOutput extends Omit<DetailKlaimItem, "batch"> {
   isStokCukup: boolean;
+  setaraPorsi: number;
   batch: DetailKlaimItem["batch"] & ReturnType<typeof batchKelayakan>;
 }
 
 export interface KlaimDetailOutput extends Omit<KlaimDetailRecord, "details"> {
   totalPorsi: number;
+  totalUnit: number;
   kuotaHarian: KlaimKuotaInfo;
   details: KlaimDetailItemOutput[];
   allowedActions: AksiKlaim[];
@@ -55,10 +58,12 @@ export class GetKlaimDetailUseCase
     const details: KlaimDetailItemOutput[] = klaim.details.map((detail) => ({
       ...detail,
       isStokCukup: detail.batch.stokTersedia >= detail.jumlahPorsi,
+      setaraPorsi: detailSetaraPorsi(detail),
       batch: { ...detail.batch, ...batchKelayakan(detail.batch, now) },
     }));
 
-    const totalPorsi = details.reduce((sum, detail) => sum + detail.jumlahPorsi, 0);
+    const totalPorsi = details.reduce((sum, detail) => sum + detail.setaraPorsi, 0);
+    const totalUnit = details.reduce((sum, detail) => sum + detail.jumlahPorsi, 0);
     const kuotaHarianPorsi = klaim.mitraPenerima.kuotaHarianPorsi;
     const allowedActions = new KlaimEntity({
       id: klaim.id,
@@ -71,6 +76,7 @@ export class GetKlaimDetailUseCase
     return {
       ...klaim,
       totalPorsi,
+      totalUnit,
       kuotaHarian: {
         kuotaHarianPorsi,
         terpakaiHariIni,

@@ -14,7 +14,7 @@ const CATEGORIES = [
 
 const STEPS = [
   { title: "Bagikan surplus", description: "Donatur mencatat pangan yang tersedia.", icon: Sprout },
-  { title: "Periksa kelayakan", description: "Foodbank memastikan pangan aman.", icon: ClipboardCheck },
+  { title: "Periksa kelayakan", description: "Foodbank memeriksa kelayakan pangan.", icon: ClipboardCheck },
   { title: "Salurkan bersama", description: "Mitra mengajukan klaim dan mengambil pangan.", icon: PackageCheck },
 ] as const;
 

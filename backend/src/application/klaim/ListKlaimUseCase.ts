@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AuthUser } from "../../domain/auth/AuthUser";
 import { AppError } from "../../domain/errors/AppError";
 import {
+  detailSetaraPorsi,
   KLAIM_SORT_FIELDS,
   SORT_ORDERS,
   type KlaimRecord,
@@ -27,6 +28,7 @@ const klaimListQuery = klaimFilterSchema.extend({
 
 export interface KlaimListItem extends KlaimRecord {
   totalPorsi: number;
+  totalUnit: number;
 }
 
 export interface KlaimListOutput {
@@ -55,7 +57,8 @@ export class ListKlaimUseCase
     return {
       data: items.map((item) => ({
         ...item,
-        totalPorsi: item.details.reduce((sum, detail) => sum + detail.jumlahPorsi, 0),
+        totalPorsi: item.details.reduce((sum, detail) => sum + detailSetaraPorsi(detail), 0),
+        totalUnit: item.details.reduce((sum, detail) => sum + detail.jumlahPorsi, 0),
       })),
       meta: {
         total,

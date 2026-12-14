@@ -97,9 +97,13 @@ model BatchPangan {
   stokTersedia  Int
   stokMinimum   Int
   satuan        String
+  porsiPerSatuan Int                     @default(1)
   waktuDiterima DateTime                 @default(now())
   batasKonsumsi DateTime
   qcRevision    Int                      @default(0)
+  suhuPenyimpanan Float?
+  caraPenyimpanan String?
+  catatanQc       String?
   donatur       Donatur                  @relation(fields: [donaturId], references: [id], onDelete: Restrict)
   kategori      KategoriPangan           @relation(fields: [kategoriId], references: [id], onDelete: Restrict)
   hasilQc       HasilCekKelayakanBatch[]
@@ -145,6 +149,8 @@ model KlaimPangan {
   catatanKebutuhan String?
   alasanPenolakan  String?
   disetujuiPada    DateTime?
+  batasPengambilan DateTime?
+  diambilPada      DateTime?
   createdAt        DateTime              @default(now())
   updatedAt        DateTime              @updatedAt
   mitraPenerima    MitraPenerima         @relation(fields: [mitraPenerimaId], references: [id], onDelete: Restrict)
@@ -153,6 +159,7 @@ model KlaimPangan {
   logs             LogDistribusiPangan[]
 
   @@index([status])
+  @@index([status, batasPengambilan])
   @@index([prioritas])
   @@index([mitraPenerimaId])
   @@index([createdAt])
