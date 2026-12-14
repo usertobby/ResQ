@@ -136,12 +136,12 @@ export function MasterDataPage<T extends MasterRecord>({
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#138a45]">Administrasi ResQ</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173b2a]">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">{description}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Administrasi ResQ</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">{title}</h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#53675a]">{description}</p>
         </div>
         {!formOpen && (
-          <button onClick={openCreate} className="inline-flex items-center gap-2 rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#138a45]">
+          <button onClick={openCreate} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#107333] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0e5b2b]">
             <Plus className="h-4 w-4" aria-hidden="true" /> Tambah {noun}
           </button>
         )}
@@ -151,37 +151,37 @@ export function MasterDataPage<T extends MasterRecord>({
       {notice && <AlertBanner message={notice} variant="info" />}
 
       {formOpen && (
-        <form onSubmit={submit} className="rounded-xl border border-[#cfe2d1] bg-[#f3f8f1] p-5 sm:p-6">
+        <form onSubmit={submit} className="rounded-2xl border border-[#bbeaca] bg-[#edf7f0] p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-bold text-[#173b2a]">{editing ? `Ubah ${noun}` : `Tambah ${noun}`}</h2>
-            <button type="button" onClick={() => setFormOpen(false)} aria-label="Tutup formulir" className="rounded-md p-2 text-[#53675a] hover:bg-white"><X className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setFormOpen(false)} aria-label="Tutup formulir" className="rounded-lg p-2 text-[#53675a] hover:bg-white"><X className="h-4 w-4" /></button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {fields.map((field) => (
               <label key={field.key} className="block text-sm font-semibold text-[#243c2d]">
                 {field.label}
-                <input type={field.type ?? "text"} min={field.type === "number" ? 1 : undefined} required={field.required !== false} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 font-normal text-[#173b2a] outline-none focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15" />
+                <input type={field.type ?? "text"} min={field.type === "number" ? 1 : undefined} required={field.required !== false} value={form[field.key]} onChange={(event) => setForm((current) => ({ ...current, [field.key]: event.target.value }))} className="mt-1.5 w-full rounded-lg border border-[#cbd3ce] bg-white px-3 py-2.5 font-normal text-[#173b2a] outline-none focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15" />
               </label>
             ))}
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <button disabled={saving} className="rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139] disabled:opacity-60">{saving ? "Menyimpan..." : editing ? "Simpan perubahan" : `Simpan ${noun.toLowerCase()}`}</button>
-            <button type="button" onClick={() => setFormOpen(false)} className="rounded-lg border border-[#bdcfc0] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342]">Batal</button>
+            <button disabled={saving} className="min-h-10 rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b] disabled:opacity-60">{saving ? "Menyimpan..." : editing ? "Simpan perubahan" : `Simpan ${noun.toLowerCase()}`}</button>
+            <button type="button" onClick={() => setFormOpen(false)} className="min-h-10 rounded-lg border border-[#cbd3ce] bg-white px-4 py-2 text-sm font-semibold text-[#365342] hover:bg-[#f7faf8]">Batal</button>
           </div>
         </form>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[#dce8dc] bg-white">
-        <div className="flex items-center justify-between border-b border-[#e5eee5] px-5 py-4">
-          <div><h2 className="font-bold text-[#173b2a]">Daftar {title}</h2><p className="mt-0.5 text-xs text-[#617164]">{rows.length} data terdaftar</p></div>
-          <button type="button" onClick={() => void load()} className="text-sm font-semibold text-[#138a45] hover:underline">Muat ulang</button>
+      <div className="overflow-hidden rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)]">
+        <div className="flex items-center justify-between border-b border-[#e3e8e5] px-5 py-4">
+          <div><h2 className="font-bold text-[#173b2a]">Daftar {title}</h2><p className="mt-0.5 text-xs text-[#53675a]">{rows.length} data terdaftar</p></div>
+          <button type="button" onClick={() => void load()} className="text-sm font-semibold text-[#107333] hover:underline">Muat ulang</button>
         </div>
         {loading ? <div className="p-4"><LoadingState label={`Memuat ${title.toLowerCase()}...`} /></div> : rows.length === 0 ? (
-          <div className="p-5"><EmptyState title={`Belum ada ${title.toLowerCase()}`} description="Tambahkan data agar dapat digunakan dalam operasional ResQ." action={<button onClick={openCreate} className="rounded-lg bg-[#138a45] px-4 py-2 text-sm font-semibold text-white">Tambah {noun}</button>} /></div>
+          <div className="p-5"><EmptyState title={`Belum ada ${title.toLowerCase()}`} description="Tambahkan data agar dapat digunakan dalam operasional ResQ." action={<button onClick={openCreate} className="rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white">Tambah {noun}</button>} /></div>
         ) : (
           <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="bg-[#f3f8f1] text-xs uppercase tracking-wide text-[#53675a]"><tr>{fields.map((field) => <th key={field.key} className="px-5 py-3 font-bold">{field.label}</th>)}<th className="px-5 py-3 text-right">Aksi</th></tr></thead>
-            <tbody className="divide-y divide-[#edf2ed]">{rows.map((row) => <tr key={row.id} className="hover:bg-[#fbfdf9]">{fields.map((field) => <td key={field.key} className="px-5 py-4 text-[#365342]">{String((row as unknown as Record<string, unknown>)[field.key] ?? "-")}</td>)}<td className="px-5 py-4"><div className="flex justify-end gap-2"><button onClick={() => openEdit(row)} aria-label={`Ubah ${noun}`} className="rounded-md border border-[#dce8dc] p-2 text-[#245b36] hover:bg-[#e9f8df]"><Pencil className="h-4 w-4" /></button><button onClick={() => setDeleteTarget(row)} aria-label={`Hapus ${noun}`} className="rounded-md border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody>
+            <thead className="bg-[#edf7f0] text-xs uppercase tracking-wide text-[#365342]"><tr>{fields.map((field) => <th key={field.key} className="px-5 py-3 font-bold">{field.label}</th>)}<th className="px-5 py-3 text-right">Aksi</th></tr></thead>
+            <tbody className="divide-y divide-[#edf2ed]">{rows.map((row) => <tr key={row.id} className="hover:bg-[#f7faf8]">{fields.map((field) => <td key={field.key} className="px-5 py-4 text-[#365342]">{String((row as unknown as Record<string, unknown>)[field.key] ?? "-")}</td>)}<td className="px-5 py-4"><div className="flex justify-end gap-2"><button onClick={() => openEdit(row)} aria-label={`Ubah ${noun}`} className="rounded-lg border border-[#d9dedb] p-2 text-[#245b36] hover:bg-[#edf7f0]"><Pencil className="h-4 w-4" /></button><button onClick={() => setDeleteTarget(row)} aria-label={`Hapus ${noun}`} className="rounded-lg border border-rose-200 p-2 text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" /></button></div></td></tr>)}</tbody>
           </table></div>
         )}
       </div>

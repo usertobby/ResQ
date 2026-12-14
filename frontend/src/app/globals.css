@@ -1,26 +1,69 @@
 @import "tailwindcss";
 
-@layer components {
-  .batch-input {
-    @apply mt-1.5 w-full rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 font-normal text-[#173b2a] outline-none focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15;
+:root {
+  color-scheme: light;
+  --resq-green: #1bac4b;
+  --resq-primary: #107333;
+  --resq-primary-hover: #0e5b2b;
+  --resq-mint: #e9f8df;
+  --resq-secondary: #edf7f0;
+  --resq-yellow: #ffd037;
+  --resq-leaf-ink: #173b2a;
+  --resq-charcoal: #272727;
+  --resq-muted-ink: #53675a;
+  --resq-fresh-neutral: #f7faf8;
+  --resq-border: #d9dedb;
+  --resq-border-soft: #dce8dc;
+  --resq-input: #cbd3ce;
+  --resq-warning-bg: #fff6da;
+  --resq-warning-fg: #6b4e00;
+  --resq-warning-border: #f3dc99;
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--resq-charcoal) 6%, transparent);
+  --shadow-card-hover: 0 8px 24px -12px color-mix(in oklab, var(--resq-charcoal) 24%, transparent);
+  --shadow-raised: 0 16px 34px -24px color-mix(in oklab, var(--resq-charcoal) 45%, transparent);
+}
+
+@layer base {
+  body {
+    background-color: var(--resq-fresh-neutral);
+    color: var(--resq-leaf-ink);
+    font-family: "Geist", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: var(--resq-primary);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--resq-green);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }
 
-:root {
-  color-scheme: light;
-  --resq-green: #138a45;
-  --resq-mint: #e9f8df;
-  --resq-yellow: #f4d35e;
-  --resq-leaf-ink: #173b2a;
-  --resq-fresh-neutral: #f8faf7;
+@layer components {
+  .batch-input {
+    @apply mt-1.5 w-full rounded-lg border border-[#cbd3ce] bg-white px-3 py-2.5 text-sm font-normal text-[#173b2a] outline-none transition focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15 disabled:cursor-not-allowed disabled:bg-[#f0f3f1];
+  }
+
+  .skip-link {
+    @apply fixed left-4 top-3 z-[100] -translate-y-20 rounded-lg bg-[#173b2a] px-4 py-2 text-sm font-semibold text-white transition-transform focus:translate-y-0;
+  }
 }
 
-body {
-  background-color: var(--resq-fresh-neutral);
-  color: var(--resq-leaf-ink);
-}
-
-::selection {
-  background-color: var(--resq-green);
-  color: #ffffff;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

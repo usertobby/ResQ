@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, CircleHelp, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, CircleHelp, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import type { LoginCredentials } from "@/domain/auth/AuthTypes";
 import { DomainError } from "@/domain/errors/DomainError";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
@@ -32,6 +32,7 @@ export function LoginForm() {
   const { user, isLoading, login } = useAuth();
   const router = useRouter();
   const [credentials, setCredentials] = useState<LoginCredentials>({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [failure, setFailure] = useState<LoginFailure | null>(null);
 
@@ -78,17 +79,37 @@ export function LoginForm() {
   }
 
   return (
-    <section className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-[#dce8dc] bg-white shadow-sm md:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.8fr)]">
-      <div className="px-6 py-8 sm:px-10 sm:py-12">
-        <div className="mb-8 max-w-xl">
-          <p className="mb-2 text-sm font-bold uppercase tracking-[0.08em] text-[#138a45]">
+    <section className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-raised)] lg:grid-cols-[0.9fr_1.1fr]">
+      <aside className="relative hidden overflow-hidden bg-[#173b2a] lg:block">
+        <img
+          src="/images/resq-hero-barista.jpg"
+          alt="Staf bakery menata surplus pangan yang masih layak untuk disalurkan"
+          className="absolute inset-0 size-full object-cover object-center opacity-75"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#173b2a] via-[#173b2a]/50 to-[#173b2a]/15" />
+        <div className="relative flex h-full flex-col justify-end p-10 text-white">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#bbeaca]">
+            ResQ · Community Food Bank
+          </p>
+          <h2 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.03em]">
+            Selamatkan pangan layak. Pastikan aman sebelum dibagi.
+          </h2>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">
+            Satu sistem operasional teraudit untuk Donatur, Admin Foodbank, dan Mitra Penerima.
+          </p>
+        </div>
+      </aside>
+
+      <div className="px-6 py-8 sm:px-10 sm:py-10">
+        <div className="mb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
             Masuk ke ResQ
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-[#173b2a] sm:text-4xl">
+          <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.03em] text-[#173b2a] sm:text-3xl">
             Lanjutkan penyelamatan pangan
           </h1>
-          <p className="mt-3 text-base leading-7 text-[#53675a]">
-            Masuk untuk mengelola batch, pemeriksaan kelayakan, dan penyaluran pangan.
+          <p className="mt-2 text-sm leading-6 text-[#53675a]">
+            Masuk untuk mengelola batch surplus, pemeriksaan kelayakan 4 kriteria, dan penyaluran.
           </p>
         </div>
 
@@ -102,9 +123,9 @@ export function LoginForm() {
           </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-5">
+        <form onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-4">
           <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-semibold text-[#243c2d]">
+            <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-[#243c2d]">
               Email
             </label>
             <input
@@ -115,34 +136,44 @@ export function LoginForm() {
               required
               value={credentials.email}
               onChange={(event) => handleChange("email", event.target.value)}
-              className="w-full rounded-lg border border-[#bdcfc0] bg-white px-4 py-3 text-[#173b2a] outline-none transition focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15 disabled:cursor-not-allowed disabled:bg-[#f3f8f1]"
+              className="h-11 w-full rounded-lg border border-[#cbd3ce] bg-white px-4 text-sm text-[#173b2a] outline-none transition focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15 disabled:cursor-not-allowed disabled:bg-[#f0f3f1]"
               placeholder="nama@organisasi.id"
               disabled={isSubmitting}
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-2 block text-sm font-semibold text-[#243c2d]">
+            <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-[#243c2d]">
               Kata sandi
             </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={credentials.password}
-              onChange={(event) => handleChange("password", event.target.value)}
-              className="w-full rounded-lg border border-[#bdcfc0] bg-white px-4 py-3 text-[#173b2a] outline-none transition focus:border-[#138a45] focus:ring-4 focus:ring-[#138a45]/15 disabled:cursor-not-allowed disabled:bg-[#f3f8f1]"
-              placeholder="Masukkan kata sandi"
-              disabled={isSubmitting}
-            />
+            <div className="relative">
+              <input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                required
+                value={credentials.password}
+                onChange={(event) => handleChange("password", event.target.value)}
+                className="h-11 w-full rounded-lg border border-[#cbd3ce] bg-white pl-4 pr-11 text-sm text-[#173b2a] outline-none transition focus:border-[#107333] focus:ring-4 focus:ring-[#1bac4b]/15 disabled:cursor-not-allowed disabled:bg-[#f0f3f1]"
+                placeholder="Masukkan kata sandi"
+                disabled={isSubmitting}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-[#53675a] hover:bg-[#edf7f0] hover:text-[#173b2a]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#138a45] px-5 py-3.5 font-semibold text-white transition-colors hover:bg-[#0f7139] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#138a45] disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-52"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#107333] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b] disabled:cursor-wait disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
@@ -160,46 +191,41 @@ export function LoginForm() {
           </button>
         </form>
 
-        <p className="mt-6 flex items-start gap-2 text-sm leading-6 text-[#617164]">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#138a45]" aria-hidden="true" />
-          Sesi login tersimpan melalui cookie aman dan tetap aktif setelah halaman dimuat ulang.
+        <p className="mt-4 flex items-center gap-2 text-xs leading-5 text-[#53675a]">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#107333]" aria-hidden="true" />
+          Sesi login tersimpan lewat httpOnly cookie aman di localhost.
         </p>
+
+        <div className="mt-6 rounded-xl border border-[#ccebd6] bg-[#edf7f0] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-sm font-bold text-[#173b2a]">
+              <CheckCircle2 className="h-4 w-4 text-[#107333]" aria-hidden="true" />
+              Quick-Fill Akun Demo
+            </p>
+            <span className="flex items-center gap-1 text-xs text-[#365342]">
+              <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
+              Sandi: <strong>{DEMO_PASSWORD}</strong>
+            </span>
+          </div>
+
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => handleQuickFill(account.email)}
+                disabled={isSubmitting}
+                className="rounded-xl border border-[#ccebd6] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#107333] hover:bg-[#f7faf8] disabled:cursor-not-allowed disabled:opacity-60"
+                aria-label={`Isi kredensial demo ${account.label}`}
+              >
+                <span className="block text-sm font-semibold text-[#173b2a]">{account.label}</span>
+                <span className="mt-0.5 block break-all text-xs text-[#53675a]">{account.email}</span>
+                <span className="mt-0.5 block text-[11px] text-[#107333]">{account.context}</span>
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-
-      <aside className="border-t border-[#dce8dc] bg-[#e9f8df] px-6 py-8 sm:px-8 sm:py-10 md:border-l md:border-t-0">
-        <div className="mb-6">
-          <p className="flex items-center gap-2 text-lg font-bold text-[#173b2a]">
-            <CheckCircle2 className="h-5 w-5 text-[#138a45]" aria-hidden="true" />
-            Coba akun demo
-          </p>
-          <p className="mt-2 text-sm leading-6 text-[#53675a]">
-            Pilih peran untuk mengisi email dan kata sandi otomatis. Tombol ini tidak langsung
-            mengirim form.
-          </p>
-        </div>
-
-        <div className="grid gap-2.5">
-          {DEMO_ACCOUNTS.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              onClick={() => handleQuickFill(account.email)}
-              disabled={isSubmitting}
-              className="rounded-xl border border-[#cadfca] bg-white px-4 py-3 text-left transition-colors hover:border-[#138a45] hover:bg-[#f8fcf5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#138a45] disabled:cursor-not-allowed disabled:opacity-60"
-              aria-label={`Isi kredensial demo ${account.label}`}
-            >
-              <span className="block font-semibold text-[#173b2a]">{account.label}</span>
-              <span className="mt-0.5 block break-all text-xs text-[#617164]">{account.email}</span>
-              <span className="mt-1 block text-xs text-[#53675a]">{account.context}</span>
-            </button>
-          ))}
-        </div>
-
-        <p className="mt-5 flex items-start gap-2 text-xs leading-5 text-[#53675a]">
-          <CircleHelp className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          Semua akun demo menggunakan kata sandi <strong>password123</strong>.
-        </p>
-      </aside>
     </section>
   );
 }

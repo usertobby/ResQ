@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { useAuth } from "@/presentation/providers/AuthProvider";
 import type { Role } from "@/domain/auth/AuthTypes";
@@ -32,8 +32,8 @@ function isActivePath(pathname: string, href: string): boolean {
 
 function linkClass(active: boolean): string {
   return active
-    ? "rounded-full bg-[#138a45] px-4 py-2 text-sm font-semibold text-white"
-    : "rounded-full px-4 py-2 text-sm font-medium text-[#365342] transition-colors hover:bg-[#e9f8df] hover:text-[#173b2a]";
+    ? "rounded-full bg-[#107333] px-4 py-2 text-sm font-semibold text-white shadow-xs"
+    : "rounded-full px-4 py-2 text-sm font-medium text-[#365342] transition-colors hover:bg-[#edf7f0] hover:text-[#173b2a]";
 }
 
 export function RoleNavigation() {
@@ -88,15 +88,30 @@ export function RoleNavigation() {
   const homeLabel = pathname === "/login" ? "Beranda" : "Masuk";
 
   return (
-    <header className="border-b border-[#dce8dc] bg-white">
+    <header className="sticky top-0 z-30 border-b border-[#d9dedb] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:px-8">
-        <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="ResQ, beranda">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#138a45] text-sm font-extrabold text-white">
-            RQ
+        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="ResQ, beranda">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#1bac4b] text-white shadow-xs">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+              <path
+                d="M19 4C11.5 4 6.5 8.2 6.5 14.5c0 1.9.6 3.5 1.7 4.8 1.3 1.1 2.9 1.7 4.8 1.7 6.3 0 10.5-5 10.5-12.5 0-1.9-.6-3.4-1.5-4.5H19Z"
+                fill="currentColor"
+                fillOpacity="0.22"
+              />
+              <path
+                d="M19 4C11.5 4 6.5 8.2 6.5 14.5c0 2 .7 3.7 1.8 5M19 4c.9 1.1 1.5 2.6 1.5 4.5 0 7.5-4.2 12.5-10.5 12.5-1.8 0-3.4-.5-4.5-1.5M9.5 16.5c2.5-2.5 5-5 8-7.5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
           </span>
           <span>
-            <span className="block text-base font-bold leading-tight text-[#173b2a]">ResQ</span>
-            <span className="hidden text-xs text-[#617164] sm:block">
+            <span className="block text-base font-bold tracking-[-0.02em] leading-tight text-[#173b2a]">
+              ResQ
+            </span>
+            <span className="hidden text-xs text-[#53675a] sm:block">
               Penyelamatan surplus pangan
             </span>
           </span>
@@ -124,7 +139,7 @@ export function RoleNavigation() {
                       Master Data <ChevronDown className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </summary>
-                  <div className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-[#dce8dc] bg-white p-2 shadow-lg">
+                  <div className="absolute right-0 z-20 mt-2 w-52 rounded-xl border border-[#d9dedb] bg-white p-2 shadow-lg">
                     {MASTER_LINKS.map((item) => (
                       <Link
                         key={item.href}
@@ -132,7 +147,7 @@ export function RoleNavigation() {
                         className={`block rounded-lg px-3 py-2 text-sm ${
                           isActivePath(pathname, item.href)
                             ? "bg-[#e9f8df] font-semibold text-[#173b2a]"
-                            : "text-[#365342] hover:bg-[#f3f8f1]"
+                            : "text-[#365342] hover:bg-[#edf7f0]"
                         }`}
                         aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                         onClick={() => masterMenuRef.current?.removeAttribute("open")}
@@ -146,26 +161,29 @@ export function RoleNavigation() {
             </nav>
 
             <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <div className="max-w-[110px] text-right sm:max-w-40">
-                <p className="truncate text-xs font-semibold text-[#173b2a] sm:text-sm">{user.nama}</p>
-                <p className="truncate text-[10px] text-[#617164] sm:text-xs">
+              <div className="max-w-[125px] rounded-full bg-[#edf7f0] px-3 py-1.5 text-right sm:max-w-48">
+                <p className="truncate text-xs font-semibold text-[#173b2a] sm:text-sm">
+                  {user.nama}
+                </p>
+                <p className="truncate text-[10px] font-medium text-[#107333] sm:text-[11px]">
                   {ROLE_LABELS[user.role]}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-[#a9c5ae] px-3 py-2 text-sm font-semibold text-[#245b36] transition-colors hover:bg-[#e9f8df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#138a45]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#cbd3ce] bg-white px-3.5 py-2 text-sm font-semibold text-[#245b36] transition-colors hover:border-[#107333] hover:bg-[#edf7f0]"
               >
-                Keluar
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">Keluar</span>
               </button>
             </div>
 
             <details ref={mobileMenuRef} className="w-full lg:hidden">
-              <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-[#dce8dc] px-4 py-2 text-sm font-semibold text-[#173b2a] [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl border border-[#d9dedb] bg-[#f7faf8] px-4 py-2 text-sm font-semibold text-[#173b2a] [&::-webkit-details-marker]:hidden">
                 Menu navigasi <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </summary>
-              <nav aria-label="Navigasi utama" className="mt-2 grid gap-1 rounded-xl bg-[#f3f8f1] p-2">
+              <nav aria-label="Navigasi utama" className="mt-2 grid gap-1 rounded-xl border border-[#d9dedb] bg-[#edf7f0] p-2">
                 {PRIMARY_LINKS.map((item) => (
                   <Link
                     key={item.href}
@@ -177,8 +195,8 @@ export function RoleNavigation() {
                   </Link>
                 ))}
                 {user.role === "ADMIN_FOODBANK" ? (
-                  <div className="mt-2 border-t border-[#dce8dc] pt-2">
-                    <p className="px-4 pb-1 text-xs font-bold uppercase tracking-wide text-[#617164]">
+                  <div className="mt-2 border-t border-[#d9dedb] pt-2">
+                    <p className="px-4 pb-1 text-xs font-bold uppercase tracking-wide text-[#53675a]">
                       Master Data
                     </p>
                     {MASTER_LINKS.map((item) => (
@@ -187,8 +205,8 @@ export function RoleNavigation() {
                         href={item.href}
                         className={`block rounded-lg px-4 py-2 text-sm ${
                           isActivePath(pathname, item.href)
-                            ? "bg-[#e9f8df] font-semibold text-[#173b2a]"
-                            : "text-[#365342] hover:bg-white"
+                            ? "bg-white font-semibold text-[#173b2a]"
+                            : "text-[#365342] hover:bg-white/80"
                         }`}
                         aria-current={isActivePath(pathname, item.href) ? "page" : undefined}
                       >
@@ -201,15 +219,15 @@ export function RoleNavigation() {
             </details>
           </>
         ) : (
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2.5">
             {isLoading ? (
-              <span role="status" className="text-sm text-[#617164]">
+              <span role="status" className="text-sm text-[#53675a]">
                 Memeriksa sesi...
               </span>
             ) : (
               <Link
                 href={pathname === "/login" ? "/" : "/login"}
-                className="rounded-full bg-[#138a45] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0f7139] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#138a45]"
+                className="inline-flex min-h-10 items-center rounded-full bg-[#107333] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]"
               >
                 {homeLabel}
               </Link>
