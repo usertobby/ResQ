@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Typecheck, tests, build, and API scenarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: resq_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d resq_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/resq_ci?schema=public
+      JWT_SECRET: ci-only-secret-not-used-outside-tests
+      NODE_ENV: test
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Install backend dependencies
+        run: bun install --cwd backend --frozen-lockfile
+      - name: Install frontend dependencies
+        run: bun install --cwd frontend --frozen-lockfile
+      - name: Generate Prisma client
+        run: bun run db:generate
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Unit tests
+        run: bun run test
+      - name: Build
+        run: bun run build
+      - name: Apply migrations to disposable database
+        run: bunx --cwd backend prisma migrate deploy
+      - name: Transaction and API scenarios
+        run: bun run test:scenarios
