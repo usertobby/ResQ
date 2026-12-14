@@ -5,7 +5,6 @@ import { createContainer } from "../src/composition/container";
 import { STATUS_KLAIM, type StatusKlaim } from "../src/domain/klaim/KlaimStateMachine";
 
 const PASSWORD = "password123";
-const APPROVED_STATUSES: StatusKlaim[] = ["DISETUJUI_DISIAPKAN", "DIAMBIL_MITRA"];
 
 interface ErrorPayload {
   message: string;
@@ -29,11 +28,12 @@ interface ClaimDetailResponse {
   nomorKlaim: string;
   status: StatusKlaim;
   prioritas: "REGULER" | "DARURAT";
+  batasPengambilan: string | null;
   details: Array<{
     batchId: number;
     jumlahPorsi: number;
     statusVerifikasiItem: string;
-    batch: { kodeBatch: string; stokTersedia: number };
+    batch: { kodeBatch: string; stokTersedia: number; porsiPerSatuan: number };
   }>;
   logs: Array<{ aksi: string; ringkasanPerubahan: string }>;
 }
@@ -46,9 +46,22 @@ interface ClaimListResponse {
 interface DashboardResponse {
   totalKlaim: number;
   totalPorsiDiminta: number;
-  totalPorsiTerselamatkan: number;
+  totalPorsiDisiapkan: number;
+  totalPorsiDiambil: number;
   byStatus: Array<{ status: StatusKlaim; count: number }>;
   byPrioritas: Array<{ prioritas: "REGULER" | "DARURAT"; count: number }>;
+  satuanBreakdown: unknown[];
+  dampak: {
+    porsiKedaluwarsaStok: number;
+    porsiGagalQc: number;
+    klaimMenungguAmbil: number;
+    klaimLewatTenggat: number;
+    porsiLewatTenggat: number;
+    klaimNoShow: number;
+    rataRataJamTungguPersetujuan: number | null;
+    rataRataJamTungguPengambilan: number | null;
+    rasioPenyaluranPersen: number | null;
+  };
   peringatanBatch: Record<string, unknown[]>;
   recentLogs: unknown[];
   generatedAt: string;
@@ -220,6 +233,7 @@ async function main() {
           stokAwal: 20,
           stokMinimum: 5,
           satuan: "Kotak",
+          porsiPerSatuan: 2,
           waktuDiterima: new Date().toISOString(),
           batasKonsumsi: hoursFromNow(24),
         },
@@ -231,7 +245,12 @@ async function main() {
         method: "PUT",
         token: adminToken,
         headers: { "X-QC-Revision": String(created.body.qcRevision) },
-        body: kriteria.map((item) => ({ kriteriaId: item.id, hasil: "LULUS" })),
+        body: {
+          checks: kriteria.map((item) => ({ kriteriaId: item.id, hasil: "LULUS" })),
+          suhuPenyimpanan: 21.5,
+          caraPenyimpanan: "Wadah bakery tertutup suhu ruang sejuk",
+          catatanQc: "Kondisi kemasan baik, tekstur empuk, tidak berjamur.",
+        },
       });
       check(qc.status === 200, `ADMIN gagal menyimpan 4 hasil QC (${qc.status}).`);
 
@@ -252,6 +271,7 @@ async function main() {
       check(approved.status === 200, `Persetujuan klaim gagal (${approved.status}).`);
       const approvedBody = approved.body as ClaimDetailResponse;
       check(approvedBody.status === "DISETUJUI_DISIAPKAN", "Status klaim harus DISETUJUI_DISIAPKAN.");
+      check(Boolean(approvedBody.batasPengambilan), "Klaim disetujui wajib menetapkan batasPengambilan.");
       check(
         approvedBody.details.every((item) => item.statusVerifikasiItem === "LAYAK"),
         "Semua item harus berstatus LAYAK setelah disetujui.",
@@ -333,6 +353,16 @@ async function main() {
       check((regularQuota.body as ErrorPayload).code === "QUOTA_EXCEEDED", "Kode error harus QUOTA_EXCEEDED.");
       equal(await batchStock(quotaBatch.id), quotaBatchBefore, "Stok tidak boleh berubah saat kuota REGULER ditolak.");
 
+      const emergencyWithoutReason = await request<ErrorPayload>("/klaim", {
+        method: "POST",
+        token: mitraSinggahToken,
+        body: { prioritas: "DARURAT", items: [{ batchId: quotaBatch.id, jumlahPorsi: 5 }] },
+      });
+      check(
+        emergencyWithoutReason.status === 400,
+        `DARURAT tanpa alasan wajib 400, diterima ${emergencyWithoutReason.status}.`,
+      );
+
       const emergencyClaim = await createClaim(
         mitraSinggahToken,
         [{ batchId: quotaBatch.id, jumlahPorsi: 21 }],
@@ -411,7 +441,12 @@ async function main() {
         method: "PUT",
         token: donaturToken,
         headers: { "X-QC-Revision": "0" },
-        body: kriteria.map((item) => ({ kriteriaId: item.id, hasil: "LULUS" })),
+        body: {
+          checks: kriteria.map((item) => ({ kriteriaId: item.id, hasil: "LULUS" })),
+          suhuPenyimpanan: 4.5,
+          caraPenyimpanan: "Chiller 4°C",
+          catatanQc: "Percobaan tidak berizin",
+        },
       });
       check(donorQc.status === 403, `DONATUR ke PUT /qc harus 403, diterima ${donorQc.status}.`);
 
@@ -421,13 +456,63 @@ async function main() {
       });
       check(mitraApprove.status === 403, `MITRA ke PATCH /setujui harus 403, diterima ${mitraApprove.status}.`);
 
+      const verifyCancelClaim = await createClaim(mitraPantiToken, [
+        { batchId: concurrentBatch.id, jumlahPorsi: 2 },
+      ]);
+      await verifyClaim(verifyCancelClaim.id, adminToken);
+      const beforeVerifyRace = await batchStock(concurrentBatch.id);
+      const [raceApprove, raceCancel] = await Promise.all([
+        approveClaim(verifyCancelClaim.id, adminToken),
+        cancelClaim(verifyCancelClaim.id, mitraPantiToken, "Batal saat diverifikasi bersamaan setujui"),
+      ]);
+      const raceStatuses = [raceApprove.status, raceCancel.status].sort((a, b) => a - b);
+      equal(raceStatuses, [200, 409], "Race approve vs cancel saat DIVERIFIKASI harus 200 dan 409.");
+      if (raceApprove.status === 200) {
+        await request(`/klaim/${verifyCancelClaim.id}/batalkan`, {
+          method: "PATCH",
+          token: adminToken,
+          body: { alasan: "Bersihkan klaim hasil uji race condition" },
+        });
+      }
+      equal(await batchStock(concurrentBatch.id), beforeVerifyRace, "Stok tetap konsisten setelah race DIVERIFIKASI.");
+
+      const overdueList = await request<ClaimListResponse>("/klaim?status=DISETUJUI_DISIAPKAN&limit=20", {
+        token: adminToken,
+      });
+      const overdueTarget = overdueList.body.data.find(
+        (item) => item.batasPengambilan && new Date(item.batasPengambilan).getTime() <= Date.now(),
+      );
+      check(Boolean(overdueTarget), "Seed harus memiliki minimal 1 klaim DISETUJUI_DISIAPKAN lewat tenggat.");
+
+      const overduePickup = await request<ErrorPayload>(`/klaim/${overdueTarget!.id}/ambil`, {
+        method: "PATCH",
+        token: adminToken,
+      });
+      check(overduePickup.status === 422, `Ambil klaim lewat tenggat harus 422, diterima ${overduePickup.status}.`);
+      check(
+        overduePickup.body.code === "PICKUP_DEADLINE_EXCEEDED",
+        `Kode error ambil lewat tenggat harus PICKUP_DEADLINE_EXCEEDED, diterima ${overduePickup.body.code}.`,
+      );
+
+      const releasedOverdue = await request<{
+        releasedCount: number;
+        restockedPorsi: number;
+        releasedClaimNumbers: string[];
+      }>("/klaim/release-overdue", {
+        method: "POST",
+        token: adminToken,
+        body: {},
+      });
+      check(releasedOverdue.status === 200, `Release overdue harus 200, diterima ${releasedOverdue.status}.`);
+      check(releasedOverdue.body.releasedCount >= 1, "Minimal 1 klaim seed lewat tenggat harus dilepas.");
+
       checks.push("Skenario 2a: rollback multi-item BATCH-ROLLBACK-THIN (422)");
       checks.push("Skenario 2b: batch kedaluwarsa BATCH-EXPIRED-01 (422)");
       checks.push("Skenario 2c: batch gagal QC BATCH-QC-GAGAL-01 (422)");
       checks.push("Skenario 2d: batch belum QC BATCH-BELUM-QC-01 (422)");
-      checks.push("Skenario 2e: kuota REGULER 422 vs DARURAT 200 + [OVERRIDE KUOTA DARURAT]");
-      checks.push("Skenario 2f: dua persetujuan paralel (Promise.all) → 200 & 409, stok sekali");
-      checks.push("Skenario 2g: restock cerdas + anti-restock ganda (409)");
+      checks.push("Skenario 2e: kuota REGULER 422 vs DARURAT 200 (alasan wajib) + [OVERRIDE KUOTA DARURAT]");
+      checks.push("Skenario 2f: dua persetujuan paralel & race cancel vs approve pada DIVERIFIKASI → 200 & 409");
+      checks.push("Skenario 2g: restock cerdas + anti-restock ganda (409) + lepas klaim no-show");
       checks.push("Skenario 2h: RBAC 403 untuk DONATUR QC dan MITRA setujui");
     }
 
@@ -465,18 +550,22 @@ async function main() {
           ["DARURAT", 0],
         ]);
         let totalPorsiDiminta = 0;
-        let totalPorsiTerselamatkan = 0;
+        let totalPorsiDisiapkan = 0;
+        let totalPorsiDiambil = 0;
         for (const row of rows) {
           byStatus.set(row.status, (byStatus.get(row.status) ?? 0) + 1);
           byPrioritas.set(row.prioritas, (byPrioritas.get(row.prioritas) ?? 0) + 1);
           for (const detail of row.details) {
-            totalPorsiDiminta += detail.jumlahPorsi;
-            if (APPROVED_STATUSES.includes(row.status)) {
-              totalPorsiTerselamatkan += detail.jumlahPorsi;
+            const setara = detail.jumlahPorsi * detail.batch.porsiPerSatuan;
+            totalPorsiDiminta += setara;
+            if (row.status === "DISETUJUI_DISIAPKAN") {
+              totalPorsiDisiapkan += setara;
+            } else if (row.status === "DIAMBIL_MITRA") {
+              totalPorsiDiambil += setara;
             }
           }
         }
-        return { byStatus, byPrioritas, totalPorsiDiminta, totalPorsiTerselamatkan };
+        return { byStatus, byPrioritas, totalPorsiDiminta, totalPorsiDisiapkan, totalPorsiDiambil };
       }
 
       for (const [label, query] of [
@@ -513,9 +602,22 @@ async function main() {
           `totalPorsiDiminta ${label} harus sama.`,
         );
         equal(
-          dashboard.body.totalPorsiTerselamatkan,
-          expected.totalPorsiTerselamatkan,
-          `totalPorsiTerselamatkan ${label} harus sama.`,
+          dashboard.body.totalPorsiDisiapkan,
+          expected.totalPorsiDisiapkan,
+          `totalPorsiDisiapkan ${label} harus sama.`,
+        );
+        equal(
+          dashboard.body.totalPorsiDiambil,
+          expected.totalPorsiDiambil,
+          `totalPorsiDiambil ${label} harus sama.`,
+        );
+        check(
+          Array.isArray(dashboard.body.satuanBreakdown) && dashboard.body.satuanBreakdown.length >= 4,
+          "satuanBreakdown harus merinci satuan fisik.",
+        );
+        check(
+          typeof dashboard.body.dampak.porsiKedaluwarsaStok === "number",
+          "dampak.porsiKedaluwarsaStok harus berupa angka.",
         );
         check(dashboard.body.byStatus.length === 6, "byStatus harus selalu memuat 6 status.");
         check(dashboard.body.recentLogs.length <= 8, "recentLogs maksimal 8 entri.");
