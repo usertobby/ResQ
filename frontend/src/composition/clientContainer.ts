@@ -3,6 +3,14 @@ import { LoginUseCase } from "@/application/auth/LoginUseCase";
 import { LogoutUseCase } from "@/application/auth/LogoutUseCase";
 import { GetDashboardSummaryUseCase } from "@/application/dashboard/GetDashboardSummaryUseCase";
 import { CreateKlaimUseCase } from "@/application/klaim/CreateKlaimUseCase";
+import {
+  ApproveKlaimUseCase,
+  CancelKlaimUseCase,
+  GetKlaimDetailUseCase,
+  PickupKlaimUseCase,
+  RejectKlaimUseCase,
+  VerifyKlaimUseCase,
+} from "@/application/klaim/KlaimDetailUseCases";
 import { ListKlaimUseCase } from "@/application/klaim/ListKlaimUseCase";
 import {
   CreateMasterUseCase,
@@ -87,5 +95,11 @@ export const clientContainer = {
   klaim: {
     list: new ListKlaimUseCase(klaimRepository),
     create: new CreateKlaimUseCase(klaimRepository),
+    detail: new GetKlaimDetailUseCase(klaimRepository),
+    verify: new VerifyKlaimUseCase(klaimRepository),
+    approve: new ApproveKlaimUseCase(klaimRepository),
+    reject: new RejectKlaimUseCase(klaimRepository),
+    pickup: new PickupKlaimUseCase(klaimRepository),
+    cancel: new CancelKlaimUseCase(klaimRepository),
   },
 };
