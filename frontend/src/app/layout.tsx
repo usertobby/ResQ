@@ -6,7 +6,8 @@ import { RoleNavigation } from "@/presentation/components/navigation/RoleNavigat
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ResQ — Penyelamatan & Penyaluran Surplus Pangan",
+  icons: { icon: { url: "/images/resq-logo-leaf-inverted.svg", type: "image/svg+xml", sizes: "any" } },
+  title: "ResQ",
   description:
     "Platform Community Food Bank untuk pencatatan surplus pangan, uji kelayakan (QC), dan penyaluran teraudit.",
 };
