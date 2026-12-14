@@ -20,7 +20,7 @@ export function Pagination({ page, totalPages, total, limit, onPageChange, disab
   return (
     <nav
       aria-label="Navigasi halaman"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dce8dc] bg-white px-4 py-3"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] px-4 py-3"
     >
       <p className="text-sm text-[#53675a]">
         Menampilkan <span className="font-semibold tabular-nums text-[#173b2a]">{from}–{to}</span> dari{" "}
@@ -34,7 +34,7 @@ export function Pagination({ page, totalPages, total, limit, onPageChange, disab
           onClick={() => onPageChange(page - 1)}
           disabled={disabled || page <= 1}
           aria-label="Halaman sebelumnya"
-          className={`${buttonClass} border-[#bdcfc0] bg-white text-[#365342] hover:bg-[#e9f8df]`}
+          className={`${buttonClass} border-[#cbd3ce] bg-white text-[#365342] hover:bg-[#edf7f0]`}
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -47,8 +47,8 @@ export function Pagination({ page, totalPages, total, limit, onPageChange, disab
             aria-current={item === page ? "page" : undefined}
             className={`${buttonClass} ${
               item === page
-                ? "border-[#138a45] bg-[#138a45] text-white disabled:opacity-100"
-                : "border-[#bdcfc0] bg-white text-[#365342] hover:bg-[#e9f8df]"
+                ? "border-[#107333] bg-[#107333] text-white disabled:opacity-100"
+                : "border-[#cbd3ce] bg-white text-[#365342] hover:bg-[#edf7f0]"
             }`}
           >
             {item}
@@ -59,7 +59,7 @@ export function Pagination({ page, totalPages, total, limit, onPageChange, disab
           onClick={() => onPageChange(page + 1)}
           disabled={disabled || page >= totalPages}
           aria-label="Halaman berikutnya"
-          className={`${buttonClass} border-[#bdcfc0] bg-white text-[#365342] hover:bg-[#e9f8df]`}
+          className={`${buttonClass} border-[#cbd3ce] bg-white text-[#365342] hover:bg-[#edf7f0]`}
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

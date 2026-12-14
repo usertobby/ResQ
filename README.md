@@ -89,11 +89,11 @@ All three mandatory scenarios were run manually in the browser at `http://localh
 | Filter | Dashboard total | Claim list (all pages) | Portions (dashboard = list) |
 | :--- | :---: | :---: | :---: |
 | (none) | 31 | 31 (4 pages) | 212 = 212 |
-| `status=DIBATALKAN` | 5 | 5 | 23 = 23 |
-| `prioritas=DARURAT` | 7 | 7 | 49 = 49 |
-| `mitraPenerimaId=3` | 8 | 8 | 92 = 92 |
-| `kategoriId=1` | 12 | 12 (2 pages) | 66 = 66 |
-| `donaturId=2&prioritas=REGULER` | 19 | 19 (2 pages) | 139 = 139 |
+| Status = Dibatalkan | 5 | 5 | 23 = 23 |
+| Prioritas = Darurat | 7 | 7 | 49 = 49 |
+| Mitra = Rumah Singgah Harapan | 8 | 8 | 92 = 92 |
+| Kategori = Roti & Bakery | 12 | 12 (2 pages) | 66 = 66 |
+| Donatur = Hotel Majapahit Kitchen + Prioritas = Reguler | 19 | 19 (2 pages) | 139 = 139 |
 
 - On the fresh seed, the 24 claims are shown 10 per page across pages 1–3, and the *Lihat di Daftar Terfilter* button on the dashboard opens `/klaim` with the same filters.
 

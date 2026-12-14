@@ -161,8 +161,8 @@ export function KlaimListView() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#138a45]">Penyaluran pangan</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173b2a]">Daftar Klaim Pangan</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Penyaluran pangan</p>
+          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
             Cari, saring, dan urutkan klaim. Seluruh filter tersimpan di URL sehingga tautan dapat
             dibagikan dan dibuka ulang dengan hasil yang sama.
@@ -171,7 +171,7 @@ export function KlaimListView() {
         {canCreate ? (
           <Link
             href="/klaim/baru"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139]"
+            className="inline-flex items-center gap-2 min-h-10 rounded-lg bg-[#107333] px-4 py-2.5 transition-colors text-sm font-semibold text-white hover:bg-[#0e5b2b]"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Ajukan Klaim Baru
@@ -179,12 +179,12 @@ export function KlaimListView() {
         ) : null}
       </header>
 
-      <div className="space-y-3 rounded-xl border border-[#dce8dc] bg-white p-4">
+      <div className="space-y-3 rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-4">
         <form onSubmit={submitSearch} className="flex flex-wrap items-end gap-2">
           <label className="min-w-64 flex-1 text-sm font-semibold text-[#243c2d]">
             Cari klaim
             <span className="relative block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 mt-0.5 h-4 w-4 -translate-y-1/2 text-[#617164]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 mt-0.5 h-4 w-4 -translate-y-1/2 text-[#53675a]" aria-hidden="true" />
               <input
                 type="search"
                 value={searchInput}
@@ -194,13 +194,13 @@ export function KlaimListView() {
               />
             </span>
           </label>
-          <button className="rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139]">
+          <button className="min-h-10 rounded-lg bg-[#107333] px-4 py-2.5 transition-colors text-sm font-semibold text-white hover:bg-[#0e5b2b]">
             Cari
           </button>
           <button
             type="button"
             onClick={resetAll}
-            className="rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#e9f8df]"
+            className="rounded-lg border border-[#cbd3ce] bg-white px-3 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]"
           >
             Reset semua
           </button>
@@ -250,7 +250,7 @@ export function KlaimListView() {
           <button
             type="button"
             onClick={() => pushParams({ sortOrder: sortOrder === "desc" ? "asc" : "desc" }, true)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#e9f8df]"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]"
             aria-label={`Arah urutan: ${sortOrder === "desc" ? "menurun" : "menaik"}. Klik untuk membalik.`}
           >
             {sortOrder === "desc" ? (
@@ -286,7 +286,7 @@ export function KlaimListView() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="rounded-lg bg-[#138a45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f7139]"
+                className="rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e5b2b]"
               >
                 Hapus semua filter
               </button>
@@ -295,9 +295,9 @@ export function KlaimListView() {
         />
       ) : (
         <>
-          <div className={`overflow-x-auto rounded-xl border border-[#dce8dc] bg-white ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
+          <div className={`overflow-x-auto rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
             <table className="min-w-full divide-y divide-[#edf2ed] text-sm">
-              <thead className="bg-[#f3f8f1] text-left text-xs font-bold uppercase tracking-wide text-[#617164]">
+              <thead className="bg-[#edf7f0] text-left text-xs font-bold uppercase tracking-wide text-[#365342]">
                 <tr>
                   <th scope="col" className="px-4 py-3">Nomor klaim</th>
                   <th scope="col" className="px-4 py-3">Mitra penerima</th>
@@ -311,13 +311,13 @@ export function KlaimListView() {
               </thead>
               <tbody className="divide-y divide-[#edf2ed]">
                 {result.data.map((klaim) => (
-                  <tr key={klaim.id} className="hover:bg-[#fbfdf9]">
-                    <td className="px-4 py-3 font-mono text-xs font-bold text-[#138a45]">
+                  <tr key={klaim.id} className="hover:bg-[#f7faf8]">
+                    <td className="px-4 py-3 font-mono text-xs font-bold text-[#107333]">
                       <Link href={`/klaim/${klaim.id}`} className="hover:underline">{klaim.nomorKlaim}</Link>
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-semibold text-[#173b2a]">{klaim.mitraPenerima?.nama ?? "—"}</p>
-                      <p className="text-xs text-[#617164]">{klaim.mitraPenerima?.kota ?? ""}</p>
+                      <p className="text-xs text-[#53675a]">{klaim.mitraPenerima?.kota ?? ""}</p>
                     </td>
                     <td className="px-4 py-3"><PrioritasBadge prioritas={klaim.prioritas} /></td>
                     <td className="px-4 py-3"><StatusBadge status={klaim.status} /></td>
@@ -333,7 +333,7 @@ export function KlaimListView() {
                     <td className="px-4 py-3 text-right">
                       <Link
                         href={`/klaim/${klaim.id}`}
-                        className="rounded-lg border border-[#bdcfc0] px-3 py-1.5 text-xs font-semibold text-[#245b36] hover:bg-[#e9f8df]"
+                        className="rounded-lg border border-[#cbd3ce] px-3 py-1.5 text-xs font-semibold text-[#245b36] hover:bg-[#edf7f0]"
                       >
                         Detail
                       </Link>

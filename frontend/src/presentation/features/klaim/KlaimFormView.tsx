@@ -134,7 +134,7 @@ export function KlaimFormView() {
           message="Hanya mitra penerima dan admin food bank yang dapat mengajukan klaim."
           code="ROLE_NOT_ALLOWED"
         />
-        <Link href="/klaim" className="text-sm font-semibold text-[#138a45] hover:underline">
+        <Link href="/klaim" className="text-sm font-semibold text-[#107333] hover:underline">
           Kembali ke daftar klaim
         </Link>
       </section>
@@ -144,10 +144,10 @@ export function KlaimFormView() {
   return (
     <section className="space-y-6">
       <header>
-        <Link href="/klaim" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#138a45] hover:underline">
+        <Link href="/klaim" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#107333] hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Daftar klaim
         </Link>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#173b2a]">Ajukan Klaim Baru</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Ajukan Klaim Baru</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
           Satu klaim dapat memuat beberapa batch pangan sekaligus. Stok baru dipotong saat admin
           menyetujui klaim.
@@ -172,7 +172,7 @@ export function KlaimFormView() {
         <LoadingState label="Memuat pilihan prioritas, mitra, dan batch..." />
       ) : (
         <form onSubmit={submit} className="space-y-6">
-          <div className="grid gap-4 rounded-xl border border-[#dce8dc] bg-white p-5 md:grid-cols-2">
+          <div className="grid gap-4 rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-5 md:grid-cols-2">
             <label className="block text-sm font-semibold text-[#243c2d]">
               Prioritas
               <select value={prioritas} onChange={(e) => setPrioritas(e.target.value)} className="batch-input" required>
@@ -187,7 +187,7 @@ export function KlaimFormView() {
                 value={mitraPenerimaId}
                 onChange={(e) => setMitraPenerimaId(e.target.value)}
                 disabled={isMitra}
-                className="batch-input disabled:bg-[#f3f8f1]"
+                className="batch-input disabled:bg-[#f7faf8]"
                 required={!isMitra}
               >
                 <option value="">Pilih mitra penerima</option>
@@ -196,14 +196,14 @@ export function KlaimFormView() {
                 ))}
               </select>
               {selectedMitra ? (
-                <span className="mt-1 block text-xs font-normal text-[#617164]">
+                <span className="mt-1 block text-xs font-normal text-[#53675a]">
                   Kuota harian {selectedMitra.kuotaHarianPorsi} porsi · {selectedMitra.jumlahPenerimaManfaat} penerima manfaat
                   {isMitra ? " · terkunci ke organisasi Anda" : ""}
                 </span>
               ) : null}
             </label>
             <label className="block text-sm font-semibold text-[#243c2d] md:col-span-2">
-              Catatan kebutuhan <span className="font-normal text-[#617164]">(opsional)</span>
+              Catatan kebutuhan <span className="font-normal text-[#53675a]">(opsional)</span>
               <textarea
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
@@ -215,11 +215,11 @@ export function KlaimFormView() {
             </label>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-[#dce8dc] bg-white p-5">
+          <div className="space-y-4 rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-[#173b2a]">Item batch pangan</h2>
-                <p className="text-xs text-[#617164]">
+                <p className="text-xs text-[#53675a]">
                   {visibleBatches.length} dari {batches.length} batch ditampilkan.
                 </p>
               </div>
@@ -228,7 +228,7 @@ export function KlaimFormView() {
                   type="checkbox"
                   checked={showAll}
                   onChange={(e) => setShowAll(e.target.checked)}
-                  className="h-4 w-4 accent-[#138a45]"
+                  className="h-4 w-4 accent-[#107333]"
                 />
                 Tampilkan semua batch (termasuk kedaluwarsa, gagal/belum QC)
               </label>
@@ -245,7 +245,7 @@ export function KlaimFormView() {
                 const listed = selected && !visibleBatches.includes(selected) ? [selected, ...visibleBatches] : visibleBatches;
                 const porsi = Number(row.jumlahPorsi) || 0;
                 return (
-                  <li key={row.key} className="rounded-lg border border-[#e5eee5] bg-[#fbfdf9] p-3">
+                  <li key={row.key} className="rounded-lg border border-[#d9dedb] bg-[#f7faf8] p-3">
                     <div className="grid gap-3 md:grid-cols-[1fr_9rem_auto] md:items-end">
                       <label className="block text-sm font-semibold text-[#243c2d]">
                         Batch #{index + 1}
@@ -287,7 +287,7 @@ export function KlaimFormView() {
                     </div>
                     {selected ? (
                       <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[#365342] ring-1 ring-[#dce8dc]">
+                        <span className="rounded-full bg-white px-2.5 py-0.5 text-[#365342] ring-1 ring-[#d9dedb]">
                           {selected.donatur?.nama ?? "Donatur"} · {selected.kategori?.nama ?? "Kategori"}
                         </span>
                         <span className={`rounded-full px-2.5 py-0.5 font-semibold ${isBatchLayak(selected) ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"}`}>
@@ -310,7 +310,7 @@ export function KlaimFormView() {
                 type="button"
                 onClick={() => setRows((current) => [...current, newRow()])}
                 disabled={rows.length >= batches.length}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#edf7f0] disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" /> Tambah item batch
               </button>
@@ -327,13 +327,13 @@ export function KlaimFormView() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <Link href="/klaim" className="rounded-lg border border-[#bdcfc0] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#e9f8df]">
+            <Link href="/klaim" className="rounded-lg border border-[#cbd3ce] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]">
               Batal
             </Link>
             <button
               type="submit"
               disabled={submitting || !!loadError}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#138a45] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#107333] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0e5b2b] disabled:cursor-wait disabled:opacity-60"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
               {submitting ? "Mengajukan..." : "Ajukan Klaim"}

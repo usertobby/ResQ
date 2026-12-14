@@ -33,7 +33,7 @@ interface ActionConfig {
 }
 
 function actionConfig(aksi: AksiKlaim, klaim: KlaimDetail): ActionConfig {
-  const primary = "bg-[#138a45] text-white hover:bg-[#0f7139]";
+  const primary = "bg-[#107333] text-white hover:bg-[#0e5b2b]";
   const danger = "border border-rose-300 bg-white text-rose-700 hover:bg-rose-50";
   switch (aksi) {
     case "MULAI_VERIFIKASI":
@@ -181,7 +181,7 @@ export function KlaimDetailView({ id }: { id: number }) {
         <EmptyState
           title="Klaim tidak dapat ditampilkan"
           description="Klaim mungkin tidak ada atau Anda tidak memiliki akses ke klaim ini."
-          action={<Link href="/klaim" className="rounded-lg bg-[#138a45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0f7139]">Kembali ke daftar</Link>}
+          action={<Link href="/klaim" className="rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0e5b2b]">Kembali ke daftar</Link>}
         />
       </section>
     );
@@ -195,7 +195,7 @@ export function KlaimDetailView({ id }: { id: number }) {
 
   return (
     <section className="space-y-6">
-      <Link href="/klaim" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#138a45] hover:underline">
+      <Link href="/klaim" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#107333] hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Daftar klaim
       </Link>
 
@@ -209,15 +209,15 @@ export function KlaimDetailView({ id }: { id: number }) {
       {success ? <AlertBanner variant="info" message={success} /> : null}
       {loadError ? <AlertBanner variant="warning" message={loadError.message} /> : null}
 
-      <header className="rounded-xl border border-[#dce8dc] bg-white p-5">
+      <header className="rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-bold text-[#138a45]">{klaim.nomorKlaim}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#173b2a]">{klaim.mitraPenerima?.nama ?? "Klaim pangan"}</h1>
+            <p className="font-mono text-xs font-bold text-[#107333]">{klaim.nomorKlaim}</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-[-0.03em] text-[#173b2a]">{klaim.mitraPenerima?.nama ?? "Klaim pangan"}</h1>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <StatusBadge status={klaim.status} />
               <PrioritasBadge prioritas={klaim.prioritas} />
-              <span className="text-xs text-[#617164]">
+              <span className="text-xs text-[#53675a]">
                 Diajukan {formatWaktu(klaim.createdAt)} oleh {klaim.pemohon?.nama ?? "—"}
               </span>
             </div>
@@ -225,27 +225,27 @@ export function KlaimDetailView({ id }: { id: number }) {
           <button
             type="button"
             onClick={() => void load(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df]"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#edf7f0]"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" /> Muat ulang
           </button>
         </div>
 
         <dl className="mt-5 grid gap-4 text-sm md:grid-cols-3">
-          <div className="rounded-lg bg-[#f3f8f1] p-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#617164]">Mitra penerima</dt>
+          <div className="rounded-lg bg-[#f7faf8] p-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[#53675a]">Mitra penerima</dt>
             <dd className="mt-1 font-semibold text-[#173b2a]">{klaim.mitraPenerima?.nama}</dd>
             <dd className="text-xs text-[#53675a]">
               {klaim.mitraPenerima?.kota} · {klaim.mitraPenerima?.jumlahPenerimaManfaat} penerima manfaat
             </dd>
           </div>
-          <div className="rounded-lg bg-[#f3f8f1] p-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#617164]">Kuota harian hari ini</dt>
+          <div className="rounded-lg bg-[#f7faf8] p-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[#53675a]">Kuota harian hari ini</dt>
             <dd className="mt-1 font-semibold tabular-nums text-[#173b2a]">
               {kuota.terpakaiHariIni} / {kuota.kuotaHarianPorsi} porsi terpakai
             </dd>
             <div className="mt-2 h-2 rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={kuota.kuotaHarianPorsi} aria-valuenow={kuota.terpakaiHariIni}>
-              <div className={`h-2 rounded-full ${kuota.melebihiKuota ? "bg-amber-500" : "bg-[#138a45]"}`} style={{ width: `${kuotaPersen}%` }} />
+              <div className={`h-2 rounded-full ${kuota.melebihiKuota ? "bg-amber-500" : "bg-[#107333]"}`} style={{ width: `${kuotaPersen}%` }} />
             </div>
             <dd className="mt-1 text-xs text-[#53675a]">
               Sisa {kuota.sisaKuotaHariIni} porsi · klaim ini {kuota.totalPorsiKlaimIni} porsi
@@ -256,8 +256,8 @@ export function KlaimDetailView({ id }: { id: number }) {
               ) : null}
             </dd>
           </div>
-          <div className="rounded-lg bg-[#f3f8f1] p-3">
-            <dt className="text-xs font-bold uppercase tracking-wide text-[#617164]">Catatan kebutuhan</dt>
+          <div className="rounded-lg bg-[#f7faf8] p-3">
+            <dt className="text-xs font-bold uppercase tracking-wide text-[#53675a]">Catatan kebutuhan</dt>
             <dd className="mt-1 text-[#365342]">{klaim.catatanKebutuhan || "—"}</dd>
           </div>
         </dl>
@@ -289,7 +289,7 @@ export function KlaimDetailView({ id }: { id: number }) {
               })}
             </div>
           ) : (
-            <p className="text-sm text-[#617164]">
+            <p className="text-sm text-[#53675a]">
               {klaim.status === "DIAMBIL_MITRA" || klaim.status === "DITOLAK" || klaim.status === "DIBATALKAN"
                 ? "Klaim sudah berada di status akhir. Tidak ada aksi lanjutan."
                 : "Tidak ada aksi yang tersedia untuk peran Anda pada status ini."}
@@ -298,10 +298,10 @@ export function KlaimDetailView({ id }: { id: number }) {
         </div>
       </header>
 
-      <article className="rounded-xl border border-[#dce8dc] bg-white">
+      <article className="rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)]">
         <div className="flex flex-wrap items-center justify-between gap-2 p-5 pb-3">
           <h2 className="text-lg font-bold text-[#173b2a]">Item batch pangan</h2>
-          <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
+          <span className="rounded-full bg-[#edf7f0] px-3 py-1 text-xs font-bold text-[#107333]">
             Total {klaim.totalPorsi} porsi · {klaim.details.length} batch
           </span>
         </div>
@@ -310,7 +310,7 @@ export function KlaimDetailView({ id }: { id: number }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[#edf2ed] text-sm">
-              <thead className="bg-[#f3f8f1] text-left text-xs font-bold uppercase tracking-wide text-[#617164]">
+              <thead className="bg-[#edf7f0] text-left text-xs font-bold uppercase tracking-wide text-[#365342]">
                 <tr>
                   <th scope="col" className="px-4 py-3">Batch</th>
                   <th scope="col" className="px-4 py-3 text-right">Diminta</th>
@@ -325,9 +325,9 @@ export function KlaimDetailView({ id }: { id: number }) {
                   return (
                     <tr key={item.id}>
                       <td className="px-4 py-3">
-                        <p className="font-mono text-[11px] font-bold text-[#138a45]">{item.batch.kodeBatch}</p>
+                        <p className="font-mono text-[11px] font-bold text-[#107333]">{item.batch.kodeBatch}</p>
                         <p className="font-semibold text-[#173b2a]">{item.batch.namaPangan}</p>
-                        <p className="text-xs text-[#617164]">{item.batch.donatur?.nama ?? ""}</p>
+                        <p className="text-xs text-[#53675a]">{item.batch.donatur?.nama ?? ""}</p>
                       </td>
                       <td className="px-4 py-3 text-right font-semibold tabular-nums">{item.jumlahPorsi} {item.batch.satuan}</td>
                       <td className="px-4 py-3 text-right tabular-nums">{item.batch.stokTersedia} {item.batch.satuan}</td>
@@ -344,29 +344,29 @@ export function KlaimDetailView({ id }: { id: number }) {
         )}
       </article>
 
-      <article className="rounded-xl border border-[#dce8dc] bg-white p-5">
+      <article className="rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-card)] p-5">
         <div className="flex items-center gap-2">
-          <History className="h-5 w-5 text-[#138a45]" aria-hidden="true" />
+          <History className="h-5 w-5 text-[#107333]" aria-hidden="true" />
           <h2 className="text-lg font-bold text-[#173b2a]">Riwayat log distribusi</h2>
         </div>
         {logs.length === 0 ? (
           <div className="mt-4"><EmptyState title="Belum ada log distribusi" /></div>
         ) : (
-          <ol className="mt-4 space-y-0 border-l-2 border-[#dce8dc] pl-5">
+          <ol className="mt-4 space-y-0 border-l-2 border-[#d9dedb] pl-5">
             {logs.map((log) => (
               <li key={log.id} className="relative pb-5 last:pb-0">
-                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#138a45] ring-2 ring-[#dce8dc]" aria-hidden="true" />
+                <span className="absolute -left-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#107333] ring-2 ring-[#d9dedb]" aria-hidden="true" />
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-[#e9f8df] px-2.5 py-0.5 text-[11px] font-bold text-[#245b36]">{log.aksi.replaceAll("_", " ")}</span>
-                  <span className="text-xs tabular-nums text-[#617164]">{formatWaktu(log.createdAt)}</span>
+                  <span className="rounded-full bg-[#edf7f0] px-2.5 py-0.5 text-[11px] font-bold text-[#245b36]">{log.aksi.replaceAll("_", " ")}</span>
+                  <span className="text-xs tabular-nums text-[#53675a]">{formatWaktu(log.createdAt)}</span>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-                  {log.statusSebelum ? <StatusBadge status={log.statusSebelum} /> : <span className="text-[#617164]">(baru)</span>}
-                  <ArrowRight className="h-3.5 w-3.5 text-[#617164]" aria-label="menjadi" />
+                  {log.statusSebelum ? <StatusBadge status={log.statusSebelum} /> : <span className="text-[#53675a]">(baru)</span>}
+                  <ArrowRight className="h-3.5 w-3.5 text-[#53675a]" aria-label="menjadi" />
                   <StatusBadge status={log.statusSesudah} />
                 </div>
                 <p className="mt-2 text-sm leading-6 text-[#365342]"><RingkasanLog text={log.ringkasanPerubahan} /></p>
-                <p className="mt-0.5 text-xs text-[#617164]">Oleh {log.aktor?.nama ?? `Pengguna #${log.aktorId}`}{log.aktor?.role ? ` · ${log.aktor.role}` : ""}</p>
+                <p className="mt-0.5 text-xs text-[#53675a]">Oleh {log.aktor?.nama ?? `Pengguna #${log.aktorId}`}{log.aktor?.role ? ` · ${log.aktor.role}` : ""}</p>
               </li>
             ))}
           </ol>

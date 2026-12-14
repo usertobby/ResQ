@@ -38,12 +38,12 @@ export function ReasonModal({ title, description, confirmLabel, isLoading = fals
         role="dialog"
         aria-modal="true"
         aria-labelledby="reason-title"
-        className="my-auto w-full max-w-md shrink-0 rounded-2xl border border-[#dce8dc] bg-white p-6 shadow-2xl"
+        className="my-auto w-full max-w-md shrink-0 rounded-2xl border border-[#d9dedb] bg-white p-6 shadow-2xl"
       >
         <h2 id="reason-title" className="text-lg font-bold text-[#173b2a]">{title}</h2>
         <p className="mt-2 text-sm leading-6 text-[#53675a]">{description}</p>
         <label className="mt-4 block text-sm font-semibold text-[#243c2d]">
-          Alasan <span className="font-normal text-[#617164]">(wajib, minimal {MIN_ALASAN_LENGTH} karakter)</span>
+          Alasan <span className="font-normal text-[#53675a]">(wajib, minimal {MIN_ALASAN_LENGTH} karakter)</span>
           <textarea
             autoFocus
             value={alasan}
@@ -56,7 +56,7 @@ export function ReasonModal({ title, description, confirmLabel, isLoading = fals
             className="batch-input"
           />
         </label>
-        <p id="reason-hint" className={`mt-1 text-xs ${touched && tooShort ? "font-semibold text-rose-700" : "text-[#617164]"}`}>
+        <p id="reason-hint" className={`mt-1 text-xs ${touched && tooShort ? "font-semibold text-rose-700" : "text-[#53675a]"}`}>
           {touched && tooShort
             ? `Alasan minimal ${MIN_ALASAN_LENGTH} karakter (saat ini ${alasan.trim().length}).`
             : `${alasan.trim().length} karakter`}
@@ -66,7 +66,7 @@ export function ReasonModal({ title, description, confirmLabel, isLoading = fals
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="rounded-lg border border-[#bdcfc0] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#f3f8f1] disabled:opacity-60"
+            className="rounded-lg border border-[#cbd3ce] bg-white px-4 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#f7faf8] disabled:opacity-60"
           >
             Kembali
           </button>
