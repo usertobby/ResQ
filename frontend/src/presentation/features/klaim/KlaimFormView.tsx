@@ -149,8 +149,7 @@ export function KlaimFormView() {
         </Link>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Ajukan Klaim Baru</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-          Satu klaim dapat memuat beberapa batch pangan sekaligus. Stok baru dipotong saat admin
-          menyetujui klaim.
+          Pilih satu atau beberapa batch untuk diajukan.
         </p>
       </header>
 

@@ -305,8 +305,7 @@ export function DashboardView() {
             Dashboard Monitoring
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Ringkasan stok layak, distribusi klaim lintas halaman, dan peringatan batch terbaru
-            untuk seluruh operasional ResQ.
+            Pantau stok, klaim, dan aktivitas penyaluran.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -433,8 +432,7 @@ export function DashboardView() {
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bbeaca] bg-[#edf7f0] px-5 py-3.5">
         <p className="text-sm text-[#173b2a]">
-          Filter aktif juga dapat dibuka pada daftar klaim agar angka dashboard dan daftar berasal
-          dari sumber data yang sama.
+          Lihat klaim dengan filter yang sama.
         </p>
         <Link
           href={listHref}
@@ -465,19 +463,19 @@ export function DashboardView() {
             <StatCard
               label="Total klaim"
               value={summary.totalKlaim}
-              hint="Seluruh klaim yang memenuhi filter aktif, termasuk semua halaman."
+              hint="Semua klaim sesuai filter."
               icon={<ClipboardList className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
               label="Total porsi diminta"
               value={summary.totalPorsiDiminta}
-              hint="Akumulasi porsi seluruh item batch pada klaim terfilter."
+              hint="Total dari klaim sesuai filter."
               icon={<UtensilsCrossed className="h-5 w-5" aria-hidden="true" />}
             />
             <StatCard
               label="Porsi terselamatkan"
               value={summary.totalPorsiTerselamatkan}
-              hint="Porsi pada klaim berstatus disetujui/disiapkan atau sudah diambil mitra."
+              hint="Disetujui atau sudah diambil."
               icon={<HeartHandshake className="h-5 w-5" aria-hidden="true" />}
               highlight
             />
@@ -536,7 +534,7 @@ export function DashboardView() {
                 <div>
                   <h2 className="text-lg font-bold text-[#173b2a]">Distribusi status klaim</h2>
                   <p className="mt-1 text-xs text-[#617164]">
-                    Enam status selalu tampil agar perbandingan grafik tetap stabil.
+                    Klaim berdasarkan status saat ini.
                   </p>
                 </div>
                 <span className="rounded-full bg-[#e9f8df] px-3 py-1 text-xs font-bold text-[#138a45]">
@@ -694,11 +692,6 @@ export function DashboardView() {
         </>
       )}
 
-      <p className="text-xs leading-5 text-[#617164]">
-        Ringkasan dihitung langsung oleh backend dari seluruh data yang memenuhi filter, bukan hanya
-        halaman pertama. Angka dashboard dan daftar klaim akan tetap konsisten setelah pembaruan
-        otomatis berikutnya.
-      </p>
     </section>
   );
 }

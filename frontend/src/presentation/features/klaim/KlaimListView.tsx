@@ -171,8 +171,7 @@ export function KlaimListView() {
           <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Penyaluran pangan</p>
           <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Cari, saring, dan urutkan klaim. Seluruh filter tersimpan di URL sehingga tautan dapat
-            dibagikan dan dibuka ulang dengan hasil yang sama.
+            Cari dan pantau klaim pangan.
           </p>
         </div>
         {canCreate ? (
