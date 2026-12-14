@@ -223,7 +223,7 @@ export function KlaimFormView() {
                   {visibleBatches.length} dari {batches.length} batch ditampilkan.
                 </p>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#365342]">
+              {!isMitra ? <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#365342]">
                 <input
                   type="checkbox"
                   checked={showAll}
@@ -231,7 +231,7 @@ export function KlaimFormView() {
                   className="h-4 w-4 accent-[#107333]"
                 />
                 Tampilkan semua batch (termasuk kedaluwarsa, gagal/belum QC)
-              </label>
+              </label> : null}
             </div>
 
             {batches.length === 0 ? (
