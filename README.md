@@ -170,6 +170,10 @@ bun run build           # Backend tsc + Next.js production build
 bun run test:scenarios  # 3 mandatory scenarios; resets and seeds the configured database
 ```
 
+GitHub Actions runs typechecks, unit tests, production builds, and API transaction
+scenarios for each push and pull request. The workflow uses a disposable PostgreSQL
+service, applies migrations, and seeds only that CI database.
+
 **Warning:** `test:scenarios` deletes and recreates the application data in the database
 specified by `DATABASE_URL`, then leaves test data behind. Use a separate disposable
 database with migrations applied; do not run it against data you want to keep.

@@ -181,6 +181,16 @@ describe("Auth HTTP routes", () => {
     expect(await viaBearer.json()).toEqual({ user: fakeProfile });
   });
 
+  it("memprioritaskan cookie yang tidak valid daripada Bearer yang valid", async () => {
+    const token = tokenService.sign(new AuthUser(fakeUser).toProps());
+    const res = await fetch(`${baseUrl}/me`, {
+      headers: { Cookie: "resq_token=invalid", Authorization: `Bearer ${token}` },
+    });
+
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ code: "INVALID_TOKEN" });
+  });
+
   it("POST /logout menghapus cookie resq_token", async () => {
     const res = await fetch(`${baseUrl}/logout`, { method: "POST" });
     const setCookie = res.headers.get("set-cookie") ?? "";
