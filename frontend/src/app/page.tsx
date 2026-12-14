@@ -1,54 +1,21 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ClipboardCheck, ShieldCheck, UtensilsCrossed } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, ClipboardCheck, PackageCheck, Sprout } from "lucide-react";
 import { createServerContainer } from "@/composition/serverContainer";
-import { AlertBanner } from "@/presentation/components/feedback/AlertBanner";
 import { getKategoriImage } from "@/presentation/components/kategoriImage";
-import { PrioritasBadge, StatusBadge } from "@/presentation/components/StatusBadge";
 
 export const dynamic = "force-dynamic";
 
-const FOOD_CATEGORIES = [
-  {
-    kode: "BAKERY",
-    nama: "Roti & Bakery",
-    deskripsi: "Roti tawar, pastry, kue basah, dan produk panggang.",
-  },
-  {
-    kode: "MKN_MATANG",
-    nama: "Makanan Siap Santap",
-    deskripsi: "Nasi kotak, lauk matang, dan hidangan prasmanan.",
-  },
-  {
-    kode: "BAHAN_SEGAR",
-    nama: "Sayur, Buah & Bahan Segar",
-    deskripsi: "Produk hortikultura dan bahan mentah layak olah.",
-  },
-  {
-    kode: "MINUMAN",
-    nama: "Minuman & Susu Kemasan",
-    deskripsi: "Susu UHT, jus kemasan, dan minuman sehat tertutup rapat.",
-  },
+const CATEGORIES = [
+  { kode: "MKN_MATANG", nama: "Siap santap" },
+  { kode: "BAKERY", nama: "Roti & bakery" },
+  { kode: "BAHAN_SEGAR", nama: "Sayur & buah" },
+  { kode: "MINUMAN", nama: "Minuman & susu" },
 ] as const;
 
-const WORKFLOW_STEPS = [
-  {
-    step: "01 · DONATUR",
-    title: "Catat Batch Surplus",
-    desc: "Donatur menginput stok surplus, satuan, dan batas konsumsi secara terisolasi per organisasi.",
-    icon: UtensilsCrossed,
-  },
-  {
-    step: "02 · ADMIN FOODBANK",
-    title: "Uji Kelayakan 4 Kriteria",
-    desc: "Admin memeriksa kemasan, aroma, suhu, dan visual secara independen sebelum klaim disetujui.",
-    icon: ClipboardCheck,
-  },
-  {
-    step: "03 · MITRA PENERIMA",
-    title: "Klaim & Ambil Terkontrol",
-    desc: "Mitra mengajukan klaim multi-batch reguler atau darurat sesuai kuota harian dan audit log.",
-    icon: ShieldCheck,
-  },
+const STEPS = [
+  { title: "Bagikan surplus", description: "Donatur mencatat pangan yang tersedia.", icon: Sprout },
+  { title: "Periksa kelayakan", description: "Foodbank memastikan pangan aman.", icon: ClipboardCheck },
+  { title: "Salurkan bersama", description: "Mitra mengajukan klaim dan mengambil pangan.", icon: PackageCheck },
 ] as const;
 
 export default async function HomePage() {
@@ -56,161 +23,91 @@ export default async function HomePage() {
   const health = await useCases.getSystemHealth.execute();
 
   return (
-    <div className="space-y-10">
-      <section
-        aria-labelledby="hero-title"
-        className="grid overflow-hidden rounded-2xl bg-[#1bac4b] text-white shadow-[var(--shadow-raised)] md:grid-cols-[1.15fr_.85fr]"
-      >
-        <div className="flex flex-col justify-center px-6 py-9 sm:px-9 sm:py-12 lg:px-11">
-          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-xs">
-            <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
-            Community Food Bank · ResQ
-          </div>
-          <h1
-            id="hero-title"
-            className="mt-4 max-w-xl text-3xl font-bold leading-[1.12] tracking-[-0.03em] sm:text-4xl lg:text-[2.6rem]"
-          >
-            Surplus pangan terjaga, tersalurkan aman ke penerima.
+    <div className="space-y-12 pb-4 sm:space-y-16">
+      <section aria-labelledby="hero-title" className="relative isolate overflow-hidden rounded-2xl bg-[#1bac4b] text-white">
+        <img
+          src="/images/resq-hero-community.webp"
+          alt="Relawan menyiapkan paket pangan untuk dibagikan"
+          className="absolute inset-0 -z-20 size-full object-cover object-[65%_center]"
+        />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#158d3d] via-[#158d3d]/95 to-[#158d3d]/20 max-md:bg-[#107333]/75" />
+        <div className="flex min-h-[380px] max-w-2xl flex-col items-start justify-center px-6 py-12 sm:px-10 sm:py-16 lg:px-12">
+          <p className="text-sm font-semibold text-[#e5fae9]">Bersama selamatkan pangan</p>
+          <h1 id="hero-title" className="mt-3 max-w-xl text-4xl font-bold leading-[1.1] tracking-[-0.035em] sm:text-5xl">
+            Pangan yang baik, sampai ke yang membutuhkan.
           </h1>
-          <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">
-            Koordinasikan batch surplus donatur, uji kelayakan 4 kriteria oleh foodbank, dan
-            penyaluran multi-batch ke mitra dengan pemotongan stok atomik.
+          <p className="mt-4 max-w-md text-base leading-7 text-white/90">
+            Bagikan surplus, periksa kelayakannya, dan salurkan bersama ResQ.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link
-              href="/login"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-[#107333] shadow-xs transition-colors hover:bg-[#edf7f0]"
-            >
-              Masuk & Mulai Kelola
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link href="/batch-pangan" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#107333] transition hover:bg-[#edf7f0]">
+              Lihat pangan tersedia <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-            >
-              Buka Dashboard
+            <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg border border-white/70 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/15">
+              Masuk ke ResQ
             </Link>
           </div>
-        </div>
-
-        <div className="relative hidden min-h-80 overflow-hidden md:block">
-          <img
-            src="/images/resq-hero-barista.jpg"
-            alt="Staf bakery menyiapkan paket surplus pangan untuk disalurkan melalui ResQ"
-            className="absolute inset-0 size-full object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#1bac4b] via-[#1bac4b]/25 to-transparent" />
         </div>
       </section>
 
-      <section aria-labelledby="categories-title" className="space-y-4">
+      <section aria-labelledby="categories-title" className="space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
-              Pengelompokan stok
-            </p>
-            <h2
-              id="categories-title"
-              className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#173b2a]"
-            >
-              Kategori Surplus Pangan
-            </h2>
+            <h2 id="categories-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Pangan yang bisa diselamatkan</h2>
+            <p className="mt-2 text-sm text-[#53675a]">Ada banyak makanan baik yang bisa dibagikan.</p>
           </div>
-          <Link
-            href="/batch-pangan"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#107333] hover:underline"
-          >
-            Lihat katalog batch <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <Link href="/batch-pangan" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[#107333] hover:underline">
+            Lihat katalog <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FOOD_CATEGORIES.map((category) => (
-            <article
-              key={category.kode}
-              className="group overflow-hidden rounded-2xl border border-[#d9dedb] bg-white p-2.5 shadow-[var(--shadow-card)] transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:border-[#8adaa6] hover:shadow-[var(--shadow-card-hover)]"
-            >
-              <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[#f0f3f1]">
-                <img
-                  src={getKategoriImage(category.kode)}
-                  alt={category.nama}
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="px-2 pb-2 pt-3">
-                <p className="font-mono text-[11px] font-bold text-[#107333]">{category.kode}</p>
-                <h3 className="mt-0.5 text-base font-bold text-[#173b2a]">{category.nama}</h3>
-                <p className="mt-1 text-xs leading-5 text-[#53675a]">{category.deskripsi}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="workflow-title" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
-              Tiga peran terpisah
-            </p>
-            <h2
-              id="workflow-title"
-              className="mt-1 text-2xl font-bold tracking-[-0.025em] text-[#173b2a]"
-            >
-              Alur Penyaluran Teraudit
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <StatusBadge status="DIAJUKAN" />
-            <StatusBadge status="DIVERIFIKASI" />
-            <StatusBadge status="DISETUJUI_DISIAPKAN" />
-            <StatusBadge status="DIAMBIL_MITRA" />
-            <PrioritasBadge prioritas="DARURAT" />
-          </div>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {WORKFLOW_STEPS.map(({ step, title, desc, icon: Icon }) => (
-            <article
-              key={step}
-              className="rounded-2xl border border-[#ccebd6] bg-[#edf7f0] p-5 text-[#173b2a]"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold tracking-wide text-[#107333]">{step}</span>
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-white text-[#107333] shadow-xs">
-                  <Icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-              <h3 className="mt-3 text-lg font-bold tracking-[-0.02em]">{title}</h3>
-              <p className="mt-1.5 text-sm leading-6 text-[#365342]">{desc}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-bold text-[#173b2a]">Status Koneksi Backend API (SSR)</h2>
-          <span className="text-xs text-[#53675a]">Cookie & API lintas port localhost</span>
-        </div>
-        <div className="mt-3">
-          {health?.status === "ok" ? (
-            <div className="flex items-center gap-2.5 rounded-xl border border-[#bbeaca] bg-[#edf7f0] p-4 text-sm text-[#173b2a]">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#107333]" />
-              <span>
-                Terhubung ke <strong className="font-mono">{health.service}</strong> — Database:{" "}
-                <strong className="font-mono">{health.database}</strong> ({health.timestamp})
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+          {CATEGORIES.map((category) => (
+            <div key={category.kode} className="flex flex-col items-center gap-3 rounded-xl p-2 text-center">
+              <span className="size-28 overflow-hidden rounded-full bg-[#edf7f0] sm:size-32 lg:size-36">
+                <img src={getKategoriImage(category.kode)} alt="" className="size-full object-cover" />
               </span>
+              <span className="text-sm font-semibold text-[#272727]">{category.nama}</span>
             </div>
-          ) : (
-            <AlertBanner
-              variant="warning"
-              code="BACKEND_UNREACHABLE"
-              message="Backend API (http://localhost:4000/api/health) belum aktif atau database terputus. Jalankan `bun run dev:be` dari root monorepo ResQ."
-            />
-          )}
+          ))}
         </div>
       </section>
+
+      <section id="cara-kerja" aria-labelledby="workflow-title" className="scroll-mt-24 space-y-6">
+        <div>
+          <h2 id="workflow-title" className="text-2xl font-bold tracking-tight text-[#272727] sm:text-3xl">Dari surplus jadi manfaat</h2>
+          <p className="mt-2 text-sm text-[#53675a]">Tiga langkah sederhana untuk berbagi pangan.</p>
+        </div>
+        <div className="overflow-hidden rounded-2xl bg-[#e9f8df]">
+          <img src="/images/resq-sharing-illustration.webp" alt="Donatur, foodbank, dan mitra bekerja sama menyalurkan pangan" className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
+          <div className="grid gap-6 p-6 sm:grid-cols-3 sm:p-7">
+            {STEPS.map(({ title, description, icon: Icon }, index) => (
+              <article key={title} className="flex gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-[#107333]"><Icon className="size-5" aria-hidden="true" /></span>
+                <div>
+                  <p className="text-xs font-semibold text-[#107333]">0{index + 1}</p>
+                  <h3 className="mt-1 font-bold text-[#272727]">{title}</h3>
+                  <p className="mt-1 text-sm leading-6 text-[#4f5854]">{description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-[#107333] px-6 py-8 text-white sm:px-9">
+        <div>
+          <h2 className="text-xl font-bold tracking-tight sm:text-2xl">Siap berbagi pangan baik?</h2>
+          <p className="mt-2 text-sm text-white/85">Mulai kelola dan salurkan pangan bersama ResQ.</p>
+        </div>
+        <Link href="/login" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#107333] hover:bg-[#edf7f0]">
+          Masuk ke ResQ <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </section>
+
+      <p role="status" className="flex items-center gap-2 text-xs text-[#53675a]">
+        {health?.status === "ok" ? <CircleCheck className="size-4 text-[#107333]" aria-hidden="true" /> : <CircleAlert className="size-4 text-[#9a6700]" aria-hidden="true" />}
+        {health?.status === "ok" ? "Sistem terhubung" : "Sistem sedang tidak terhubung"}
+      </p>
     </div>
   );
 }
