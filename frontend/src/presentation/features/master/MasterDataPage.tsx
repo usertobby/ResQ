@@ -60,7 +60,10 @@ export function MasterDataPage<T extends MasterRecord>({
     }
   }, [useCases]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    if (authLoading || user?.role !== "ADMIN_FOODBANK") return;
+    void load();
+  }, [authLoading, load, user?.role]);
 
   useEffect(() => {
     if (!authLoading && !user) router.replace("/login");
@@ -119,12 +122,12 @@ export function MasterDataPage<T extends MasterRecord>({
     setDeleting(true);
     try {
       await useCases.delete.execute(deleteTarget.id);
-      setDeleteTarget(null);
       setNotice(noun + " berhasil dihapus.");
       await load();
     } catch (reason) {
       setError(reason instanceof Error ? reason : new Error("Data gagal dihapus."));
     } finally {
+      setDeleteTarget(null);
       setDeleting(false);
     }
   };

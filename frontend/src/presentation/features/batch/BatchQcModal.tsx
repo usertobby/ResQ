@@ -24,8 +24,8 @@ export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
   useEffect(() => {
     let cancelled = false;
     Promise.all([
-      clientContainer.batch.kriteria.execute(),
-      clientContainer.batch.options.execute(),
+      clientContainer.options.kriteria.execute(),
+      clientContainer.options.klaim.execute(),
     ]).then(([kriteria, options]) => {
       if (cancelled) return;
       setCriteria(kriteria);

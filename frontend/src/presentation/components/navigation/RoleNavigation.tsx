@@ -42,15 +42,28 @@ export function RoleNavigation() {
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const masterMenuRef = useRef<HTMLDetailsElement>(null);
+  const mobileMenuRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    masterMenuRef.current?.removeAttribute("open");
+    mobileMenuRef.current?.removeAttribute("open");
+  }, [pathname]);
 
   useEffect(() => {
     const closeOnOutsideClick = (event: PointerEvent) => {
-      if (event.target instanceof Node && !masterMenuRef.current?.contains(event.target)) {
+      if (!(event.target instanceof Node)) return;
+      if (!masterMenuRef.current?.contains(event.target)) {
         masterMenuRef.current?.removeAttribute("open");
+      }
+      if (!mobileMenuRef.current?.contains(event.target)) {
+        mobileMenuRef.current?.removeAttribute("open");
       }
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") masterMenuRef.current?.removeAttribute("open");
+      if (event.key === "Escape") {
+        masterMenuRef.current?.removeAttribute("open");
+        mobileMenuRef.current?.removeAttribute("open");
+      }
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
@@ -148,7 +161,7 @@ export function RoleNavigation() {
               </button>
             </div>
 
-            <details className="w-full lg:hidden">
+            <details ref={mobileMenuRef} className="w-full lg:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-[#dce8dc] px-4 py-2 text-sm font-semibold text-[#173b2a] [&::-webkit-details-marker]:hidden">
                 Menu navigasi <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </summary>

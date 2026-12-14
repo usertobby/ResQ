@@ -221,14 +221,14 @@ export function DashboardView() {
   }, [loadSummary, paused, user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || paused) return;
 
     const refreshWhenVisible = () => {
       if (!document.hidden) void loadSummary(activeFiltersRef.current, "background");
     };
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => document.removeEventListener("visibilitychange", refreshWhenVisible);
-  }, [loadSummary, user]);
+  }, [loadSummary, paused, user]);
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ClipboardCheck, Pencil, Plus, Search, Trash2, X } from "lucide-react";
 import { clientContainer } from "@/composition/clientContainer";
 import type { AuthUser } from "@/domain/auth/AuthTypes";
+import type { KlaimOptions } from "@/domain/options/OptionsTypes";
 import { BatchKelayakanPolicy } from "@/domain/pangan/BatchKelayakanPolicy";
 import type { BatchInput, BatchPangan, Donatur, KategoriPangan } from "@/domain/pangan/PanganTypes";
 import { DomainError } from "@/domain/errors/DomainError";
@@ -88,7 +89,7 @@ export function BatchCatalog() {
   const [rows, setRows] = useState<BatchPangan[]>([]);
   const [categories, setCategories] = useState<KategoriPangan[]>([]);
   const [donors, setDonors] = useState<Donatur[]>([]);
-  const [options, setOptions] = useState<{ qcFilterOptions: { value: string; label: string }[]; satuan: { value: string; label: string }[]; hasilQc: { value: string; label: string }[] } | null>(null);
+  const [options, setOptions] = useState<KlaimOptions | null>(null);
   const [filters, setFilters] = useState<Filters>(INITIAL_FILTERS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -103,15 +104,18 @@ export function BatchCatalog() {
 
   const loadOptions = useCallback(async () => {
     try {
-      const [categoriesResult, donorsResult, batchOptions] = await Promise.all([
-        clientContainer.master.kategori.list.execute(), clientContainer.master.donatur.list.execute(), clientContainer.batch.options.execute(),
+      const [categoriesResult, donorsResult, klaimOptions] = await Promise.all([
+        clientContainer.master.kategori.list.execute(),
+        clientContainer.master.donatur.list.execute(),
+        clientContainer.options.klaim.execute(),
       ]);
-      setCategories(categoriesResult); setDonors(donorsResult); setOptions(batchOptions);
+      setCategories(categoriesResult); setDonors(donorsResult); setOptions(klaimOptions);
     } catch (reason) { setError(reason instanceof Error ? reason : new Error("Opsi katalog gagal dimuat.")); }
   }, []);
 
   const loadRows = useCallback(async (current: Filters) => {
     setLoading(true);
+    setError(null);
     try {
       const data = await clientContainer.batch.list.execute({
         search: current.search || undefined,
@@ -119,12 +123,16 @@ export function BatchCatalog() {
         donaturId: current.donaturId ? Number(current.donaturId) : undefined,
         qcStatus: current.qcStatus ? current.qcStatus as "LULUS" | "GAGAL" | "BELUM" : undefined,
       });
-      setRows(data); setError(null);
+      setRows(data);
     } catch (reason) { setError(reason instanceof Error ? reason : new Error("Katalog gagal dimuat.")); }
     finally { setLoading(false); }
   }, []);
 
-  useEffect(() => { void loadOptions(); void loadRows(INITIAL_FILTERS); }, [loadOptions, loadRows]);
+  useEffect(() => {
+    if (authLoading || !user) return;
+    void loadOptions();
+    void loadRows(INITIAL_FILTERS);
+  }, [authLoading, loadOptions, loadRows, user]);
   useEffect(() => { const timer = window.setInterval(() => setClock(new Date()), 60_000); return () => window.clearInterval(timer); }, []);
   useEffect(() => { if (!authLoading && !user) router.replace("/login"); }, [authLoading, router, user]);
   useEffect(() => {
@@ -155,12 +163,12 @@ export function BatchCatalog() {
     setDeleting(true);
     try {
       await clientContainer.batch.delete.execute(deleteTarget.id);
-      setDeleteTarget(null);
       setNotice("Batch berhasil dihapus.");
       await loadRows(filters);
     } catch (reason) {
       setError(reason instanceof Error ? reason : new Error("Batch gagal dihapus."));
     } finally {
+      setDeleteTarget(null);
       setDeleting(false);
     }
   };
@@ -176,7 +184,7 @@ export function BatchCatalog() {
       <header className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-sm font-bold uppercase tracking-[0.08em] text-[#138a45]">Inventaris penyelamatan pangan</p><h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173b2a]">Katalog Batch Pangan</h1><p className="mt-2 text-sm leading-6 text-[#53675a]">Telusuri stok surplus, status pemeriksaan, dan batas konsumsi untuk menentukan langkah berikutnya.</p></div>{user.role !== "MITRA_PENERIMA" && <button onClick={() => { setEditing(null); setFormOpen(true); setError(null); }} className="inline-flex items-center gap-2 rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139]"><Plus className="h-4 w-4" />Tambah batch</button>}</header>
       {error && <AlertBanner message={error.message} code={error instanceof DomainError ? error.code : undefined} details={error instanceof DomainError ? error.details : undefined} />}
       {notice && <AlertBanner message={notice} variant="info" />}
-      {formOpen && options && <BatchForm key={editing?.id ?? "new"} user={user} batch={editing} categories={categories} donors={donors} units={options.satuan} saving={saving} onCancel={() => setFormOpen(false)} onSubmit={save} />}
+      {formOpen && options && <BatchForm key={editing?.id ?? "new"} user={user} batch={editing} categories={categories} donors={donors} units={options.satuan} saving={saving} onCancel={() => { setFormOpen(false); setEditing(null); }} onSubmit={save} />}
       <form onSubmit={applyFilters} className="grid gap-3 rounded-xl border border-[#dce8dc] bg-white p-4 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr_auto] lg:items-end">
         <Field label="Cari pangan atau kode"><div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-[#617164]" /><input value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} placeholder="Mis. roti, BATCH-001" className="batch-input pl-9" /></div></Field>
         <Field label="Kategori"><select value={filters.kategoriId} onChange={(e) => setFilters({ ...filters, kategoriId: e.target.value })} className="batch-input"><option value="">Semua kategori</option>{categories.map((item) => <option key={item.id} value={item.id}>{item.nama}</option>)}</select></Field>
@@ -190,7 +198,7 @@ export function BatchCatalog() {
             const qc = stateLabel(batch); const expired = BatchKelayakanPolicy.isExpired(batch.batasKonsumsi, clock); const rawan = BatchKelayakanPolicy.isRawanBasi(batch.batasKonsumsi, clock); const critical = batch.stokTersedia <= batch.stokMinimum;
             return <article key={batch.id} className="overflow-hidden rounded-xl border border-[#dce8dc] bg-[#fbfdf9]">
               <div className="flex items-start justify-between gap-3 border-b border-[#e5eee5] bg-[#f3f8f1] p-4"><div><p className="font-mono text-xs font-bold text-[#138a45]">{batch.kodeBatch}</p><h3 className="mt-1 text-lg font-bold text-[#173b2a]">{batch.namaPangan}</h3><p className="mt-1 text-sm text-[#617164]">{batch.kategori?.nama ?? "Kategori pangan"}  |  {batch.donatur?.nama ?? "Donatur"}</p></div>{badge(qc, qc === "LULUS" ? "bg-emerald-100 text-emerald-800" : qc === "GAGAL" ? "bg-rose-100 text-rose-800" : "bg-slate-100 text-slate-700")}</div>
-              <div className="space-y-3 p-4"><div className="flex items-baseline justify-between"><span className="text-sm text-[#617164]">Stok tersedia</span><strong className="text-xl tabular-nums text-[#173b2a]">{batch.stokTersedia} <span className="text-sm font-medium">{batch.satuan}</span></strong></div><div className="flex flex-wrap gap-2">{expired && badge("Kedaluwarsa", "bg-rose-100 text-rose-800")}{rawan && badge("Rawan Basi (â‰¤ 3 jam)", "bg-amber-100 text-amber-900")}{critical && badge("Stok Kritis", "bg-orange-100 text-orange-900")}{!expired && !rawan && !critical && BatchKelayakanPolicy.isLayakKlaim(batch, clock) && badge("Layak diklaim", "bg-emerald-100 text-emerald-800")}</div><dl className="grid grid-cols-2 gap-3 border-t border-[#e5eee5] pt-3 text-sm"><div><dt className="text-xs text-[#617164]">Batas konsumsi</dt><dd className={`mt-1 font-semibold ${expired ? "text-rose-700" : "text-[#365342]"}`}>{BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi, clock)}</dd></div><div><dt className="text-xs text-[#617164]">Stok minimum</dt><dd className="mt-1 font-semibold text-[#365342]">{batch.stokMinimum} {batch.satuan}</dd></div><div className="col-span-2"><dt className="text-xs text-[#617164]">Status pemeriksaan</dt><dd className="mt-1 font-medium text-[#365342]">{qc === "LULUS" ? `${batch.hasilQc?.length ?? 4}/4 kriteria lulus` : qc === "GAGAL" ? "Ada kriteria QC gagal" : `${batch.hasilQc?.length ?? 0}/4 kriteria diperiksa`}</dd></div></dl>{user.role === "ADMIN_FOODBANK" && <button onClick={() => setQcBatch(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df]"><ClipboardCheck className="h-4 w-4" />Periksa QC</button>}{user.role !== "MITRA_PENERIMA" && <div className="flex justify-end gap-2 border-t border-[#e5eee5] pt-3"><button onClick={() => { setEditing(batch); setFormOpen(true); setError(null); }} className="inline-flex items-center gap-1.5 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df]"><Pencil className="h-4 w-4" />Edit</button><button onClick={() => setDeleteTarget(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" />Hapus</button></div>}</div>
+              <div className="space-y-3 p-4"><div className="flex items-baseline justify-between"><span className="text-sm text-[#617164]">Stok tersedia</span><strong className="text-xl tabular-nums text-[#173b2a]">{batch.stokTersedia} <span className="text-sm font-medium">{batch.satuan}</span></strong></div><div className="flex flex-wrap gap-2">{expired && badge("Kedaluwarsa", "bg-rose-100 text-rose-800")}{rawan && badge("Rawan Basi (≤ 3 jam)", "bg-amber-100 text-amber-900")}{critical && badge("Stok Kritis", "bg-orange-100 text-orange-900")}{!expired && !rawan && !critical && BatchKelayakanPolicy.isLayakKlaim(batch, clock) && badge("Layak diklaim", "bg-emerald-100 text-emerald-800")}</div><dl className="grid grid-cols-2 gap-3 border-t border-[#e5eee5] pt-3 text-sm"><div><dt className="text-xs text-[#617164]">Batas konsumsi</dt><dd className={`mt-1 font-semibold ${expired ? "text-rose-700" : "text-[#365342]"}`}>{BatchKelayakanPolicy.formatSisaWaktu(batch.batasKonsumsi, clock)}</dd></div><div><dt className="text-xs text-[#617164]">Stok minimum</dt><dd className="mt-1 font-semibold text-[#365342]">{batch.stokMinimum} {batch.satuan}</dd></div><div className="col-span-2"><dt className="text-xs text-[#617164]">Status pemeriksaan</dt><dd className="mt-1 font-medium text-[#365342]">{qc === "LULUS" ? `${batch.hasilQc?.length ?? 4}/4 kriteria lulus` : qc === "GAGAL" ? "Ada kriteria QC gagal" : `${batch.hasilQc?.length ?? 0}/4 kriteria diperiksa`}</dd></div></dl>{user.role === "ADMIN_FOODBANK" && <button onClick={() => setQcBatch(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df]"><ClipboardCheck className="h-4 w-4" />Periksa QC</button>}{user.role !== "MITRA_PENERIMA" && <div className="flex justify-end gap-2 border-t border-[#e5eee5] pt-3"><button onClick={() => { setEditing(batch); setFormOpen(true); setError(null); }} className="inline-flex items-center gap-1.5 rounded-lg border border-[#bdcfc0] bg-white px-3 py-2 text-sm font-semibold text-[#245b36] hover:bg-[#e9f8df]"><Pencil className="h-4 w-4" />Edit</button><button onClick={() => setDeleteTarget(batch)} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"><Trash2 className="h-4 w-4" />Hapus</button></div>}</div>
             </article>;
           })}</div>
         </div>
