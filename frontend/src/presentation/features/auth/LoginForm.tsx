@@ -82,9 +82,9 @@ export function LoginForm() {
     <section className="mx-auto grid max-w-6xl overflow-hidden rounded-2xl border border-[#d9dedb] bg-white shadow-[var(--shadow-raised)] lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="relative hidden overflow-hidden bg-[#173b2a] lg:block">
         <img
-          src="/images/resq-hero-barista.jpg"
-          alt="Staf bakery menata surplus pangan yang masih layak untuk disalurkan"
-          className="absolute inset-0 size-full object-cover object-center opacity-75"
+          src="/images/resq-hero-community.webp"
+          alt="Relawan menyiapkan paket pangan untuk dibagikan"
+          className="absolute inset-0 size-full object-cover object-[75%_center] opacity-75"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#173b2a] via-[#173b2a]/50 to-[#173b2a]/15" />
         <div className="relative flex h-full flex-col justify-end p-10 text-white">
@@ -92,10 +92,10 @@ export function LoginForm() {
             ResQ · Community Food Bank
           </p>
           <h2 className="mt-3 text-3xl font-bold leading-tight tracking-[-0.03em]">
-            Selamatkan pangan layak. Pastikan aman sebelum dibagi.
+            Pangan baik, untuk lebih banyak orang.
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">
-            Satu sistem operasional teraudit untuk Donatur, Admin Foodbank, dan Mitra Penerima.
+            Bersama menyelamatkan dan menyalurkan pangan.
           </p>
         </div>
       </aside>
@@ -106,10 +106,10 @@ export function LoginForm() {
             Masuk ke ResQ
           </p>
           <h1 className="mt-1.5 text-2xl font-bold tracking-[-0.03em] text-[#173b2a] sm:text-3xl">
-            Lanjutkan penyelamatan pangan
+            Selamat datang kembali
           </h1>
           <p className="mt-2 text-sm leading-6 text-[#53675a]">
-            Masuk untuk mengelola batch surplus, pemeriksaan kelayakan 4 kriteria, dan penyaluran.
+            Masuk untuk melanjutkan kegiatan berbagi pangan.
           </p>
         </div>
 
@@ -193,7 +193,7 @@ export function LoginForm() {
 
         <p className="mt-4 flex items-center gap-2 text-xs leading-5 text-[#53675a]">
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#107333]" aria-hidden="true" />
-          Sesi login tersimpan lewat httpOnly cookie aman di localhost.
+          Gunakan akun organisasi Anda.
         </p>
 
         <div className="mt-6 rounded-xl border border-[#ccebd6] bg-[#edf7f0] p-4">

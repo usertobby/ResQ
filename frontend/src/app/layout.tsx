@@ -32,7 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <span className="font-semibold text-[#173b2a]">
                 ResQ · Community Food Bank
               </span>
-              <span>Penyelamatan surplus pangan berbasis uji kelayakan 4 kriteria & audit trail</span>
+              <span>Pangan baik, sampai ke yang membutuhkan.</span>
             </div>
           </footer>
         </AuthProvider>

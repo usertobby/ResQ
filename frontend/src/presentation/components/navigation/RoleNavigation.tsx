@@ -108,11 +108,8 @@ export function RoleNavigation() {
             </svg>
           </span>
           <span>
-            <span className="block text-base font-bold tracking-[-0.02em] leading-tight text-[#173b2a]">
+            <span className="block text-xl font-bold tracking-[-0.02em] leading-tight text-[#1bac4b]">
               ResQ
-            </span>
-            <span className="hidden text-xs text-[#53675a] sm:block">
-              Penyelamatan surplus pangan
             </span>
           </span>
         </Link>
@@ -219,7 +216,14 @@ export function RoleNavigation() {
             </details>
           </>
         ) : (
-          <div className="ml-auto flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-3 sm:gap-6">
+            {!isLoading ? (
+              <nav aria-label="Navigasi utama" className="hidden items-center gap-6 text-sm font-semibold text-[#34393a] md:flex">
+                <Link href="/" className="hover:text-[#107333]">Beranda</Link>
+                <Link href="/batch-pangan" className="hover:text-[#107333]">Katalog pangan</Link>
+                <Link href="/#cara-kerja" className="hover:text-[#107333]">Cara kerja</Link>
+              </nav>
+            ) : null}
             {isLoading ? (
               <span role="status" className="text-sm text-[#53675a]">
                 Memeriksa sesi...
@@ -227,7 +231,7 @@ export function RoleNavigation() {
             ) : (
               <Link
                 href={pathname === "/login" ? "/" : "/login"}
-                className="inline-flex min-h-10 items-center rounded-full bg-[#107333] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]"
+                className={`${pathname === "/login" ? "md:hidden" : ""} inline-flex min-h-10 items-center rounded-full bg-[#107333] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]`}
               >
                 {homeLabel}
               </Link>
