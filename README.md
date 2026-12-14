@@ -42,12 +42,11 @@ A food rescue app for communities in need.
 - **Agents Guide:** [AGENTS.md](AGENTS.md) · [backend/AGENTS.md](backend/AGENTS.md) · [frontend/AGENTS.md](frontend/AGENTS.md)
 
 ### ERD (10 Tables, 3NF)
-![ERD ResQ](docs/erd.svg)
+![ERD ResQ](docs/erd.svg?v=20261214)
 
 ### State Machine Diagram (6 Status, 2 Branch, 2 Atomic Transaction)
-![State Machine ResQ](docs/state-machine.svg)
+![State Machine ResQ](docs/state-machine.svg?v=20261214)
 
-The editable Graphviz sources are [ERD](docs/erd.dot) and [state machine](docs/state-machine.dot). Regenerate the SVGs after changes with `dot -Tsvg docs/erd.dot -o docs/erd.svg` and `dot -Tsvg docs/state-machine.dot -o docs/state-machine.svg`.
 
 ---
 
@@ -55,12 +54,10 @@ The editable Graphviz sources are [ERD](docs/erd.dot) and [state machine](docs/s
 
 | | |
 | :---: | :---: |
-| ![Login](docs/screenshots/01-login.png) **Login with demo quick-fill** | ![Dashboard](docs/screenshots/02-dashboard.png) **Dashboard (Recharts, auto-refresh 10 s)** |
-| ![Claim list](docs/screenshots/03-daftar-klaim-filter-pagination.png) **Claim list — filter, sort, page 2/3 (URL-synced)** | ![Empty state](docs/screenshots/04-daftar-klaim-empty-state.png) **Search without results → EmptyState** |
-| ![Multi-batch form](docs/screenshots/05-form-klaim-multi-batch.png) **Multi-batch claim form (`/klaim/baru`)** | ![Rollback error](docs/screenshots/06-detail-klaim-error-rollback-422.png) **Claim detail — 422 rollback banner** |
-| ![Override log](docs/screenshots/07-detail-klaim-timeline-override-darurat.png) **Timeline with `[OVERRIDE KUOTA DARURAT]`** | ![Restock](docs/screenshots/08-detail-klaim-batalkan-restock.png) **Cancel & smart restock (terminal: no action buttons)** |
-| ![Reason modal](docs/screenshots/09-modal-alasan-tolak.png) **Mandatory reason modal (min. 5 characters)** | ![Batch catalog](docs/screenshots/10-katalog-batch-pangan.png) **Food batch catalog** |
-| ![QC modal](docs/screenshots/11-modal-qc-4-kriteria.png) **QC modal — 4 eligibility criteria** | |
+| ![Homepage](docs/screenshots/01-beranda.jpg) **Homepage** | ![Login](docs/screenshots/02-masuk.jpg) **Login** |
+| ![Dashboard](docs/screenshots/03-dashboard.jpg) **Dashboard and impact** | ![Claim list](docs/screenshots/04-daftar-klaim.jpg) **Claim list** |
+| ![Claim form](docs/screenshots/05-form-klaim.jpg) **Multi-batch claim form** | ![Claim detail](docs/screenshots/06-detail-klaim.jpg) **Claim detail and timeline** |
+| ![Batch catalog](docs/screenshots/07-katalog.jpg) **Food batch catalog** | ![QC form](docs/screenshots/08-pemeriksaan-qc.jpg) **Quality checklist** |
 
 ---
 
@@ -78,10 +75,10 @@ All three mandatory scenarios were run manually in the browser at `http://localh
 ### Scenario 2 — Positive & negative cases
 | Case | Result in the UI |
 | :--- | :--- |
-| Approve a claim containing `BATCH-ROLLBACK-THIN` (5 requested, 3 in stock) together with a valid batch | Red banner `INSUFFICIENT_STOCK (HTTP 422)`, status stays `DIVERIFIKASI`, the valid batch's stock is **not** deducted (full rollback). See screenshot 06. |
+| Approve a claim containing `BATCH-ROLLBACK-THIN` (5 requested, 3 in stock) together with a valid batch | Red banner `INSUFFICIENT_STOCK (HTTP 422)`, status stays `DIVERIFIKASI`, the valid batch's stock is **not** deducted (full rollback). |
 | Approve a claim with `BATCH-EXPIRED-01`, `BATCH-QC-GAGAL-01`, `BATCH-BELUM-QC-01` (selected through *Tampilkan semua batch*) | `BATCH_EXPIRED (HTTP 422)` banner with live badges *Kedaluwarsa / QC gagal / Belum QC*; then **Tolak Tidak Layak** marks every item `Tidak layak`. |
-| `Rumah Singgah Harapan` (quota 20) claims 25 portions | `REGULER`: `QUOTA_EXCEEDED (HTTP 422)`. `DARURAT`: approved and logged with `[OVERRIDE KUOTA DARURAT]` (screenshot 07). |
-| **Batalkan & Restock** from `DISETUJUI_DISIAPKAN` | Reason under 5 characters is blocked in the modal (screenshot 09); with a valid reason the claim becomes `DIBATALKAN` and the portions return to stock (screenshot 08). |
+| `Rumah Singgah Harapan` (quota 20) claims 25 portions | `REGULER`: `QUOTA_EXCEEDED (HTTP 422)`. `DARURAT`: approved and logged with `[OVERRIDE KUOTA DARURAT]`. |
+| **Batalkan & Restock** from `DISETUJUI_DISIAPKAN` | Reason under 5 characters is blocked in the modal; with a valid reason the claim becomes `DIBATALKAN` and the portions return to stock. |
 | Role/ownership checks | `MITRA_PENERIMA` opening another partner's claim → `MITRA_SCOPE_VIOLATION (403)` banner; `DONATUR` sees no *Ajukan Klaim Baru* button and `/klaim/baru` shows `ROLE_NOT_ALLOWED`. |
 
 ### Scenario 3 — Dashboard auto-update & cross-page consistency
