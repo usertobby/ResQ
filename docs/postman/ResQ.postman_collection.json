@@ -1,0 +1,3195 @@
+{
+  "info": {
+    "name": "ResQ API - test cases",
+    "description": "Koleksi uji API untuk database lokal khusus pengujian. Jalankan folder berurutan. Operasi mutasi mengubah data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:4000/api",
+      "type": "string"
+    },
+    {
+      "key": "password_demo",
+      "value": "password123",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Sistem dan autentikasi",
+      "description": "Jalankan seluruh folder sebelum folder lain. Token disimpan sebagai collection variable.",
+      "item": [
+        {
+          "name": "Health dan koneksi database",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/health",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().database).to.eql(\"connected\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Akses tanpa login ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "description": "Ekspektasi HTTP 401."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Kredensial salah",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "Ekspektasi HTTP 401.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@resq.id\", \"password\": \"salah\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login admin",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"admin@resq.id\", \"password\": \"{{password_demo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"admin_token\", pm.response.json().token);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"donatur.bakery@resq.id\", \"password\": \"{{password_demo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"donatur_token\", pm.response.json().token);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login mitra",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"mitra.panti@resq.id\", \"password\": \"{{password_demo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"mitra_token\", pm.response.json().token);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Login mitra_lain",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/login",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\": \"mitra.singgah@resq.id\", \"password\": \"{{password_demo}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"mitra_lain_token\", pm.response.json().token);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Profil admin",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().user.role).to.eql(\"ADMIN_FOODBANK\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Profil donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().user.role).to.eql(\"DONATUR\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Profil mitra",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().user.role).to.eql(\"MITRA_PENERIMA\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "resq_token=",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/auth/logout",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Referensi dan dashboard",
+      "description": "Data dibaca dari seed; tidak mengubah data.",
+      "item": [
+        {
+          "name": "Opsi klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/options/klaim",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Empat kriteria QC",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kriteria-kelayakan",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json()).to.have.lengthOf(4); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"qc_checks\", JSON.stringify(pm.response.json().map(x => ({ kriteriaId: x.id, hasil: \"LULUS\" }))));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Daftar kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty; });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"kategori_id\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan/{{kategori_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Daftar donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty; });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"donatur_id\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur/{{donatur_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Daftar mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty; });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"mitra_id\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima/{{mitra_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Daftar batch admin",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Katalog mitra hanya batch layak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan?layakOnly=true",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().every(x => x.isLayakKlaim)).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Batch donatur terisolasi",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().every(x => x.donaturId === pm.response.json()[0].donaturId)).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Halaman klaim darurat",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim?prioritas=DARURAT&page=1&limit=10",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { const x = pm.response.json(); pm.expect(x.data.every(c => c.prioritas === \"DARURAT\")).to.be.true; pm.collectionVariables.set(\"klaim_total_darurat\", x.meta.total); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Dashboard dengan filter sama",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/summary?prioritas=DARURAT",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().totalKlaim).to.eql(Number(pm.collectionVariables.get(\"klaim_total_darurat\"))); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Filter klaim tidak valid",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim?status=SALAH",
+            "description": "Ekspektasi HTTP 400."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 CRUD master (mengubah data)",
+      "description": "Membuat, memperbarui, lalu menghapus data uji untuk tiap master.",
+      "item": [
+        {
+          "name": "Mitra tidak boleh membuat kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kode\": \"TEST-{{$timestamp}}\", \"nama\": \"Kategori Postman\", \"deskripsi\": \"Data pengujian API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kode\": \"TEST-{{$timestamp}}\", \"nama\": \"Kategori Postman\", \"deskripsi\": \"Data pengujian API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"test_kategori_pangan_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan/{{test_kategori_pangan_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"master_kode\", pm.response.json().kode);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Ubah kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan/{{test_kategori_pangan_id}}",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kode\": \"{{master_kode}}\", \"nama\": \"Diperbarui Postman\", \"deskripsi\": \"Data pengujian API\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().nama).to.eql(\"Diperbarui Postman\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus kategori-pangan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/kategori-pangan/{{test_kategori_pangan_id}}",
+            "description": "Ekspektasi HTTP 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra tidak boleh membuat donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeDonatur\": \"TEST-{{$timestamp}}\", \"nama\": \"Donatur Postman\", \"jenisUsaha\": \"Restoran\", \"alamat\": \"Surabaya\", \"kontak\": \"08123456789\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeDonatur\": \"TEST-{{$timestamp}}\", \"nama\": \"Donatur Postman\", \"jenisUsaha\": \"Restoran\", \"alamat\": \"Surabaya\", \"kontak\": \"08123456789\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"test_donatur_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur/{{test_donatur_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"master_kode\", pm.response.json().kodeDonatur);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Ubah donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur/{{test_donatur_id}}",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeDonatur\": \"{{master_kode}}\", \"nama\": \"Diperbarui Postman\", \"jenisUsaha\": \"Restoran\", \"alamat\": \"Surabaya\", \"kontak\": \"08123456789\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().nama).to.eql(\"Diperbarui Postman\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/donatur/{{test_donatur_id}}",
+            "description": "Ekspektasi HTTP 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra tidak boleh membuat mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeMitra\": \"TEST-{{$timestamp}}\", \"nama\": \"Mitra Postman\", \"kota\": \"Surabaya\", \"jumlahPenerimaManfaat\": 10, \"kuotaHarianPorsi\": 20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeMitra\": \"TEST-{{$timestamp}}\", \"nama\": \"Mitra Postman\", \"kota\": \"Surabaya\", \"jumlahPenerimaManfaat\": 10, \"kuotaHarianPorsi\": 20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"test_mitra_penerima_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima/{{test_mitra_penerima_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"master_kode\", pm.response.json().kodeMitra);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Ubah mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima/{{test_mitra_penerima_id}}",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeMitra\": \"{{master_kode}}\", \"nama\": \"Diperbarui Postman\", \"kota\": \"Surabaya\", \"jumlahPenerimaManfaat\": 10, \"kuotaHarianPorsi\": 20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().nama).to.eql(\"Diperbarui Postman\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Hapus mitra-penerima",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/mitra-penerima/{{test_mitra_penerima_id}}",
+            "description": "Ekspektasi HTTP 204."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Batch dan QC (mengubah data)",
+      "description": "Buat batch baru, validasi QC dan isolasi peran. Batch dipakai folder klaim berikutnya.",
+      "item": [
+        {
+          "name": "Buat batch donatur",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeBatch\": \"POSTMAN-{{$timestamp}}\", \"namaPangan\": \"Batch uji Postman\", \"kategoriId\": {{kategori_id}}, \"stokAwal\": 30, \"stokMinimum\": 2, \"satuan\": \"Kotak\", \"porsiPerSatuan\": 2, \"batasKonsumsi\": \"{{batas_konsumsi}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"batas_konsumsi\", new Date(Date.now() + 86400000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"batch_id\", pm.response.json().id);",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"qc_revision\", pm.response.json().qcRevision);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().stokTersedia).to.eql(30); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"batch_kode\", pm.response.json().kodeBatch);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail batch",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra tidak boleh membuat batch",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeBatch\": \"POSTMAN-{{$timestamp}}\", \"namaPangan\": \"Batch uji Postman\", \"kategoriId\": {{kategori_id}}, \"stokAwal\": 30, \"stokMinimum\": 2, \"satuan\": \"Kotak\", \"porsiPerSatuan\": 2, \"batasKonsumsi\": \"{{batas_konsumsi}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Donatur tidak boleh mengisi QC",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-QC-Revision",
+                "value": "{{qc_revision}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": {{qc_checks}}, \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller tertutup\", \"catatanQc\": \"Kondisi pangan baik dan aman.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "QC tanpa revisi ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 428.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": {{qc_checks}}, \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller tertutup\", \"catatanQc\": \"Kondisi pangan baik dan aman.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 428\", function () { pm.response.to.have.status(428); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "QC tidak lengkap ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-QC-Revision",
+                "value": "{{qc_revision}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": [], \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller\", \"catatanQc\": \"Pengujian QC\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "QC empat kriteria lulus",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-QC-Revision",
+                "value": "{{qc_revision}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": {{qc_checks}}, \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller tertutup\", \"catatanQc\": \"Kondisi pangan baik dan aman.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().isLayakKlaim).to.be.true; });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"qc_revision_baru\", pm.response.json().qcRevision);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Perbarui batch untuk mengubah revisi QC",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{donatur_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{donatur_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"kodeBatch\": \"{{batch_kode}}\", \"namaPangan\": \"Batch uji Postman diperbarui\", \"kategoriId\": {{kategori_id}}, \"stokAwal\": 30, \"stokMinimum\": 2, \"satuan\": \"Kotak\", \"porsiPerSatuan\": 2, \"batasKonsumsi\": \"{{batas_konsumsi}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"qc_revision_baru\", pm.response.json().qcRevision);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Revisi QC lama ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-QC-Revision",
+                "value": "{{qc_revision}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": {{qc_checks}}, \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller tertutup\", \"catatanQc\": \"Kondisi pangan baik dan aman.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "QC ulang setelah perubahan batch",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "X-QC-Revision",
+                "value": "{{qc_revision_baru}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}/qc",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"checks\": {{qc_checks}}, \"suhuPenyimpanan\": 4, \"caraPenyimpanan\": \"Chiller tertutup\", \"catatanQc\": \"Kondisi pangan baik dan aman.\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().isLayakKlaim).to.be.true; });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"qc_revision_baru\", pm.response.json().qcRevision);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Klaim dan state machine (mengubah data)",
+      "description": "Jalankan berurutan setelah folder 04. Stok batch dan log klaim berubah.",
+      "item": [
+        {
+          "name": "Darurat tanpa alasan ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim",
+            "description": "Ekspektasi HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"prioritas\":\"DARURAT\",\"items\":[{\"batchId\":{{batch_id}},\"jumlahPorsi\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Batch duplikat ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim",
+            "description": "Ekspektasi HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"batchId\":{{batch_id}},\"jumlahPorsi\":1},{\"batchId\":{{batch_id}},\"jumlahPorsi\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"prioritas\":\"REGULER\",\"items\":[{\"batchId\":{{batch_id}},\"jumlahPorsi\":2}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"klaim_id\", pm.response.json().id);",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().status).to.eql(\"DIAJUKAN\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra lain tidak boleh mengambil klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_lain_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_lain_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/batalkan",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"Bukan klaim saya\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra tidak boleh menyetujui",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/setujui",
+            "description": "Ekspektasi HTTP 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Admin tidak dapat menyetujui sebelum verifikasi",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/setujui",
+            "description": "Ekspektasi HTTP 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Verifikasi klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/verifikasi",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().status).to.eql(\"DIVERIFIKASI\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Setujui klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/setujui",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { const x=pm.response.json(); pm.expect(x.status).to.eql(\"DISETUJUI_DISIAPKAN\"); pm.expect(x.batasPengambilan).to.be.a(\"string\"); pm.expect(x.logs.some(l => l.aksi === \"SETUJUI_SIAPKAN\")).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Stok berkurang",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().stokTersedia).to.eql(28); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Persetujuan ulang ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/setujui",
+            "description": "Ekspektasi HTTP 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra konfirmasi pengambilan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/ambil",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().status).to.eql(\"DIAMBIL_MITRA\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Status akhir tidak dapat dibatalkan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}/batalkan",
+            "description": "Ekspektasi HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"Pengujian status akhir\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat klaim untuk pembatalan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"prioritas\":\"REGULER\",\"items\":[{\"batchId\":{{batch_id}},\"jumlahPorsi\":2}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"klaim_batal_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Verifikasi klaim pembatalan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_batal_id}}/verifikasi",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Setujui klaim pembatalan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_batal_id}}/setujui",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Alasan pembatalan terlalu pendek",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_batal_id}}/batalkan",
+            "description": "Ekspektasi HTTP 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"x\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Batalkan klaim disetujui",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_batal_id}}/batalkan",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"Pengujian pembatalan klaim\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().status).to.eql(\"DIBATALKAN\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Stok dikembalikan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/batch-pangan/{{batch_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().stokTersedia).to.eql(28); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Pembatalan ulang ditolak",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_batal_id}}/batalkan",
+            "description": "Ekspektasi HTTP 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"Pengujian pembatalan ulang\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Buat klaim untuk penolakan",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim",
+            "description": "Ekspektasi HTTP 201.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"prioritas\":\"REGULER\",\"items\":[{\"batchId\":{{batch_id}},\"jumlahPorsi\":2}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code < 300) pm.collectionVariables.set(\"klaim_tolak_id\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Tolak klaim",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_tolak_id}}/tolak",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"alasan\": \"Pengujian penolakan klaim\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().status).to.eql(\"DITOLAK\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Detail dan audit log",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/{{klaim_id}}",
+            "description": "Ekspektasi HTTP 200."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().logs).to.be.an(\"array\").that.is.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Mitra tidak boleh melepas no-show",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mitra_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{mitra_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/release-overdue",
+            "description": "Ekspektasi HTTP 403.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Lepas klaim lewat tenggat",
+          "protocolProfileBehavior": {
+            "disableCookieJar": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Cookie",
+                "value": "resq_token={{admin_token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{base_url}}/klaim/release-overdue",
+            "description": "Ekspektasi HTTP 200.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().releasedCount).to.be.a(\"number\"); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
