@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { AuthUser } from "../auth/AuthUser";
 import { AppError } from "../errors/AppError";
 import { KlaimEntity } from "./KlaimEntity";
+import { detailSetaraPorsi } from "./KlaimPangan";
 
 const admin = new AuthUser({
   id: 1,
@@ -117,5 +118,11 @@ describe("KlaimEntity Strict Domain Rules (docs/state-machine.svg)", () => {
       expect(err).toBeInstanceOf(AppError);
       expect((err as AppError).statusCode).toBe(409);
     }
+  });
+
+  it("detailSetaraPorsi memakai porsiPerSatuan dan fallback ke 1 bila kosong agar tidak NaN", () => {
+    expect(detailSetaraPorsi({ jumlahPorsi: 4, batch: { porsiPerSatuan: 3 } })).toBe(12);
+    expect(detailSetaraPorsi({ jumlahPorsi: 4, batch: {} })).toBe(4);
+    expect(detailSetaraPorsi({ jumlahPorsi: 4, batch: { porsiPerSatuan: null } })).toBe(4);
   });
 });

@@ -127,7 +127,7 @@ export interface ReleaseOverdueResult {
 
 export function detailSetaraPorsi(detail: {
   jumlahPorsi: number;
-  batch: { porsiPerSatuan: number };
+  batch: { porsiPerSatuan?: number | null };
 }): number {
-  return detail.jumlahPorsi * detail.batch.porsiPerSatuan;
+  return detail.jumlahPorsi * (detail.batch.porsiPerSatuan ?? 1);
 }

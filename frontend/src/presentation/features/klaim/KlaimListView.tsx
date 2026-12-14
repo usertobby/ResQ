@@ -337,12 +337,19 @@ export function KlaimListView() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#173b2a]">
-                      <p>{klaim.totalPorsi.toLocaleString("id-ID")} porsi</p>
-                      {klaim.totalUnit !== undefined && klaim.totalUnit !== klaim.totalPorsi ? (
-                        <p className="text-[11px] font-normal text-[#53675a]">
-                          {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
-                        </p>
-                      ) : null}
+                      {(() => {
+                        const totalPorsi = klaim.totalPorsi ?? klaim.totalUnit ?? 0;
+                        return (
+                          <>
+                            <p>{totalPorsi.toLocaleString("id-ID")} porsi</p>
+                            {klaim.totalUnit !== undefined && klaim.totalUnit !== totalPorsi ? (
+                              <p className="text-[11px] font-normal text-[#53675a]">
+                                {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
+                              </p>
+                            ) : null}
+                          </>
+                        );
+                      })()}
                     </td>
                     <td className="max-w-56 px-4 py-3 text-xs text-[#53675a]">
                       <span className="line-clamp-2">

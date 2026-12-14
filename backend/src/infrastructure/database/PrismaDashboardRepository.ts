@@ -177,7 +177,7 @@ export class PrismaDashboardRepository implements IDashboardRepository {
     for (const batch of batches) {
       const expired = isExpired(batch, now);
       const qcOk = isQcLulus(batch);
-      const setaraStok = batch.stokTersedia * batch.porsiPerSatuan;
+      const setaraStok = batch.stokTersedia * (batch.porsiPerSatuan ?? 1);
 
       if (expired) {
         porsiKedaluwarsaStok += setaraStok;
