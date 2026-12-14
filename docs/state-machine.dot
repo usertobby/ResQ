@@ -1,0 +1,18 @@
+digraph Klaim {
+  graph [rankdir=LR, bgcolor="white", pad="0.4", nodesep="0.75", ranksep="1.15", fontname="Arial", labelloc="t", fontsize=19, label="Alur status klaim pangan ResQ"];
+  node [shape=box, style="rounded,filled", fillcolor="white", color="black", fontcolor="black", fontname="Arial", fontsize=13, margin="0.18,0.12"];
+  edge [color="black", fontcolor="black", fontname="Arial", fontsize=10, arrowsize=0.8];
+  awal [shape=circle, style=filled, fillcolor="black", label="", width=0.18, fixedsize=true];
+  DIAJUKAN; DIVERIFIKASI; DISETUJUI_DISIAPKAN; DIAMBIL_MITRA [peripheries=2]; DITOLAK [peripheries=2]; DIBATALKAN [peripheries=2];
+  awal -> DIAJUKAN [label="Mitra / admin membuat klaim\nDarurat: alasan minimal 5 karakter"];
+  DIAJUKAN -> DIVERIFIKASI [label="Admin: mulai verifikasi"];
+  DIVERIFIKASI -> DISETUJUI_DISIAPKAN [label="Admin: setujui dan siapkan\nCek QC, batas konsumsi, stok dan kuota;\npotong stok dan tetapkan tenggat"];
+  DISETUJUI_DISIAPKAN -> DIAMBIL_MITRA [label="Admin / mitra pemilik: konfirmasi\nSebelum tenggat; cek ulang QC dan expiry"];
+  DIAJUKAN -> DITOLAK [label="Admin: tolak\nAlasan minimal 5 karakter"];
+  DIVERIFIKASI -> DITOLAK [label="Admin: tolak\nAlasan minimal 5 karakter"];
+  DIAJUKAN -> DIBATALKAN [label="Admin / mitra pemilik: batalkan\nAlasan wajib; tanpa restock"];
+  DIVERIFIKASI -> DIBATALKAN [label="Admin / mitra pemilik: batalkan\nAlasan wajib; tanpa restock"];
+  DISETUJUI_DISIAPKAN -> DIBATALKAN [label="Admin / mitra pemilik: batalkan\natau sistem: lepas no-show\nRestock hanya batch belum kedaluwarsa"];
+  catatan [shape=note, label="Tenggat = waktu persetujuan + 4 jam,\ndibatasi batas konsumsi batch terawal.\nSistem memeriksa no-show setiap 60 detik;\npelepasan memerlukan aktor admin.\n\nSetiap perubahan status dicatat atomik.\nStatus bergaris ganda bersifat terminal.", fontsize=10];
+  DISETUJUI_DISIAPKAN -> catatan [style=invis];
+}
