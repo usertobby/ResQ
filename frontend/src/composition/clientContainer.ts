@@ -26,8 +26,6 @@ import {
 import {
   CreateBatchUseCase,
   DeleteBatchUseCase,
-  GetBatchKriteriaUseCase,
-  GetBatchOptionsUseCase,
   ListBatchUseCase,
   UpdateBatchUseCase,
   UpsertBatchQcUseCase,
@@ -88,8 +86,6 @@ export const clientContainer = {
     create: new CreateBatchUseCase(batchRepository),
     update: new UpdateBatchUseCase(batchRepository),
     delete: new DeleteBatchUseCase(batchRepository),
-    options: new GetBatchOptionsUseCase(batchRepository),
-    kriteria: new GetBatchKriteriaUseCase(batchRepository),
     upsertQc: new UpsertBatchQcUseCase(batchRepository),
   },
   klaim: {

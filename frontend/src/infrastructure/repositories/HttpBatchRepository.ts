@@ -1,5 +1,5 @@
 import type { IBatchRepository } from "@/domain/pangan/ports/IBatchRepository";
-import type { BatchFilters, BatchInput, BatchOptions, BatchPangan, KriteriaKelayakan, QcInput } from "@/domain/pangan/PanganTypes";
+import type { BatchFilters, BatchInput, BatchPangan, QcInput } from "@/domain/pangan/PanganTypes";
 import type { IHttpClient } from "@/infrastructure/http/IHttpClient";
 
 export class HttpBatchRepository implements IBatchRepository {
@@ -22,12 +22,6 @@ export class HttpBatchRepository implements IBatchRepository {
   }
   async delete(id: number): Promise<void> {
     await this.http.request<void>(`/batch-pangan/${id}`, { method: "DELETE" });
-  }
-  getOptions(): Promise<BatchOptions> {
-    return this.http.request<BatchOptions>("/options/klaim", { method: "GET" });
-  }
-  getKriteria(): Promise<KriteriaKelayakan[]> {
-    return this.http.request<KriteriaKelayakan[]>("/kriteria-kelayakan", { method: "GET" });
   }
   upsertQc(id: number, checks: QcInput[], qcRevision: number): Promise<BatchPangan> {
     return this.http.request<BatchPangan>(`/batch-pangan/${id}/qc`, {
