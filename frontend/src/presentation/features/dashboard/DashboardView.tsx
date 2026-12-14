@@ -68,7 +68,7 @@ const WARNING_TABS = [
 
 type WarningTab = (typeof WARNING_TABS)[number]["key"];
 
-const PIE_COLORS = ["#64748b", "#0ea5e9", "#f59e0b", "#10b981", "#f43f5e", "#a1a1aa"];
+const PIE_COLORS = ["#6e7873", "#0ea5e9", "#ffd037", "#1bac4b", "#f43f5e", "#9aa5a0"];
 
 function toDashboardFilters(filters: FilterState): DashboardFilters {
   return {
@@ -121,24 +121,36 @@ function StatCard({
   value,
   hint,
   icon,
+  highlight = false,
 }: {
   label: string;
   value: number;
   hint: string;
   icon: ReactNode;
+  highlight?: boolean;
 }) {
   return (
-    <article className="rounded-xl border border-[#dce8dc] bg-white p-5 shadow-xs">
+    <article
+      className={`rounded-2xl border p-5 shadow-[var(--shadow-card)] ${
+        highlight ? "border-[#bbeaca] bg-[#edf7f0]" : "border-[#d9dedb] bg-white"
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-[#617164]">{label}</p>
-          <p className="mt-2 text-3xl font-bold tabular-nums text-[#173b2a]">
+          <p className="text-xs font-bold uppercase tracking-wide text-[#53675a]">{label}</p>
+          <p className="mt-2 text-3xl font-bold tracking-[-0.03em] tabular-nums text-[#173b2a]">
             {value.toLocaleString("id-ID")}
           </p>
         </div>
-        <span className="rounded-lg bg-[#e9f8df] p-2.5 text-[#138a45]">{icon}</span>
+        <span
+          className={`grid h-10 w-10 place-items-center rounded-xl text-[#107333] ${
+            highlight ? "bg-white shadow-xs" : "bg-[#edf7f0]"
+          }`}
+        >
+          {icon}
+        </span>
       </div>
-      <p className="mt-3 text-xs leading-5 text-[#617164]">{hint}</p>
+      <p className="mt-3 text-xs leading-5 text-[#53675a]">{hint}</p>
     </article>
   );
 }
@@ -221,14 +233,14 @@ export function DashboardView() {
   }, [loadSummary, paused, user]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || paused) return;
 
     const refreshWhenVisible = () => {
       if (!document.hidden) void loadSummary(activeFiltersRef.current, "background");
     };
     document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => document.removeEventListener("visibilitychange", refreshWhenVisible);
-  }, [loadSummary, user]);
+  }, [loadSummary, paused, user]);
 
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -275,10 +287,10 @@ export function DashboardView() {
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#138a45]">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">
             Monitoring penyelamatan pangan
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#173b2a]">
+          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">
             Dashboard Monitoring
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
@@ -327,7 +339,7 @@ export function DashboardView() {
 
       <form
         onSubmit={applyFilters}
-        className="grid gap-3 rounded-xl border border-[#dce8dc] bg-white p-4 sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end"
+        className="grid gap-3 rounded-2xl border border-[#d9dedb] bg-white p-4 shadow-[var(--shadow-card)] sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end"
       >
         <Field label="Status klaim">
           <select
@@ -395,27 +407,27 @@ export function DashboardView() {
           </select>
         </Field>
         <div className="flex flex-wrap items-center gap-2">
-          <button className="rounded-lg bg-[#138a45] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0f7139]">
+          <button className="min-h-10 rounded-lg bg-[#107333] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0e5b2b]">
             Terapkan
           </button>
           <button
             type="button"
             onClick={resetFilters}
-            className="rounded-lg border border-[#bdcfc0] bg-white px-3 py-2.5 text-sm font-semibold text-[#365342] hover:bg-[#e9f8df]"
+            className="min-h-10 rounded-lg border border-[#cbd3ce] bg-white px-3 py-2 text-sm font-semibold text-[#365342] hover:bg-[#edf7f0]"
           >
             Reset
           </button>
         </div>
       </form>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#cfe2d1] bg-[#f3f8f1] px-4 py-3">
-        <p className="text-sm text-[#365342]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#bbeaca] bg-[#edf7f0] px-5 py-3.5">
+        <p className="text-sm text-[#173b2a]">
           Filter aktif juga dapat dibuka pada daftar klaim agar angka dashboard dan daftar berasal
           dari sumber data yang sama.
         </p>
         <Link
           href={listHref}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#173b2a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#245b36]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full bg-[#173b2a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#245b36]"
         >
           Lihat di Daftar Terfilter
         </Link>
@@ -456,11 +468,12 @@ export function DashboardView() {
               value={summary.totalPorsiTerselamatkan}
               hint="Porsi pada klaim berstatus disetujui/disiapkan atau sudah diambil mitra."
               icon={<HeartHandshake className="h-5 w-5" aria-hidden="true" />}
+              highlight
             />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-2">
-            <article className="rounded-xl border border-[#dce8dc] bg-white p-5">
+            <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-[#173b2a]">Stok layak per kategori</h2>
@@ -492,7 +505,7 @@ export function DashboardView() {
                       <Bar
                         dataKey="totalStokLayak"
                         name="Stok layak"
-                        fill="#138a45"
+                        fill="#1bac4b"
                         radius={[0, 6, 6, 0]}
                         maxBarSize={34}
                       />
@@ -507,7 +520,7 @@ export function DashboardView() {
               </div>
             </article>
 
-            <article className="rounded-xl border border-[#dce8dc] bg-white p-5">
+            <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold text-[#173b2a]">Distribusi status klaim</h2>
@@ -557,9 +570,9 @@ export function DashboardView() {
           </div>
 
           <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
-            <article className="rounded-xl border border-[#dce8dc] bg-white p-5">
+            <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-amber-600" aria-hidden="true" />
+                <AlertTriangle className="h-5 w-5 text-[#6b4e00]" aria-hidden="true" />
                 <h2 className="text-lg font-bold text-[#173b2a]">Panel peringatan batch</h2>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -573,8 +586,8 @@ export function DashboardView() {
                       onClick={() => setWarningTab(tab.key)}
                       className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         active
-                          ? "border-[#138a45] bg-[#138a45] text-white"
-                          : "border-[#dce8dc] bg-[#f3f8f1] text-[#365342] hover:border-[#a9c5ae]"
+                          ? "border-[#107333] bg-[#107333] text-white"
+                          : "border-[#d9dedb] bg-[#f7faf8] text-[#365342] hover:border-[#8adaa6] hover:bg-[#edf7f0]"
                       }`}
                     >
                       {tab.label} ({count})
@@ -628,9 +641,9 @@ export function DashboardView() {
               </div>
             </article>
 
-            <article className="rounded-xl border border-[#dce8dc] bg-white p-5">
+            <article className="rounded-2xl border border-[#d9dedb] bg-white p-5 shadow-[var(--shadow-card)]">
               <div className="flex items-center gap-2">
-                <Activity className="h-5 w-5 text-[#138a45]" aria-hidden="true" />
+                <Activity className="h-5 w-5 text-[#107333]" aria-hidden="true" />
                 <h2 className="text-lg font-bold text-[#173b2a]">Log distribusi terbaru</h2>
               </div>
               <p className="mt-1 text-xs text-[#617164]">

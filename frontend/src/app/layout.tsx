@@ -14,10 +14,27 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="id">
-      <body className="min-h-screen antialiased">
+      <body className="flex min-h-dvh flex-col antialiased">
+        <a href="#main-content" className="skip-link">
+          Lewati ke konten utama
+        </a>
         <AuthProvider>
           <RoleNavigation />
-          <main className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+          <main
+            id="main-content"
+            tabIndex={-1}
+            className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-8 lg:px-8"
+          >
+            {children}
+          </main>
+          <footer className="border-t border-[#d9dedb] bg-white/80 py-4 text-xs text-[#53675a]">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+              <span className="font-semibold text-[#173b2a]">
+                ResQ · Community Food Bank
+              </span>
+              <span>Penyelamatan surplus pangan berbasis uji kelayakan 4 kriteria & audit trail</span>
+            </div>
+          </footer>
         </AuthProvider>
       </body>
     </html>

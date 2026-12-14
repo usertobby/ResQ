@@ -10,13 +10,13 @@ interface AlertBannerProps {
 
 const VARIANT_STYLES: Record<NonNullable<AlertBannerProps["variant"]>, string> = {
   error: "border-rose-200 bg-rose-50 text-rose-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-800",
-  info: "border-sky-200 bg-sky-50 text-sky-800",
+  warning: "border-[#f3dc99] bg-[#fff6da] text-[#6b4e00]",
+  info: "border-[#bbeaca] bg-[#edf7f0] text-[#173b2a]",
 };
 
 export function AlertBanner({ message, code, details, variant = "error" }: AlertBannerProps) {
   return (
-    <div role="alert" className={`rounded-lg border p-4 text-sm ${VARIANT_STYLES[variant]}`}>
+    <div role="alert" className={`rounded-xl border p-4 text-sm ${VARIANT_STYLES[variant]}`}>
       <div className="flex items-start gap-2.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
         <div className="space-y-1">
