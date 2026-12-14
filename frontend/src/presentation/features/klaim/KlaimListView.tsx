@@ -167,13 +167,7 @@ export function KlaimListView() {
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Penyaluran pangan</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-            Cari dan pantau klaim pangan.
-          </p>
-        </div>
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Daftar Klaim Pangan</h1>
         {canCreate ? (
           <Link
             href="/klaim/baru"
@@ -337,12 +331,19 @@ export function KlaimListView() {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-[#173b2a]">
-                      <p>{klaim.totalPorsi.toLocaleString("id-ID")} porsi</p>
-                      {klaim.totalUnit !== undefined && klaim.totalUnit !== klaim.totalPorsi ? (
-                        <p className="text-[11px] font-normal text-[#53675a]">
-                          {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
-                        </p>
-                      ) : null}
+                      {(() => {
+                        const totalPorsi = klaim.totalPorsi ?? klaim.totalUnit ?? 0;
+                        return (
+                          <>
+                            <p>{totalPorsi.toLocaleString("id-ID")} porsi</p>
+                            {klaim.totalUnit !== undefined && klaim.totalUnit !== totalPorsi ? (
+                              <p className="text-[11px] font-normal text-[#53675a]">
+                                {klaim.totalUnit.toLocaleString("id-ID")} unit fisik
+                              </p>
+                            ) : null}
+                          </>
+                        );
+                      })()}
                     </td>
                     <td className="max-w-56 px-4 py-3 text-xs text-[#53675a]">
                       <span className="line-clamp-2">

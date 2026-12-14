@@ -210,7 +210,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "if (pm.response.code < 300) pm.collectionVariables.set(\"donatur_token\", pm.response.json().token);",
+                  "if (pm.response.code < 300) { const body = pm.response.json(); pm.collectionVariables.set(\"donatur_token\", body.token); pm.collectionVariables.set(\"donatur_akun_id\", body.user.donaturId); }",
                   "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().token).to.be.a(\"string\"); });"
                 ]
               }
@@ -843,7 +843,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Respons sesuai kontrak\", function () { pm.expect(pm.response.json().every(x => x.donaturId === pm.response.json()[0].donaturId)).to.be.true; });"
+                  "pm.test(\"Respons sesuai kontrak\", function () { const list = pm.response.json(); const expectedDonaturId = Number(pm.collectionVariables.get(\"donatur_akun_id\")); pm.expect(list).to.be.an(\"array\").that.is.not.empty; pm.expect(list.every(x => x.donaturId === expectedDonaturId)).to.be.true; });"
                 ]
               }
             }
@@ -2304,7 +2304,7 @@
           "response": []
         },
         {
-          "name": "Mitra lain tidak boleh mengambil klaim",
+          "name": "Mitra lain tidak boleh membatalkan klaim",
           "protocolProfileBehavior": {
             "disableCookieJar": true
           },

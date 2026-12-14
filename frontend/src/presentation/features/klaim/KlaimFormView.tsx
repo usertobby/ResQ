@@ -155,9 +155,6 @@ export function KlaimFormView() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Daftar klaim
         </Link>
         <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">Ajukan Klaim Baru</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#53675a]">
-          Pilih satu atau beberapa batch untuk diajukan.
-        </p>
       </header>
 
       {submitError ? (
@@ -210,7 +207,7 @@ export function KlaimFormView() {
             </label>
             <label className="block text-sm font-semibold text-[#243c2d] md:col-span-2">
               {isDarurat ? (
-                <>Alasan kebutuhan darurat <span className="font-normal text-rose-700">(wajib minimal 5 karakter untuk akuntabilitas override)</span></>
+                <>Alasan kebutuhan darurat <span className="font-normal text-rose-700">(wajib, min. 5 karakter)</span></>
               ) : (
                 <>Catatan kebutuhan <span className="font-normal text-[#53675a]">(opsional)</span></>
               )}

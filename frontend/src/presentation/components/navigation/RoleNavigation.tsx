@@ -27,6 +27,22 @@ const ROLE_LABELS: Record<Role, string> = {
   MITRA_PENERIMA: "Mitra Penerima",
 };
 
+function formatUserProfile(nama: string, role: Role) {
+  const match = nama.match(/^(.+?)\s*\((.+)\)$/);
+  const displayName = (match?.[1] ?? nama).trim();
+  const rawOrg = match?.[2]?.trim() ?? "";
+  const roleLabel = ROLE_LABELS[role];
+  const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, "");
+  const orgLabel = rawOrg && normalize(rawOrg) !== normalize(roleLabel) ? rawOrg : null;
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+  return { displayName, roleLabel, orgLabel, initials: initials || "U" };
+}
+
 function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -43,10 +59,12 @@ export function RoleNavigation() {
   const router = useRouter();
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const masterMenuRef = useRef<HTMLDetailsElement>(null);
+  const profileMenuRef = useRef<HTMLDetailsElement>(null);
   const mobileMenuRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     masterMenuRef.current?.removeAttribute("open");
+    profileMenuRef.current?.removeAttribute("open");
     mobileMenuRef.current?.removeAttribute("open");
   }, [pathname]);
 
@@ -56,6 +74,9 @@ export function RoleNavigation() {
       if (!masterMenuRef.current?.contains(event.target)) {
         masterMenuRef.current?.removeAttribute("open");
       }
+      if (!profileMenuRef.current?.contains(event.target)) {
+        profileMenuRef.current?.removeAttribute("open");
+      }
       if (!mobileMenuRef.current?.contains(event.target)) {
         mobileMenuRef.current?.removeAttribute("open");
       }
@@ -63,6 +84,7 @@ export function RoleNavigation() {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         masterMenuRef.current?.removeAttribute("open");
+        profileMenuRef.current?.removeAttribute("open");
         mobileMenuRef.current?.removeAttribute("open");
       }
     };
@@ -141,24 +163,62 @@ export function RoleNavigation() {
               ) : null}
             </nav>
 
-            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-              <div className="max-w-[125px] rounded-full bg-[#edf7f0] px-3 py-1.5 text-right sm:max-w-48">
-                <p className="truncate text-xs font-semibold text-[#173b2a] sm:text-sm">
-                  {user.nama}
-                </p>
-                <p className="truncate text-[10px] font-medium text-[#107333] sm:text-[11px]">
-                  {ROLE_LABELS[user.role]}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#cbd3ce] bg-white px-3.5 py-2 text-sm font-semibold text-[#245b36] transition-colors hover:border-[#107333] hover:bg-[#edf7f0]"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">Keluar</span>
-              </button>
-            </div>
+            {(() => {
+              const profile = formatUserProfile(user.nama, user.role);
+              return (
+                <details ref={profileMenuRef} className="group relative shrink-0">
+                  <summary className="flex cursor-pointer list-none items-center gap-2.5 rounded-full border border-[#d9dedb] bg-white py-1 pl-1.5 pr-3 transition-colors hover:border-[#8adaa6] hover:bg-[#f7faf8] [&::-webkit-details-marker]:hidden">
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#107333] text-xs font-bold tracking-wide text-white">
+                      {profile.initials}
+                    </span>
+                    <span className="hidden min-w-0 text-left sm:block">
+                      <span className="block max-w-40 truncate text-sm font-semibold leading-tight text-[#173b2a]">
+                        {profile.displayName}
+                      </span>
+                      <span className="block max-w-40 truncate text-[11px] font-medium leading-tight text-[#107333]">
+                        {profile.roleLabel}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className="h-4 w-4 text-[#53675a] transition-transform group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </summary>
+                  <div className="absolute right-0 z-20 mt-2 w-64 rounded-2xl border border-[#d9dedb] bg-white p-3 shadow-lg">
+                    <div className="flex items-center gap-3 px-1 pb-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#edf7f0] text-sm font-bold text-[#107333] ring-1 ring-[#bbeaca]">
+                        {profile.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#173b2a]">
+                          {profile.displayName}
+                        </p>
+                        <p className="truncate text-xs text-[#53675a]">{user.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 border-y border-[#edf2ed] px-1 py-2.5">
+                      <span className="rounded-full bg-[#edf7f0] px-2.5 py-0.5 text-[11px] font-semibold text-[#107333]">
+                        {profile.roleLabel}
+                      </span>
+                      {profile.orgLabel ? (
+                        <span className="truncate text-xs text-[#53675a]">{profile.orgLabel}</span>
+                      ) : null}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        profileMenuRef.current?.removeAttribute("open");
+                        void handleLogout();
+                      }}
+                      className="mt-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-50"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      Keluar
+                    </button>
+                  </div>
+                </details>
+              );
+            })()}
 
             <details ref={mobileMenuRef} className="w-full lg:hidden">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl border border-[#d9dedb] bg-[#f7faf8] px-4 py-2 text-sm font-semibold text-[#173b2a] [&::-webkit-details-marker]:hidden">

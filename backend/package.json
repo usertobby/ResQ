@@ -5,7 +5,8 @@
   "description": "ResQ Backend API (Express + Prisma + Strict Clean Architecture)",
   "type": "module",
   "scripts": {
-    "dev": "bun --watch src/index.ts",
+    "postinstall": "bunx prisma generate",
+    "dev": "bunx prisma generate && bun --watch src/index.ts",
     "start": "bun src/index.ts",
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

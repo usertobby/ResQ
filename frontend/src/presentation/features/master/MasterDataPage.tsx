@@ -22,7 +22,6 @@ type MasterUseCases<T extends { id: number }> = {
 
 interface MasterDataPageProps<T extends MasterRecord> {
   title: string;
-  description: string;
   noun: string;
   fields: Field[];
   useCases: MasterUseCases<T>;
@@ -33,7 +32,7 @@ function emptyForm(fields: Field[]): Record<string, string> {
 }
 
 export function MasterDataPage<T extends MasterRecord>({
-  title, description, noun, fields, useCases,
+  title, noun, fields, useCases,
 }: MasterDataPageProps<T>) {
   const { user, isLoading: authLoading } = useAuth();
   const router = useRouter();
@@ -135,11 +134,7 @@ export function MasterDataPage<T extends MasterRecord>({
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#107333]">Administrasi ResQ</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">{title}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-[#53675a]">{description}</p>
-        </div>
+        <h1 className="text-3xl font-bold tracking-[-0.03em] text-[#173b2a]">{title}</h1>
         {!formOpen && (
           <button onClick={openCreate} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#107333] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0e5b2b]">
             <Plus className="h-4 w-4" aria-hidden="true" /> Tambah {noun}

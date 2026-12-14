@@ -214,8 +214,8 @@ export function KlaimDetailView({ id }: { id: number }) {
           variant={new Date(klaim.batasPengambilan).getTime() <= Date.now() ? "error" : "warning"}
           message={
             new Date(klaim.batasPengambilan).getTime() <= Date.now()
-              ? `Tenggat pengambilan terlewati (${formatWaktu(klaim.batasPengambilan)}). Klaim berstatus no-show; batalkan atau lepaskan stok agar tidak kedaluwarsa tertahan.`
-              : `Tenggat pengambilan: ${formatWaktu(klaim.batasPengambilan)} (${BatchKelayakanPolicy.formatSisaWaktu(klaim.batasPengambilan)}). Pengambilan ulang memvalidasi batas konsumsi dan QC.`
+              ? `Tenggat pengambilan terlewati (${formatWaktu(klaim.batasPengambilan)}).`
+              : `Tenggat pengambilan: ${formatWaktu(klaim.batasPengambilan)} (${BatchKelayakanPolicy.formatSisaWaktu(klaim.batasPengambilan)}).`
           }
         />
       ) : null}
@@ -302,8 +302,8 @@ export function KlaimDetailView({ id }: { id: number }) {
           ) : (
             <p className="text-sm text-[#53675a]">
               {klaim.status === "DIAMBIL_MITRA" || klaim.status === "DITOLAK" || klaim.status === "DIBATALKAN"
-                ? "Klaim sudah berada di status akhir. Tidak ada aksi lanjutan."
-                : "Tidak ada aksi yang tersedia untuk peran Anda pada status ini."}
+                ? "Status akhir."
+                : "Tidak ada aksi untuk peran Anda."}
             </p>
           )}
         </div>

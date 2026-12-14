@@ -78,12 +78,8 @@ export function BatchQcModal({ batch, onClose, onSaved }: BatchQcModalProps) {
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[#102619]/45 p-4 sm:items-center" onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="qc-modal-title" className="my-auto max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#d9dedb] bg-white p-6 shadow-2xl">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#107333]">Pemeriksaan kelayakan</p>
-        <h2 id="qc-modal-title" className="mt-1 text-xl font-bold text-[#173b2a]">Uji kelayakan pangan</h2>
-        <p className="mt-2 text-sm text-[#53675a]">{batch.kodeBatch} · {batch.namaPangan}</p>
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-          Checklist ini adalah pemeriksaan kelayakan operasional saat penerimaan, bukan jaminan keamanan pangan laboratorium atau pengganti standar pihak berwenang.
-        </p>
+        <h2 id="qc-modal-title" className="text-xl font-bold text-[#173b2a]">Uji kelayakan pangan</h2>
+        <p className="mt-1 text-sm text-[#53675a]">{batch.kodeBatch} · {batch.namaPangan}</p>
         {error && <div className="mt-4"><AlertBanner message={error.message} code={error instanceof DomainError ? error.code : undefined} details={error instanceof DomainError ? error.details : undefined} /></div>}
         {loading ? <div className="mt-5"><LoadingState label="Memuat kriteria pemeriksaan..." /></div> : (
           <form onSubmit={submit} className="mt-5 space-y-3">
